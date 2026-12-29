@@ -1,0 +1,92 @@
+<p align="center">
+  <img src="web/assets/logo-full.svg" alt="Prompt &amp; Load" width="560">
+</p>
+
+<p align="center">
+  <b>Describe a gun. Then survive everyone else's.</b><br>
+  A LAN shooter for up to 10 players where everybody designs their own weapon with a prompt.
+</p>
+
+<p align="center">
+  <a href="https://nerdbeere.github.io/prompt-and-load/"><b>Download for Windows</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/nerdbeere/prompt-and-load/releases">All releases</a>
+</p>
+
+![A fight outside the hall](docs/screenshots/town.jpg)
+
+## What it is
+
+Before a match, every player types an idea: *"sniper that shoots angry geese which come back"*. The game turns it into a real weapon with its own look, behaviour, name and bad jokes, and throws it into the match for everybody to use.
+
+- **Weapons from words.** Homing, bouncing, boomerang or splitting shots. Fire, ice, shock, acid or slag. Black holes, chain lightning, guns that talk, guns that fire sharks. The **Ideas** list in the lobby shows everything you can ask for.
+- **Power has a price.** Strong weapons are heavier, kick harder and reload slower, and every weapon has a range.
+- **Pure LAN.** Host, join, play. No accounts, no servers, no internet needed.
+
+![The list of ideas](docs/screenshots/ideas.jpg)
+
+## Modes
+
+| Mode | How it works |
+| --- | --- |
+| **Weapon Master** | Every kill gives you the next of ten weapons. The last one is always a melee weapon, and one kill with it wins. Beat somebody in melee and they drop a weapon. |
+| **Team Deathmatch** | One life per round, first to three wins. Everybody plays the same five weapons in a different order. If a round drags on, a burning circle closes in. |
+| **1v1 Tournament** | Random duels in a pit until there is a first, second and third place. Everybody else watches from the stands and throws food. |
+
+| | |
+| --- | --- |
+| ![The town](docs/screenshots/overview.jpg) | ![A duel in the pit](docs/screenshots/tournament.jpg) |
+| ![The lobby](docs/screenshots/lobby.jpg) | ![The main menu](docs/screenshots/menu.jpg) |
+
+## Play
+
+1. Download `prompt_and_load.exe` (Windows, 64-bit). Nothing to install.
+2. If Windows SmartScreen warns about it, choose **More info → Run anyway**. The file is not signed.
+3. Allow access on **private networks** when Windows asks.
+4. One player picks **Host LAN**. The others pick **Find LAN games** or enter the host's IP.
+
+Everybody needs the same version. The game uses UDP port 7777 to play and 7778 to find games. Alone, you get practice targets.
+
+### Controls
+
+| | |
+| --- | --- |
+| Move, sprint, jump | `W` `A` `S` `D`, `Shift`, `Space` |
+| Fire, aim, reload | Left click, right click, `R` |
+| Swap to melee and back | `V`, `1` / `2` or mouse wheel |
+| Menu | `Esc` |
+
+## AI weapons
+
+With a language model, prompts can be anything. Without one, the game builds weapons from the keywords it knows, fully offline.
+
+Only the **host** needs access. In the lobby, **AI settings** takes an endpoint, an access token and a model name. Any OpenAI-compatible API works, including local ones such as Ollama. The token stays on the host's computer and is never sent to other players; the prompts of all players go to that endpoint.
+
+## Development
+
+Built with [Godot 4.8](https://godotengine.org) and typed GDScript.
+
+```bash
+git clone https://github.com/nerdbeere/prompt-and-load.git
+```
+
+Open `project.godot` in Godot and press play. To test the network, start several instances on one computer and join `127.0.0.1`.
+
+To build the Windows version, install the Windows export templates, then run:
+
+```bash
+./web/scripts/build_windows.sh        # build/prompt_and_load.exe
+./web/scripts/release.sh v0.3.0       # build and publish a release
+```
+
+| Folder | What is in it |
+| --- | --- |
+| `scripts/`, `scenes/`, `resources/` | The game |
+| `assets/` | Models, sounds, logos and font used by the game |
+| `art_source/`, `tools/` | Raw models and the scripts that turn them into weapons and town props |
+| `web/` | Download page and release scripts, see [web/README.md](web/README.md) |
+| `AGENTS.md` | Architecture and conventions, for people and coding agents |
+
+## Credits
+
+Characters, weapons and town by [Quaternius](https://quaternius.com). Sounds from The Free Firearm Sound Library, Fantozzi and [Kenney](https://kenney.nl), among others. Font: Chakra Petch by Cadson Demak. The full list with licences is in [assets/credits.txt](assets/credits.txt).

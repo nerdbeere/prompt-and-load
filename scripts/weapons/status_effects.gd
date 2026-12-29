@@ -4,6 +4,18 @@ extends RefCounted
 
 enum Flag { BURNING = 1, SLOWED = 2, FROZEN = 4, SHOCKED = 8, CORRODED = 16, SLAGGED = 32 }
 
+## Worst first.
+const NAMES: Dictionary[int, String] = {
+	Flag.FROZEN: "Frozen", Flag.BURNING: "On fire", Flag.CORRODED: "Melting", Flag.SHOCKED: "Shocked", Flag.SLAGGED: "Slimed", Flag.SLOWED: "Chilled",
+}
+const DESCRIPTIONS: Dictionary[int, String] = {
+	Flag.FROZEN: "You cannot move", Flag.BURNING: "You are losing health", Flag.CORRODED: "You are losing health",
+	Flag.SHOCKED: "No sprint, shaky aim", Flag.SLAGGED: "You take 60% more damage", Flag.SLOWED: "You are slow",
+}
+const COLORS: Dictionary[int, Color] = {
+	Flag.FROZEN: Color("9fe6ff"), Flag.BURNING: Color("ff7a24"), Flag.CORRODED: Color("8ce63c"),
+	Flag.SHOCKED: Color("fff04a"), Flag.SLAGGED: Color("b465ff"), Flag.SLOWED: Color("bfeaff"),
+}
 const TICK: float = 0.5
 const SLAG_FACTOR: float = 1.6
 const SLOW_FACTOR: float = 0.55
@@ -26,7 +38,9 @@ var _ice_hits: int = 0
 var _unfreezable_until: float = 0.0
 
 
-func apply(shot: Shot, now: float) -> void:
+## Returns the flags that were not set before.
+func apply(shot: Shot, now: float) -> int:
+	var before: int = get_flags(now)
 	var flag: int = 0
 	match shot.element:
 		"fire":
@@ -45,11 +59,12 @@ func apply(shot: Shot, now: float) -> void:
 				_unfreezable_until = now + FREEZE_TIME + FREEZE_IMMUNITY
 				_ice_hits = 0
 	if flag == 0:
-		return
+		return 0
 	if not has(Flag.BURNING, now) and not has(Flag.CORRODED, now):
 		_next_tick_at = now + TICK
 	_until[flag] = now + DURATIONS[flag]
 	_sources[flag] = shot
+	return get_flags(now) & ~before
 
 
 func has(flag: int, now: float) -> bool:
@@ -62,6 +77,31 @@ func get_flags(now: float) -> int:
 		if now < _until[flag]:
 			flags |= flag
 	return flags
+
+
+## Flag -> seconds left, for everything active.
+func get_times_left(now: float) -> Dictionary[int, float]:
+	var times: Dictionary[int, float] = {}
+	for flag: int in _until:
+		if now < _until[flag]:
+			times[flag] = _until[flag] - now
+	return times
+
+
+## The worst effect among the flags, or 0.
+static func get_worst(flags: int) -> int:
+	for flag: int in NAMES:
+		if flags & flag:
+			return flag
+	return 0
+
+
+static func describe(flags: int) -> String:
+	var names: Array[String] = []
+	for flag: int in NAMES:
+		if flags & flag:
+			names.append(NAMES[flag])
+	return " + ".join(names)
 
 
 ## Flags whose damage is due now, with the shots to credit.

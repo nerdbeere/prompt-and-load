@@ -13,7 +13,7 @@ const CLOSED_AT: float = 100.0
 const START_RADIUS: float = 62.0
 const END_RADIUS: float = 8.0
 const TICK_TIME: float = 0.5
-## Damage per tick when it starts and when it has closed.
+## Damage per tick when it starts and when it has closed, for players with the usual health.
 const DAMAGE: Vector2 = Vector2(6.0, 16.0)
 
 var arena: MatchArena
@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _burn() -> void:
-	var damage: float = remap(get_radius(), START_RADIUS, END_RADIUS, DAMAGE.x, DAMAGE.y)
+	var damage: float = remap(get_radius(), START_RADIUS, END_RADIUS, DAMAGE.x, DAMAGE.y) * WeaponMaster.rules.health / MatchRules.DEFAULT_HEALTH
 	for player: Player in arena.get_players():
 		if player.alive and is_outside(player.net_position):
 			player.apply_damage(damage, null, Vector3(player.net_position.x, 0.0, player.net_position.z) * 1.2, player.net_position + Vector3.UP, false)

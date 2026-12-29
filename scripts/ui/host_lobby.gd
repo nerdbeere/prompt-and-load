@@ -7,6 +7,10 @@ const MODE_HINTS: Array[String] = [
 	"Knockout duels in the pit with random pairings. Everybody else watches and throws food.",
 ]
 
+const NAME_COLOR: Color = Color("f4ead5")
+const NOTE_COLOR: Color = Color("b8b3a6")
+const IDLE_COLOR: Color = Color("4a4d50")
+
 ## Host only: why the last weapon had to be made offline.
 var _forge_problem: String = ""
 
@@ -16,14 +20,12 @@ var _forge_problem: String = ""
 @onready var _hint: Label = %Hint
 @onready var _ai_button: Button = %AiButton
 @onready var _mode_label: Label = %ModeLabel
-@onready var _mode_option: OptionButton = %ModeOption
+@onready var _mode_buttons: HBoxContainer = %ModeButtons
 @onready var _mode_hint: Label = %ModeHint
-@onready var _auto_shuffle: CheckButton = %AutoShuffle
 @onready var _shuffle_button: Button = %ShuffleButton
 @onready var _switch_button: Button = %SwitchButton
-## Heading and names for each team; Weapon Master only uses the first list.
-@onready var _team_titles: Array[Label] = [%FirstTeam, %SecondTeam]
-@onready var _team_lists: Array[Label] = [%PlayerList, %SecondList]
+@onready var _players_title: Label = %PlayersTitle
+@onready var _lists: VBoxContainer = %Lists
 
 
 func _ready() -> void:
@@ -37,16 +39,28 @@ func _ready() -> void:
 	%IdeasPanel.prompt_chosen.connect(%PromptArmory.set_prompt)
 	WeaponMaster.teams.changed.connect(_refresh)
 	WeaponMaster.mode_changed.connect(_refresh)
-	for mode_name: String in WeaponMaster.MODE_NAMES:
-		_mode_option.add_item(mode_name)
-	_mode_option.item_selected.connect(WeaponMaster.set_mode)
-	_auto_shuffle.toggled.connect(WeaponMaster.teams.set_shuffle_after_match)
+	WeaponMaster.rules.changed.connect(_refresh)
+	WeaponMaster.armory_changed.connect(_refresh)
+	_add_mode_buttons()
+	(%RulesButton as Button).pressed.connect(%MatchSettingsPanel.open)
 	_shuffle_button.pressed.connect(WeaponMaster.teams.shuffle)
 	_switch_button.pressed.connect(WeaponMaster.teams.switch_team)
 	_ai_button.visible = multiplayer.is_server()
 	_start_button.visible = multiplayer.is_server()
 	_address.visible = multiplayer.is_server()
 	_refresh()
+
+
+func _add_mode_buttons() -> void:
+	var group: ButtonGroup = ButtonGroup.new()
+	for mode: int in WeaponMaster.MODE_NAMES.size():
+		var button: Button = Button.new()
+		button.text = WeaponMaster.MODE_NAMES[mode]
+		button.toggle_mode = true
+		button.button_group = group
+		button.theme_type_variation = &"SegmentButton"
+		button.pressed.connect(WeaponMaster.set_mode.bind(mode))
+		_mode_buttons.add_child(button)
 
 
 func _refresh() -> void:
@@ -75,31 +89,51 @@ func _refresh_mode() -> void:
 	var in_teams: bool = WeaponMaster.teams.is_active
 	_mode_label.text = WeaponMaster.get_mode_name()
 	_mode_label.visible = not is_host
-	_mode_option.visible = is_host
-	_mode_option.select(WeaponMaster.mode)
-	_mode_hint.text = MODE_HINTS[WeaponMaster.mode]
-	_auto_shuffle.visible = is_host and in_teams
-	_auto_shuffle.set_pressed_no_signal(WeaponMaster.teams.shuffle_after_match)
+	_mode_buttons.visible = is_host
+	for button: Button in _mode_buttons.get_children():
+		button.set_pressed_no_signal(button.get_index() == WeaponMaster.mode)
+	_mode_hint.text = "%s  %s." % [MODE_HINTS[WeaponMaster.mode], WeaponMaster.rules.describe()]
 	_shuffle_button.visible = is_host and in_teams
 	_switch_button.visible = in_teams
 
 
 func _refresh_players() -> void:
-	var in_teams: bool = WeaponMaster.teams.is_active
-	for team: int in _team_lists.size():
-		var members: Array[int] = []
-		if in_teams:
-			members = WeaponMaster.teams.get_members(team)
-		elif team == 0:
-			members = NetworkManager.players.keys()
-		var lines: Array[String] = []
-		for peer_id: int in members:
-			lines.append(NetworkManager.get_player_name(peer_id) + ("  (host)" if peer_id == 1 else ""))
-		_team_lists[team].text = "\n".join(lines)
-		_team_lists[team].visible = not members.is_empty()
-		_team_titles[team].text = TeamMatch.NAMES[team]
-		_team_titles[team].add_theme_color_override("font_color", TeamMatch.COLORS[team])
-		_team_titles[team].visible = in_teams
+	for row: Node in _lists.get_children():
+		row.queue_free()
+	_players_title.text = "Players  %d/%d" % [NetworkManager.players.size(), NetworkManager.MAX_PLAYERS]
+	if not WeaponMaster.teams.is_active:
+		for peer_id: int in NetworkManager.players:
+			_lists.add_child(_create_player_row(peer_id, TeamMatch.COLORS[0]))
+		return
+	for team: int in TeamMatch.NAMES.size():
+		_lists.add_child(_create_label(TeamMatch.NAMES[team], 18, TeamMatch.COLORS[team]))
+		for peer_id: int in WeaponMaster.teams.get_members(team):
+			_lists.add_child(_create_player_row(peer_id, TeamMatch.COLORS[team]))
+
+
+## A bar in the team's colour once the player's weapon is ready, and grey until then.
+func _create_player_row(peer_id: int, color: Color) -> Control:
+	var is_ready: bool = WeaponMaster.armory.has(peer_id)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var bar: ColorRect = ColorRect.new()
+	bar.color = color if is_ready else IDLE_COLOR
+	bar.custom_minimum_size.x = 4.0
+	row.add_child(bar)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", -2)
+	column.add_child(_create_label(NetworkManager.get_player_name(peer_id) + ("  (host)" if peer_id == 1 else ""), 17, NAME_COLOR))
+	column.add_child(_create_label(WeaponMaster.armory[peer_id].display_name if is_ready else "no weapon yet", 14, NOTE_COLOR))
+	row.add_child(column)
+	return row
+
+
+static func _create_label(text: String, font_size: int, color: Color) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	return label
 
 
 func _on_forging_changed() -> void:

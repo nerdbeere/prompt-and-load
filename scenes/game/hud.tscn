@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/menus/settings_panel.tscn" id="5"]
 
 [ext_resource type="Script" path="res://scripts/ui/splat_overlay.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/effect_list.gd" id="fx"]
 [ext_resource type="Texture2D" path="res://assets/brand/logo_wordmark.svg" id="word"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
@@ -353,9 +354,9 @@ theme_type_variation = &"HudLabel"
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.0
-anchor_top = 0.68
+anchor_top = 0.6
 anchor_right = 1.0
-anchor_bottom = 0.68
+anchor_bottom = 0.6
 offset_left = 0.0
 offset_top = -40.0
 offset_right = 0.0
@@ -394,9 +395,9 @@ unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.0
-anchor_top = 0.78
+anchor_top = 0.82
 anchor_right = 1.0
-anchor_bottom = 0.78
+anchor_bottom = 0.82
 offset_left = 0.0
 offset_top = -24.0
 offset_right = 0.0
@@ -409,6 +410,21 @@ theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 vertical_alignment = 1
 text = ""
+theme_override_colors/font_color = Color(0.8980, 0.2196, 0.2314, 1)
+
+[node name="Effects" type="HBoxContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.72
+anchor_right = 1.0
+anchor_bottom = 0.72
+offset_top = -34.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+script = ExtResource("fx")
 
 [node name="Quip" type="Label" parent="Root"]
 unique_name_in_owner = true

@@ -83,7 +83,7 @@ func find_nearest_enemy(from: Vector3, shooter_id: int, reach: float, skipped: A
 	var nearest: Player = null
 	var nearest_distance: float = reach
 	for player: Player in get_players():
-		if not player.alive or player.peer_id == shooter_id or player in skipped or not WeaponMaster.can_hurt(shooter_id, player.peer_id):
+		if not player.alive or player in skipped or not WeaponMaster.is_enemy(shooter_id, player.peer_id):
 			continue
 		var chest: Vector3 = player.global_position + Vector3.UP * 1.1
 		var distance: float = from.distance_to(chest)
@@ -172,7 +172,7 @@ func _create_player(data: Dictionary) -> Node:
 	player.net_position = data["position"]
 	player.net_yaw = data["yaw"]
 	player.alive = data["alive"]
-	player.health = Player.MAX_HEALTH if player.alive else 0.0
+	player.health = WeaponMaster.rules.health if player.alive else 0.0
 	if player.peer_id == multiplayer.get_unique_id():
 		player.ready.connect(_hud.bind_player.bind(player))
 	return player

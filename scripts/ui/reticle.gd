@@ -13,14 +13,19 @@ const HIT_TIME: float = 0.22
 const DAMAGE_TIME: float = 1.1
 const DAMAGE_RADIUS: float = 120.0
 const AMOUNT_TIME: float = 0.85
+const EFFECT_TIME: float = 1.5
 const MAX_AMOUNTS: int = 24
 
 
-## A number floating up from where a shot landed.
+## A number, or the name of an effect, floating up from where a shot landed.
 class Amount:
 	var value: float
+	## Shown instead of the number.
+	var text: String = ""
+	var duration: float = AMOUNT_TIME
 	var point: Vector3
 	var drift: Vector2
+	var offset: Vector2 = Vector2.ZERO
 	var is_headshot: bool
 	var color: Color
 	var age: float = 0.0
@@ -54,7 +59,7 @@ func show_charge(amount: float) -> void:
 func show_amount(value: float, point: Vector3, is_headshot: bool, color: Color) -> void:
 	if not _amounts.is_empty():
 		var last: Amount = _amounts.back()
-		if last.age < 0.12 and last.point.distance_to(point) < 1.5:
+		if last.age < 0.12 and last.text.is_empty() and last.point.distance_to(point) < 1.5:
 			last.value += value
 			last.is_headshot = last.is_headshot or is_headshot
 			last.age = 0.0
@@ -65,6 +70,24 @@ func show_amount(value: float, point: Vector3, is_headshot: bool, color: Color) 
 	amount.drift = Vector2(randf_range(-34.0, 34.0), -62.0)
 	amount.is_headshot = is_headshot
 	amount.color = color
+	_add_amount(amount)
+
+
+## What a shot did besides damage: set on fire, frozen and so on.
+func show_effect(flags: int, point: Vector3) -> void:
+	var amount: Amount = Amount.new()
+	amount.text = StatusEffects.describe(flags).to_upper()
+	amount.point = point
+	# Several at once go on top of each other.
+	var recent: int = _amounts.filter(func(other: Amount) -> bool: return not other.text.is_empty() and other.age < 0.6).size()
+	amount.offset = Vector2(0.0, -26.0 * recent)
+	amount.drift = Vector2(0.0, -40.0)
+	amount.color = StatusEffects.COLORS[StatusEffects.get_worst(flags)]
+	amount.duration = EFFECT_TIME
+	_add_amount(amount)
+
+
+func _add_amount(amount: Amount) -> void:
 	_amounts.append(amount)
 	if _amounts.size() > MAX_AMOUNTS:
 		_amounts.pop_front()
@@ -98,7 +121,7 @@ func _process(delta: float) -> void:
 			_reload_time = 0.0
 	for amount: Amount in _amounts.duplicate():
 		amount.age += delta
-		if amount.age > AMOUNT_TIME:
+		if amount.age > amount.duration:
 			_amounts.erase(amount)
 	for source: Vector3 in _damage_sources.keys():
 		_damage_sources[source] -= delta
@@ -162,13 +185,13 @@ func _draw_amount(amount: Amount) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera.is_position_behind(amount.point):
 		return
-	var progress: float = amount.age / AMOUNT_TIME
+	var progress: float = amount.age / amount.duration
 	var font_size: int = 34 if amount.is_headshot else 22
 	font_size = roundi(font_size * lerpf(1.6, 1.0, minf(amount.age / 0.12, 1.0)))
-	var text: String = str(roundi(amount.value)) + ("!" if amount.is_headshot else "")
+	var text: String = amount.text if not amount.text.is_empty() else str(roundi(amount.value)) + ("!" if amount.is_headshot else "")
 	var font: Font = get_theme_default_font()
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var place: Vector2 = camera.unproject_position(amount.point) + amount.drift * (1.0 - pow(1.0 - progress, 2.0)) + Vector2(18.0 - width * 0.5, 0.0)
+	var place: Vector2 = camera.unproject_position(amount.point) + amount.offset + amount.drift * (1.0 - pow(1.0 - progress, 2.0)) + Vector2((18.0 if amount.text.is_empty() else 0.0) - width * 0.5, 0.0)
 	var opacity: float = minf((1.0 - progress) * 2.5, 1.0)
 	draw_string_outline(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 7, Color(SHADOW, opacity))
 	draw_string(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(HEADSHOT_COLOR if amount.is_headshot else amount.color, opacity))

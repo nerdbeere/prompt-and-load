@@ -3,11 +3,19 @@ extends PanelContainer
 
 signal ideas_requested(prompt: String)
 
+const EXAMPLES: Array[String] = [
+	"sniper that shoots angry geese which come back",
+	"tiny cursed purple shotgun, freezes people",
+	"slow bazooka with a black hole, talks a lot",
+	"golden laser that bounces and sets things on fire",
+]
+
 @onready var _prompt: LineEdit = %Prompt
 @onready var _forge_button: Button = %ForgeButton
 @onready var _status: Label = %Status
 @onready var _weapon_list: VBoxContainer = %WeaponList
 @onready var _preview: WeaponPreview = %Preview
+@onready var _examples: VBoxContainer = %Examples
 
 var _own_weapon_id: String = ""
 ## A prompt was sent from here and has not come back yet.
@@ -19,6 +27,14 @@ func _ready() -> void:
 	_prompt.text_submitted.connect(func(_text: String) -> void: _forge())
 	_forge_button.pressed.connect(_forge)
 	(%IdeasButton as Button).pressed.connect(func() -> void: ideas_requested.emit(_prompt.text))
+	for example: String in EXAMPLES:
+		var button: Button = Button.new()
+		button.text = "“%s”" % example
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		button.theme_type_variation = &"SegmentButton"
+		button.pressed.connect(set_prompt.bind(example))
+		_examples.add_child(button)
 	WeaponMaster.armory_changed.connect(_refresh)
 	WeaponMaster.prompt_rejected.connect(_on_prompt_rejected)
 	_own_weapon_id = _get_own_id()
@@ -65,11 +81,12 @@ func _refresh() -> void:
 			Sfx.play_interface(&"ui_forge")
 	_preview.show_weapon(WeaponMaster.armory.get(own_id))
 	_forge_button.disabled = _is_forging
+	_examples.visible = _own_weapon_id.is_empty() and not _is_forging
 	_forge_button.text = "Forge" if _own_weapon_id.is_empty() else "Forge again"
 	if _is_forging:
 		_status.text = "Forging your weapon…"
 	elif _own_weapon_id.is_empty():
-		_status.text = "Design one weapon for the match. Starter and random weapons fill the rest."
+		_status.text = "Describe anything. It becomes a real weapon that everybody gets to use. For example:"
 	else:
 		_status.text = "This is your weapon. Forging again replaces it."
 

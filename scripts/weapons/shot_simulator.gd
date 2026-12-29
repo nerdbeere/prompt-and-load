@@ -177,7 +177,6 @@ func _fire_hitscan(shooter: Player, shot: Shot, origin: Vector3, directions: Pac
 				bounces -= 1
 				direction = _bounce(direction, hit["normal"], hit["position"], shot.shooter_id)
 				path[-1] += hit["normal"] * 0.02
-				excluded = []
 				continue
 			var is_headshot: bool = victim != null and _crosses_head(from, direction, victim)
 			normals.append(hit["normal"])
@@ -409,7 +408,8 @@ func _find_player_on_path(projectile: Projectile, target: Vector3) -> Player:
 			continue
 		var feet: Vector3 = player.global_position
 		var closest: PackedVector3Array = Geometry3D.get_closest_points_between_segments(projectile.position, target, feet + Vector3.UP * 0.3, feet + Vector3.UP * 1.7)
-		if closest[0].distance_to(closest[1]) <= radius:
+		# Somebody close behind a thin wall is near enough, but the wall is in between.
+		if closest[0].distance_to(closest[1]) <= radius and has_clear_path(closest[0], closest[1]):
 			var distance: float = projectile.position.distance_to(closest[0])
 			if distance < nearest_distance:
 				nearest = player
@@ -583,7 +583,13 @@ func _bounce(direction: Vector3, normal: Vector3, from: Vector3, shooter_id: int
 
 func _raycast(from: Vector3, to: Vector3, mask: int, excluded: Array[RID]) -> Dictionary:
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to, mask, excluded)
-	return get_world_3d().direct_space_state.intersect_ray(query)
+	# A shot that bounced in a corner can start inside the next wall. Without this it would not
+	# notice that wall at all and fly on through it.
+	query.hit_from_inside = true
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty() and (hit["normal"] as Vector3).is_zero_approx():
+		hit["normal"] = to.direction_to(from)
+	return hit
 
 
 static func _crosses_head(from: Vector3, direction: Vector3, victim: Player) -> bool:

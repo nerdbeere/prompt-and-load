@@ -37,10 +37,12 @@ func _refresh() -> void:
 		if not _buttons.has(key):
 			var button: Button = Button.new()
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.theme_type_variation = &"NavButton"
+			button.add_theme_font_size_override("font_size", 18)
 			button.pressed.connect(_join.bind(info.address, info.port))
 			_server_list.add_child(button)
 			_buttons[key] = button
-		_buttons[key].text = "%s    %d/%d    %s    %s" % [info.server_name, info.player_count, info.max_players, info.mode, info.address]
+		_buttons[key].text = "%s\n%s,  %d of %d players,  %s" % [info.server_name, info.mode, info.player_count, info.max_players, info.address]
 		_buttons[key].disabled = info.player_count >= info.max_players
 	_empty_label.visible = servers.is_empty()
 

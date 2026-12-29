@@ -12,14 +12,15 @@ signal weapon_changed(weapon: WeaponData)
 signal splattered(color: Color)
 signal life_changed(alive: bool)
 signal charge_changed(amount: float)
-signal hit_confirmed(lethal: bool, is_headshot: bool, amount: float, point: Vector3, element: String)
+signal hit_confirmed(lethal: bool, is_headshot: bool, amount: float, point: Vector3, element: String, is_friendly: bool)
+## Something this player shot got new StatusEffects.Flag bits.
+signal effect_confirmed(flags: int, point: Vector3)
 signal status_changed(flags: int)
 signal damage_taken(source: Vector3, amount: float)
 
 enum Slot { GUN, MELEE }
 
 const EYE_HEIGHT: Vector3 = Vector3(0.0, 1.62, 0.0)
-const MAX_HEALTH: float = 150.0
 const RESPAWN_TIME: float = 2.0
 const KILL_HEIGHT: float = -15.0
 
@@ -84,7 +85,7 @@ var controls_enabled: bool = true
 var net_position: Vector3 = Vector3.ZERO
 var net_yaw: float = 0.0
 var net_pitch: float = 0.0
-var health: float = MAX_HEALTH:
+var health: float = MatchRules.DEFAULT_HEALTH:
 	set(value):
 		var was_hit: bool = value < health
 		health = value
@@ -104,9 +105,12 @@ var status_flags: int = 0:
 		status_changed.emit(status_flags)
 		if is_node_ready() and not _is_local:
 			_character.show_status(status_flags)
+			_show_status_label()
 ## Sent once with the spawn; later changes arrive through _die and _respawn.
 var alive: bool = true
 
+## The owner's own effects: flag -> (when it ends, how long it lasts in total).
+var effect_times: Dictionary[int, Vector2] = {}
 var weapon: WeaponData
 ## The state of `weapon` on the owning client.
 var predicted_weapon: WeaponState
@@ -159,6 +163,7 @@ var _target_turn_at: float = 0.0
 
 @onready var _character: CharacterView = %Character
 @onready var _name_label: Label3D = %NameLabel
+@onready var _status_label: Label3D = %StatusLabel
 @onready var _view_rig: Node3D = %ViewRig
 @onready var _camera: Camera3D = %Camera
 @onready var _arms: ViewmodelArms = %Arms
@@ -200,6 +205,20 @@ func _show_team() -> void:
 	_name_label.modulate = TeamMatch.COLORS[team]
 	_name_label.no_depth_test = WeaponMaster.teams.are_teammates(peer_id, multiplayer.get_unique_id())
 	_character.set_team_color(TeamMatch.COLORS[team])
+
+
+## Above the name, so whoever shoots can see what is still working.
+func _show_status_label() -> void:
+	_status_label.visible = alive and not _is_local and status_flags != 0
+	if _status_label.visible:
+		_status_label.text = StatusEffects.describe(status_flags)
+		_status_label.modulate = StatusEffects.COLORS[StatusEffects.get_worst(status_flags)]
+
+
+## 1 to 0 while an effect on the owner runs out.
+func get_effect_progress(flag: int) -> float:
+	var times: Vector2 = effect_times.get(flag, Vector2(0.0, 1.0))
+	return clampf((times.x - _now()) / times.y, 0.0, 1.0)
 
 
 ## Server only.
@@ -345,7 +364,7 @@ func _server_tick(delta: float) -> void:
 		return
 	if alive:
 		if net_position.y < KILL_HEIGHT:
-			apply_damage(MAX_HEALTH, null, net_position, net_position, false)
+			apply_damage(health, null, net_position, net_position, false)
 			return
 		_tick_status()
 		if _now() >= _swing_at:
@@ -360,7 +379,7 @@ func _server_tick(delta: float) -> void:
 ## Server only. Also puts survivors back at the start of the next round.
 func respawn() -> void:
 	var point: Transform3D = arena.pick_spawn_point(peer_id)
-	health = MAX_HEALTH
+	health = WeaponMaster.rules.health
 	_status.clear()
 	status_flags = 0
 	_swing_at = INF
@@ -770,7 +789,7 @@ func apply_damage(amount: float, shot: Shot, source: Vector3, point: Vector3, is
 	var lethal: bool = health <= 0.0
 	var attacker_id: int = shot.shooter_id if shot != null else 0
 	if attacker_id in WeaponMaster.ready_peers and arena.get_player(attacker_id) != null:
-		arena.get_player(attacker_id)._confirm_hit.rpc_id(attacker_id, lethal, is_headshot, amount, point, shot.element)
+		arena.get_player(attacker_id)._confirm_hit.rpc_id(attacker_id, lethal, is_headshot, amount, point, shot.element, WeaponMaster.teams.are_teammates(attacker_id, peer_id))
 	if peer_id in WeaponMaster.ready_peers:
 		_feel_damage.rpc_id(peer_id, source, amount)
 	if not lethal:
@@ -795,8 +814,13 @@ static func _get_fall_push(amount: float, shot: Shot, source: Vector3, point: Ve
 
 ## Server only.
 func afflict(shot: Shot) -> void:
-	_status.apply(shot, _now())
+	var added: int = _status.apply(shot, _now())
 	status_flags = _status.get_flags(_now())
+	if peer_id in WeaponMaster.ready_peers:
+		_feel_effects.rpc_id(peer_id, _status.get_times_left(_now()))
+	var shooter: Player = arena.get_player(shot.shooter_id)
+	if added != 0 and shooter != null and shot.shooter_id in WeaponMaster.ready_peers:
+		shooter._confirm_effect.rpc_id(shot.shooter_id, added, global_position + Vector3.UP * 1.9)
 
 
 func _tick_status() -> void:
@@ -811,7 +835,7 @@ func _tick_status() -> void:
 
 ## Server only.
 func heal(amount: float) -> void:
-	health = minf(health + amount, MAX_HEALTH)
+	health = minf(health + amount, WeaponMaster.rules.health)
 
 
 ## Server only. Ignored when the weapon that hit is no longer in the hands.
@@ -899,6 +923,7 @@ func _set_alive(value: bool) -> void:
 	stamina = 1.0
 	_show_role()
 	_name_label.visible = alive and not _is_local
+	_show_status_label()
 	if _is_local and alive:
 		_camera.current = true
 	if not _is_local:
@@ -912,8 +937,20 @@ func _set_alive(value: bool) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _confirm_hit(lethal: bool, is_headshot: bool, amount: float, point: Vector3, element: String) -> void:
-	hit_confirmed.emit(lethal, is_headshot, amount, point, element)
+func _confirm_hit(lethal: bool, is_headshot: bool, amount: float, point: Vector3, element: String, is_friendly: bool) -> void:
+	hit_confirmed.emit(lethal, is_headshot, amount, point, element, is_friendly)
+
+
+@rpc("authority", "call_local", "reliable")
+func _confirm_effect(flags: int, point: Vector3) -> void:
+	effect_confirmed.emit(flags, point)
+
+
+## `times` is flag -> seconds left.
+@rpc("authority", "call_local", "reliable")
+func _feel_effects(times: Dictionary) -> void:
+	for flag: int in times:
+		effect_times[flag] = Vector2(_now() + times[flag], times[flag])
 
 
 @rpc("authority", "call_local", "reliable")

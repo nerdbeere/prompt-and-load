@@ -3,8 +3,14 @@
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/menus/menu_backdrop.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/menus/settings_panel.tscn" id="3"]
-
 [ext_resource type="Texture2D" path="res://assets/brand/logo_full.svg" id="logo"]
+
+[sub_resource type="Gradient" id="shade_colors"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.09, 0.094, 0.098, 0.96, 0.09, 0.094, 0.098, 0.82, 0.09, 0.094, 0.098, 0)
+
+[sub_resource type="GradientTexture2D" id="shade"]
+gradient = SubResource("shade_colors")
 
 [node name="MainMenu" type="Control"]
 script = ExtResource("1")
@@ -16,18 +22,27 @@ mouse_filter = 2
 
 [node name="Backdrop" parent="." instance=ExtResource("2")]
 
+[node name="Shade" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 760.0
+texture = SubResource("shade")
+expand_mode = 1
+mouse_filter = 2
+
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_left = 96.0
-offset_right = 526.0
+offset_left = 72.0
+offset_right = 502.0
 mouse_filter = 2
 
 [node name="Column" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Logo" type="TextureRect" parent="Margin/Column"]
 layout_mode = 2
@@ -40,76 +55,148 @@ mouse_filter = 2
 [node name="Subtitle" type="Label" parent="Margin/Column"]
 layout_mode = 2
 text = "Describe a gun. Then survive everyone else's."
+theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
 
 [node name="Gap" type="Control" parent="Margin/Column"]
 layout_mode = 2
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 14)
 
-[node name="Form" type="GridContainer" parent="Margin/Column"]
+[node name="Home" type="VBoxContainer" parent="Margin/Column"]
 unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HostButton" type="Button" parent="Margin/Column/Home"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Host a game"
+alignment = 0
+theme_type_variation = &"NavButton"
+
+[node name="JoinButton" type="Button" parent="Margin/Column/Home"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Find a game"
+alignment = 0
+theme_type_variation = &"NavButton"
+
+[node name="SettingsButton" type="Button" parent="Margin/Column/Home"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Settings"
+alignment = 0
+theme_type_variation = &"NavButton"
+
+[node name="QuitButton" type="Button" parent="Margin/Column/Home"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Quit"
+alignment = 0
+theme_type_variation = &"NavButton"
+
+[node name="NameRow" type="HBoxContainer" parent="Margin/Column/Home"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PlayerNameLabel" type="Label" parent="Margin/Column/Home/NameRow"]
+layout_mode = 2
+text = "Playing as"
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+
+[node name="PlayerName" type="LineEdit" parent="Margin/Column/Home/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+max_length = 20
+
+[node name="HostPage" type="PanelContainer" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+
+[node name="Column" type="VBoxContainer" parent="Margin/Column/HostPage"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Margin/Column/HostPage/Column"]
+layout_mode = 2
+text = "Host a game"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 26
+
+[node name="Form" type="GridContainer" parent="Margin/Column/HostPage/Column"]
 layout_mode = 2
 columns = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 10
 
-[node name="PlayerNameLabel" type="Label" parent="Margin/Column/Form"]
-layout_mode = 2
-text = "Your name"
-
-[node name="PlayerName" type="LineEdit" parent="Margin/Column/Form"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-max_length = 20
-
-[node name="ServerNameLabel" type="Label" parent="Margin/Column/Form"]
+[node name="ServerNameLabel" type="Label" parent="Margin/Column/HostPage/Column/Form"]
 layout_mode = 2
 text = "Game name"
 
-[node name="ServerName" type="LineEdit" parent="Margin/Column/Form"]
+[node name="ServerName" type="LineEdit" parent="Margin/Column/HostPage/Column/Form"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 max_length = 20
 
-[node name="PortLabel" type="Label" parent="Margin/Column/Form"]
+[node name="PortLabel" type="Label" parent="Margin/Column/HostPage/Column/Form"]
 layout_mode = 2
 text = "Port"
 
-[node name="Port" type="SpinBox" parent="Margin/Column/Form"]
+[node name="Port" type="SpinBox" parent="Margin/Column/HostPage/Column/Form"]
 unique_name_in_owner = true
 layout_mode = 2
 min_value = 1024.0
 max_value = 65535.0
 value = 7777.0
 
-[node name="HostButton" type="Button" parent="Margin/Column"]
+[node name="Note" type="Label" parent="Margin/Column/HostPage/Column"]
+layout_mode = 2
+text = "Everybody on your network finds the game by itself."
+autowrap_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+
+[node name="Row" type="HBoxContainer" parent="Margin/Column/HostPage/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HostBackButton" type="Button" parent="Margin/Column/HostPage/Column/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Host LAN"
+text = "Back"
+
+[node name="OpenLobbyButton" type="Button" parent="Margin/Column/HostPage/Column/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Open lobby"
+size_flags_horizontal = 3
 theme_type_variation = &"PrimaryButton"
 
-[node name="JoinButton" type="Button" parent="Margin/Column"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Find LAN games"
-
-[node name="SettingsButton" type="Button" parent="Margin/Column"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Settings"
-toggle_mode = true
-
-[node name="SettingsPanel" parent="Margin/Column" instance=ExtResource("3")]
+[node name="SettingsPage" type="PanelContainer" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
 visible = false
 
-[node name="QuitButton" type="Button" parent="Margin/Column"]
+[node name="Column" type="VBoxContainer" parent="Margin/Column/SettingsPage"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Margin/Column/SettingsPage/Column"]
+layout_mode = 2
+text = "Settings"
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 26
+
+[node name="SettingsPanel" parent="Margin/Column/SettingsPage/Column" instance=ExtResource("3")]
+layout_mode = 2
+
+[node name="SettingsBackButton" type="Button" parent="Margin/Column/SettingsPage/Column"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Quit"
+text = "Back"
 
 [node name="Status" type="Label" parent="Margin/Column"]
 unique_name_in_owner = true
@@ -118,6 +205,20 @@ text = ""
 custom_minimum_size = Vector2(0, 48)
 autowrap_mode = 2
 theme_override_colors/font_color = Color(0.9098, 0.4549, 0.2314, 1)
+
+[node name="Version" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 72.0
+offset_top = -44.0
+offset_right = 472.0
+offset_bottom = -20.0
+text = ""
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
 
 [node name="Welcome" type="ColorRect" parent="."]
 unique_name_in_owner = true

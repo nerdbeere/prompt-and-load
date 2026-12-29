@@ -6,7 +6,8 @@ const MAX_FEED_LINES: int = 5
 const PIP_DONE: Color = Color("e8743b")
 const PIP_CURRENT: Color = Color("f4ead5")
 const PIP_AHEAD: Color = Color(0.1, 0.1, 0.11, 0.6)
-const LOW_HEALTH: float = 50.0
+## Share of full health.
+const LOW_HEALTH: float = 0.33
 const BLOOD: Color = Color(0.72, 0.09, 0.09)
 const HEALTHY_COLOR: Color = Color("f4ead5")
 const HURT_COLOR: Color = Color("e5383b")
@@ -15,15 +16,6 @@ const DEATH_TEXTS: Array[String] = ["Respawning", "Back next round", "Join the c
 const OUTSIDE_TEXT: String = "OUTSIDE THE CIRCLE"
 const CARD_TIME: float = 4.5
 const QUIP_PAUSE: Vector2 = Vector2(9.0, 18.0)
-## Worst first: only one is shown.
-const STATUS_TEXTS: Dictionary[int, String] = {
-	StatusEffects.Flag.FROZEN: "FROZEN", StatusEffects.Flag.BURNING: "ON FIRE", StatusEffects.Flag.CORRODED: "MELTING",
-	StatusEffects.Flag.SHOCKED: "SHOCKED", StatusEffects.Flag.SLAGGED: "SLIMED: YOU TAKE MORE DAMAGE", StatusEffects.Flag.SLOWED: "CHILLED",
-}
-const STATUS_COLORS: Dictionary[int, Color] = {
-	StatusEffects.Flag.FROZEN: Color("9fe6ff"), StatusEffects.Flag.BURNING: Color("ff7a24"), StatusEffects.Flag.CORRODED: Color("8ce63c"),
-	StatusEffects.Flag.SHOCKED: Color("fff04a"), StatusEffects.Flag.SLAGGED: Color("b465ff"), StatusEffects.Flag.SLOWED: Color("bfeaff"),
-}
 
 var _player: Player
 var _circle: DeathCircle
@@ -59,6 +51,7 @@ var _next_round_refresh: float = 0.0
 @onready var _popup: Label = %Popup
 @onready var _headshot: Label = %Headshot
 @onready var _status: Label = %Status
+@onready var _effects: EffectList = %Effects
 @onready var _quip: Label = %Quip
 @onready var _slot_hint: Label = %SlotHint
 @onready var _ammo_row: Control = %AmmoRow
@@ -83,6 +76,7 @@ func _ready() -> void:
 	_pause_panel.visible = false
 	for hidden: CanvasItem in [_popup, _headshot, _quip, _card]:
 		hidden.modulate.a = 0.0
+	_status.text = OUTSIDE_TEXT
 	_show_banner("Waiting for players", "")
 	for index: int in WeaponMaster.weapon_ladder.size():
 		var pip: ColorRect = ColorRect.new()
@@ -144,7 +138,7 @@ func bind_player(player: Player) -> void:
 	_player.life_changed.connect(_on_life_changed)
 	_player.hit_confirmed.connect(_on_hit_confirmed)
 	_player.damage_taken.connect(_on_damage_taken)
-	_player.status_changed.connect(_show_status)
+	_player.effect_confirmed.connect(_reticle.show_effect)
 	_player.charge_changed.connect(_reticle.show_charge)
 	_player.splattered.connect(_splats.add_splat)
 	_player.controls_enabled = not _pause_panel.visible
@@ -163,11 +157,11 @@ func _process(delta: float) -> void:
 		return
 	_stamina.value = _player.stamina
 	_stamina.modulate.a = move_toward(_stamina.modulate.a, 0.0 if _player.stamina >= 1.0 else 1.0, delta * 4.0)
-	if _status_color.a == 0.0 or _status.text == OUTSIDE_TEXT:
-		_show_status(_player.status_flags)
+	_show_status(_player.status_flags)
+	_effects.show_player(_player)
 	_scope.visible = _player.alive and _player.weapon.is_scoped() and _player.is_aiming()
 	_damage_flash = move_toward(_damage_flash, 0.0, delta * 1.6)
-	var low_health: float = clampf(1.0 - _player.health / LOW_HEALTH, 0.0, 1.0) * (0.45 + 0.12 * sin(Time.get_ticks_msec() * 0.006))
+	var low_health: float = clampf(1.0 - _player.health / (WeaponMaster.rules.health * LOW_HEALTH), 0.0, 1.0) * (0.45 + 0.12 * sin(Time.get_ticks_msec() * 0.006))
 	var danger: float = maxf(_damage_flash, low_health)
 	var vignette: ShaderMaterial = _vignette.material
 	vignette.set_shader_parameter("strength", maxf(danger, _status_color.a * 0.55))
@@ -193,9 +187,9 @@ func _set_paused(paused: bool) -> void:
 
 func _show_health(health: float) -> void:
 	_health.text = str(ceili(health))
-	_health_bar.max_value = Player.MAX_HEALTH
+	_health_bar.max_value = WeaponMaster.rules.health
 	_health_bar.value = health
-	var color: Color = HURT_COLOR if health <= LOW_HEALTH else HEALTHY_COLOR
+	var color: Color = HURT_COLOR if health <= WeaponMaster.rules.health * LOW_HEALTH else HEALTHY_COLOR
 	_health.add_theme_color_override("font_color", color)
 	_health_bar.modulate = color
 
@@ -247,19 +241,15 @@ func _show_card(weapon: WeaponData, duration: float = CARD_TIME) -> void:
 	_card_tween.tween_property(_card, "modulate:a", 0.0, 0.4)
 
 
+## The screen takes the colour of the worst effect; EffectList spells out all of them.
 func _show_status(flags: int) -> void:
-	_status.text = ""
-	_status_color = Color.TRANSPARENT
-	for flag: int in STATUS_TEXTS:
-		if flags & flag:
-			_status.text = STATUS_TEXTS[flag]
-			_status_color = STATUS_COLORS[flag]
-			_status.add_theme_color_override("font_color", _status_color)
-			return
-	if _player != null and _player.alive and _circle.is_outside(_player.global_position):
-		_status.text = OUTSIDE_TEXT
-		_status_color = STATUS_COLORS[StatusEffects.Flag.BURNING]
-		_status.add_theme_color_override("font_color", _status_color)
+	var worst: int = StatusEffects.get_worst(flags) if _player.alive else 0
+	var is_outside: bool = _player.alive and _circle.is_outside(_player.global_position)
+	_status.visible = is_outside
+	if worst != 0:
+		_status_color = StatusEffects.COLORS[worst]
+	else:
+		_status_color = HURT_COLOR if is_outside else Color.TRANSPARENT
 
 
 func _say_quip() -> void:
@@ -286,7 +276,9 @@ func _on_life_changed(alive: bool) -> void:
 		_splats.clear()
 
 
-func _on_hit_confirmed(lethal: bool, is_headshot: bool, amount: float, point: Vector3, element: String) -> void:
+func _on_hit_confirmed(lethal: bool, is_headshot: bool, amount: float, point: Vector3, element: String, is_friendly: bool) -> void:
+	if is_friendly:
+		_warn_about_teammate(lethal)
 	_reticle.show_hit(lethal, is_headshot)
 	_reticle.show_amount(amount, point, is_headshot, WeaponData.ELEMENT_COLORS[element])
 	Sfx.play_interface(&"kill" if lethal else &"hit")
@@ -299,6 +291,15 @@ func _on_hit_confirmed(lethal: bool, is_headshot: bool, amount: float, point: Ve
 		_headshot_tween.tween_property(_headshot, "modulate:a", 0.0, 0.2)
 	if lethal and _player.weapon.quirk == "talks":
 		_next_quip_in = minf(_next_quip_in, 0.4)
+
+
+func _warn_about_teammate(lethal: bool) -> void:
+	_popup.text = "You killed a teammate" if lethal else "That is a teammate"
+	_popup.add_theme_color_override("font_color", HURT_COLOR)
+	_popup.modulate.a = 1.0
+	_popup_tween = _punch(_popup, _popup_tween, 1.1, 0.1)
+	_popup_tween.tween_interval(0.7)
+	_popup_tween.tween_property(_popup, "modulate:a", 0.0, 0.2)
 
 
 func _on_damage_taken(source: Vector3, amount: float) -> void:
@@ -484,6 +485,8 @@ func _on_kill_announced(killer_id: int, victim_id: int, weapon_name: String, is_
 	line.theme_type_variation = &"HudLabel"
 	var method: String = weapon_name + (", headshot" if is_headshot else "")
 	line.text = "%s fell" % victim if killer_id == 0 else "%s  [%s]  %s" % [killer, method, victim]
+	if WeaponMaster.teams.are_teammates(killer_id, victim_id):
+		line.text += "  (teammate)"
 	if own_id in [killer_id, victim_id]:
 		line.add_theme_color_override("font_color", PIP_DONE)
 	_kill_feed.add_child(line)

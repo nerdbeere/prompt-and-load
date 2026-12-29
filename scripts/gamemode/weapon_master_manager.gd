@@ -51,6 +51,7 @@ var ready_peers: Array[int] = []
 var generator: LlmWeaponGenerator = LlmWeaponGenerator.new()
 var teams: TeamMatch = TeamMatch.new()
 var tournament: Tournament = Tournament.new()
+var rules: MatchRules = MatchRules.new()
 
 ## Server only: players whose weapon is still being generated.
 var _pending_prompts: Array[int] = []
@@ -69,6 +70,10 @@ func _ready() -> void:
 	add_child(teams)
 	tournament.name = "Tournament"
 	add_child(tournament)
+	rules.name = "MatchRules"
+	add_child(rules)
+	# That autoload comes later, and the saved rules are in there.
+	Settings.ready.connect(rules.reset)
 	_phase_timer.one_shot = true
 	_phase_timer.timeout.connect(_on_phase_timeout)
 	add_child(_phase_timer)
@@ -175,9 +180,12 @@ func _sync_mode(new_mode: Mode) -> void:
 
 ## Whether an attack may do anything to this player at all.
 func can_hurt(attacker_id: int, victim_id: int) -> bool:
-	if tournament.is_active:
-		return tournament.is_fighter(victim_id) and tournament.is_fighter(attacker_id)
-	return not teams.are_teammates(attacker_id, victim_id)
+	return rules.get_damage_share(attacker_id, victim_id) > 0.0
+
+
+## Whom homing shots, ricochets, lightning and black holes go for.
+func is_enemy(attacker_id: int, victim_id: int) -> bool:
+	return attacker_id != victim_id and can_hurt(attacker_id, victim_id) and not teams.are_teammates(attacker_id, victim_id)
 
 
 ## Watching from the stands of the tournament, free to walk around and throw things.
@@ -486,6 +494,7 @@ func _return_to_lobby() -> void:
 
 func _on_player_registered(peer_id: int) -> void:
 	_sync_mode.rpc_id(peer_id, mode)
+	rules.send_to(peer_id)
 	_sync_armory.rpc_id(peer_id, _serialize_armory())
 	teams.add_missing_players()
 	tournament.send_to_newcomer()
@@ -523,6 +532,7 @@ func _reset() -> void:
 	_pending_prompts.clear()
 	teams.reset()
 	tournament.reset()
+	rules.reset()
 	mode = Mode.WEAPON_MASTER
 	_session += 1
 

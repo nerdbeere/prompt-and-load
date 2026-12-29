@@ -141,6 +141,56 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="nav"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.12, 0.125, 0.13, 0.72)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+border_width_left = 4
+border_color = Color(0.32, 0.337, 0.353, 1)
+
+[sub_resource type="StyleBoxFlat" id="nav_h"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.2, 0.208, 0.216, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+border_width_left = 4
+border_color = Color(0.851, 0.3961, 0.1843, 1)
+
+[sub_resource type="StyleBoxFlat" id="nav_p"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.851, 0.3961, 0.1843, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+border_width_left = 4
+border_color = Color(0.851, 0.3961, 0.1843, 1)
+
+[sub_resource type="StyleBoxFlat" id="seg"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.1922, 0.2, 0.2078, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [resource]
 default_font = ExtResource("font")
 PrimaryButton/fonts/font = ExtResource("bold")
@@ -175,3 +225,16 @@ HudLabel/colors/font_outline_color = Color(0.1059, 0.1098, 0.1137, 0.85)
 HudLabel/constants/outline_size = 6
 ProgressBar/styles/background = SubResource("bar_bg")
 ProgressBar/styles/fill = SubResource("bar_fill")
+NavButton/base_type = &"Button"
+NavButton/fonts/font = ExtResource("bold")
+NavButton/font_sizes/font_size = 22
+NavButton/styles/normal = SubResource("nav")
+NavButton/styles/hover = SubResource("nav_h")
+NavButton/styles/focus = SubResource("nav_h")
+NavButton/styles/pressed = SubResource("nav_p")
+SegmentButton/base_type = &"Button"
+SegmentButton/styles/normal = SubResource("seg")
+SegmentButton/styles/pressed = SubResource("pri")
+SegmentButton/styles/hover_pressed = SubResource("pri")
+SegmentButton/colors/font_pressed_color = Color(0.1059, 0.1098, 0.1137, 1)
+SegmentButton/colors/font_hover_pressed_color = Color(0.1059, 0.1098, 0.1137, 1)

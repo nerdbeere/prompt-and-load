@@ -58,6 +58,15 @@ font_size = 48
 outline_size = 14
 modulate = Color(0.9569, 0.9176, 0.8353, 1)
 
+[node name="StatusLabel" type="Label3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 2.32, 0)
+billboard = 1
+pixel_size = 0.0028
+font_size = 56
+outline_size = 14
+modulate = Color(0.9569, 0.9176, 0.8353, 1)
+
 [node name="ViewRig" type="Node3D" parent="."]
 unique_name_in_owner = true
 top_level = true

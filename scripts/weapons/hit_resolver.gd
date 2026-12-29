@@ -36,16 +36,17 @@ var _holes: Array[BlackHole] = []
 
 ## Server only. `direction` is the way the shot was travelling.
 func hit_player(victim: Player, shot: Shot, amount: float, point: Vector3, direction: Vector3, is_headshot: bool) -> void:
-	# No friendly fire, no harm to spectators, and nothing new happens to anybody between rounds.
-	if not WeaponMaster.can_hurt(shot.shooter_id, victim.peer_id) or WeaponMaster.phase != WeaponMaster.Phase.PLAYING:
+	# No harm to spectators, and nothing new happens to anybody between rounds.
+	var share: float = WeaponMaster.rules.get_damage_share(shot.shooter_id, victim.peer_id)
+	if share <= 0.0 or WeaponMaster.phase != WeaponMaster.Phase.PLAYING:
 		return
 	var shooter: Player = arena.get_player(shot.shooter_id)
-	if shot.element != "none":
+	if shot.element != "none" and share >= 1.0:
 		victim.afflict(shot)
-	victim.apply_damage(amount, shot, point - direction, point, is_headshot)
-	if shot.impact == "knockback":
+	victim.apply_damage(amount * share, shot, point - direction, point, is_headshot)
+	if shot.impact == "knockback" and share >= 1.0:
 		victim.push(Vector3(direction.x, 0.0, direction.z).normalized() * KNOCKBACK_SPEED + Vector3.UP * KNOCKBACK_LIFT)
-	if shooter == null or not shooter.alive:
+	if shooter == null or not shooter.alive or not WeaponMaster.is_enemy(shot.shooter_id, victim.peer_id):
 		return
 	if shot.weapon.quirk == "life_steal":
 		shooter.heal(amount * LIFE_STEAL)
@@ -59,7 +60,7 @@ func resolve_impact(shot: Shot, point: Vector3, normal: Vector3, direct_victim: 
 		"explode", "sticky":
 			explode(shot, point + normal * 0.1, direct_victim)
 		"chain":
-			_chain(shot, point, direct_victim)
+			_chain(shot, point + normal * 0.1, direct_victim)
 		"black_hole":
 			_open_black_hole(shot, point + normal * 0.9)
 
@@ -80,7 +81,7 @@ func explode(shot: Shot, center: Vector3, direct_victim: Player) -> void:
 		if player.peer_id == shot.shooter_id:
 			player.push(away * SELF_PUSH * maxf(closeness, 0.4))
 			continue
-		player.push(away * BLAST_PUSH * closeness)
+		player.push(away * BLAST_PUSH * closeness * WeaponMaster.rules.get_damage_share(shot.shooter_id, player.peer_id))
 		hit_player(player, _without_impact(shot), shot.damage * lerpf(SPLASH_AT_EDGE, SPLASH_AT_CENTER, closeness), chest, center.direction_to(chest), false)
 
 
@@ -103,8 +104,8 @@ func _pull(hole: BlackHole) -> void:
 	for player: Player in arena.get_players():
 		var chest: Vector3 = player.global_position + Vector3.UP * 0.9
 		var distance: float = chest.distance_to(hole.position)
-		if player.alive and distance < HOLE_RANGE and distance > 0.4 and player.peer_id != hole.shot.shooter_id \
-				and WeaponMaster.can_hurt(hole.shot.shooter_id, player.peer_id):
+		if player.alive and distance < HOLE_RANGE and distance > 0.4 \
+				and WeaponMaster.is_enemy(hole.shot.shooter_id, player.peer_id):
 			player.push(chest.direction_to(hole.position) * HOLE_PULL * lerpf(1.0, 0.4, distance / HOLE_RANGE) + Vector3.UP * 0.7)
 
 

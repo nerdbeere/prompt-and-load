@@ -12,6 +12,9 @@ const MIN_GAP: float = 4.0
 const HIT_TIME: float = 0.22
 const DAMAGE_TIME: float = 1.1
 const DAMAGE_RADIUS: float = 120.0
+const THREAT_RADIUS: float = 165.0
+## Metres around a grenade in which people are warned, on top of its blast.
+const THREAT_MARGIN: float = 1.5
 const AMOUNT_TIME: float = 0.85
 const EFFECT_TIME: float = 1.5
 const MAX_AMOUNTS: int = 24
@@ -147,6 +150,8 @@ func _draw() -> void:
 		if _reload_time > 0.0:
 			draw_arc(center, 24.0, 0.0, TAU, 40, SHADOW, 5.0, true)
 			draw_arc(center, 24.0, -PI * 0.5, -PI * 0.5 + TAU * _reload_elapsed / _reload_time, 40, COLOR, 3.0, true)
+	if player.alive and not player.is_spectating():
+		_draw_threat(center)
 	if _charge > 0.0:
 		draw_arc(center, 30.0, 0.0, TAU, 40, SHADOW, 6.0, true)
 		draw_arc(center, 30.0, -PI * 0.5, -PI * 0.5 + TAU * _charge, 40, HEADSHOT_COLOR if _charge >= 1.0 else COLOR, 4.0, true)
@@ -214,6 +219,25 @@ func _draw_amount(amount: Amount) -> void:
 	var opacity: float = minf((1.0 - progress) * 2.5, 1.0)
 	draw_string_outline(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 7, Color(SHADOW, opacity))
 	draw_string(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(HEADSHOT_COLOR if amount.is_headshot else amount.color, opacity))
+
+
+## A grenade close enough to hurt: where it is, and that it is urgent.
+func _draw_threat(center: Vector2) -> void:
+	var threat: Dictionary = player.arena.grenades.find_threat(player, 7.0)
+	if threat.is_empty() or threat["is_own"] or player.global_position.distance_to(threat["position"]) > threat["radius"] + THREAT_MARGIN:
+		return
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var offset: Vector3 = camera.global_transform.affine_inverse() * (threat["position"] as Vector3)
+	var direction: Vector2 = Vector2(offset.x, offset.z).normalized()
+	var place: Vector2 = center + direction * THREAT_RADIUS
+	var side: Vector2 = direction.orthogonal()
+	var color: Color = (threat["color"] as Color).lerp(Color.WHITE, 0.35 + 0.35 * sin(Time.get_ticks_msec() * 0.03))
+	draw_circle(place, 23.0, Color(SHADOW, 0.8))
+	draw_arc(place, 21.0, 0.0, TAU, 32, color, 3.0, true)
+	draw_colored_polygon([place + direction * 37.0, place + direction * 25.0 + side * 9.0, place + direction * 25.0 - side * 9.0], color)
+	var font: Font = get_theme_default_font()
+	var width: float = font.get_string_size("!", HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x
+	draw_string(font, place + Vector2(-width * 0.5, 10.0), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, color)
 
 
 func _draw_damage(center: Vector2, source: Vector3, strength: float) -> void:

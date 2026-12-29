@@ -160,6 +160,14 @@ func swing() -> void:
 	_move_swing(slash[1], MELEE_REST, duration * 0.5, Tween.EASE_IN_OUT)
 
 
+## The gun makes room for a hand that throws something.
+func toss(duration: float) -> void:
+	_equip_tween = _restart(_equip_tween)
+	_equip_tween.tween_property(self, "_equip_offset", 0.75, duration * 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_equip_tween.tween_property(self, "_equip_offset", 0.0, duration * 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_nudge(Vector3(0.0, 0.3, -1.6), Vector3(-2.0, 0.0, 1.0))
+
+
 ## Shakes the hands when a melee weapon connects.
 func jolt() -> void:
 	_nudge(Vector3(0.0, 0.4, 1.4), Vector3(3.5, 0.0, 2.0))

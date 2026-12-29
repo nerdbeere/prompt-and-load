@@ -12,6 +12,7 @@ signal weapon_changed(weapon: WeaponData)
 signal splattered(color: Color)
 signal life_changed(alive: bool)
 signal charge_changed(amount: float)
+signal grenades_changed(count: int, kind: int)
 signal hit_confirmed(lethal: bool, is_headshot: bool, amount: float, point: Vector3, element: String, is_friendly: bool)
 ## Something this player shot got new StatusEffects.Flag bits.
 signal effect_confirmed(flags: int, point: Vector3)
@@ -66,6 +67,8 @@ const RECOIL_WANDER: float = 0.45
 
 const SWAP_LOCK_TIME: float = 0.45
 const SLOT_SWAP_TIME: float = 0.22
+## No firing while the hand throws a grenade.
+const GRENADE_TIME: float = 0.45
 const FIRE_JITTER_TOLERANCE: float = 0.08
 const CHARGE_TIME: float = 0.85
 ## A swing connects this far into its duration, when the blade crosses the view.
@@ -124,6 +127,10 @@ var status_flags: int = 0:
 			_show_status_label()
 ## Sent once with the spawn; later changes arrive through _die and _respawn.
 var alive: bool = true
+## Index into Grenades.KINDS, for this life. The server picks it.
+var grenade_kind: int = 0
+## The owner and the server each count.
+var grenades_left: int = 0
 
 ## The owner's own effects: flag -> (when it ends, how long it lasts in total).
 var effect_times: Dictionary[int, Vector2] = {}
@@ -157,6 +164,7 @@ var _tier: int = 0
 ## Predicted states by Slot.
 var _predicted: Array[WeaponState] = [null, null]
 var _burst_left: int = 0
+var _is_aiming_grenade: bool = false
 var _charge: float = 0.0
 var _fire_wanted_until: float = 0.0
 var _jump_wanted_until: float = 0.0
@@ -223,6 +231,7 @@ func _ready() -> void:
 	WeaponMaster.tier_changed.connect(_on_tier_changed)
 	WeaponMaster.tournament.changed.connect(_show_role)
 	_equip_tier(WeaponMaster.player_tiers.get(peer_id, 0))
+	grenades_left = WeaponMaster.rules.grenade_count
 	_hold(slot)
 	_show_team()
 	_set_alive(alive)
@@ -462,6 +471,7 @@ func _server_tick(delta: float) -> void:
 ## Server only. Also puts survivors back at the start of the next round.
 func respawn() -> void:
 	var point: Transform3D = arena.pick_spawn_point(peer_id)
+	var kind: int = arena.grenades.pick_kind()
 	health = WeaponMaster.rules.health
 	_status.clear()
 	status_flags = 0
@@ -469,7 +479,7 @@ func respawn() -> void:
 	_travel_budget = MAX_TRAVEL_BURST
 	_last_pose_at = _now()
 	for peer: int in WeaponMaster.ready_peers:
-		_respawn.rpc_id(peer, point.origin, point.basis.get_euler().y)
+		_respawn.rpc_id(peer, point.origin, point.basis.get_euler().y, kind)
 
 
 ## Bots have no computer of their own, so the server moves them, by the rules for everybody.
@@ -502,6 +512,13 @@ func hear(shooter: Player) -> void:
 func bot_fire(direction: Vector3, charge: float) -> void:
 	if _can_act():
 		_fire_on_server(direction, is_aiming(), charge)
+
+
+## Server only, for BotBrain.
+func bot_throw_grenade(direction: Vector3) -> void:
+	if _can_act() and grenades_left > 0:
+		grenades_left -= 1
+		_throw_on_server(direction)
 
 
 ## Server only, for BotBrain.
@@ -618,6 +635,9 @@ func _handle_weapon(delta: float) -> void:
 		_burst_left = 0
 		_fire_wanted_until = 0.0
 		_set_charge(0.0)
+		_stop_aiming_grenade()
+		return
+	if _handle_grenade():
 		return
 	if Input.is_action_just_pressed("melee"):
 		_select_slot(Slot.GUN if slot == Slot.MELEE else Slot.MELEE)
@@ -644,6 +664,33 @@ func _handle_weapon(delta: float) -> void:
 		_fire()
 	if predicted_weapon.ammo == 0:
 		_reload()
+
+
+## Holding the key shows where it would go, letting go throws it. Returns true while the hand is busy.
+func _handle_grenade() -> bool:
+	if Input.is_action_just_pressed("grenade"):
+		_is_aiming_grenade = grenades_left > 0
+		if not _is_aiming_grenade:
+			_play_sound(&"dry_fire", -12.0)
+	if not _is_aiming_grenade:
+		return false
+	if Input.is_action_pressed("grenade"):
+		arena.grenades.show_preview(grenade_kind, _camera.global_position, _aim_direction())
+		return true
+	_stop_aiming_grenade()
+	grenades_left -= 1
+	grenades_changed.emit(grenades_left, grenade_kind)
+	predicted_weapon.hold_fire_until(_now() + GRENADE_TIME)
+	_weapon_mount.toss(GRENADE_TIME)
+	_send_pose()
+	_request_grenade.rpc_id(1, _aim_direction())
+	return true
+
+
+func _stop_aiming_grenade() -> void:
+	if _is_aiming_grenade:
+		_is_aiming_grenade = false
+		arena.grenades.hide_preview()
 
 
 ## Returns true on the tick in which the charged shot is let go.
@@ -847,6 +894,31 @@ func _fire_on_server(direction: Vector3, aiming: bool, charge: float) -> bool:
 
 
 @rpc("any_peer", "call_local", "reliable")
+func _request_grenade(direction: Vector3) -> void:
+	if not _is_valid_request() or is_spectating() or not direction.is_finite() or direction.is_zero_approx() or _status.has(StatusEffects.Flag.FROZEN, _now()):
+		return
+	# The host's own count has already gone down with the key.
+	if not _is_local:
+		if grenades_left <= 0:
+			return
+		grenades_left -= 1
+	_throw_on_server(direction.normalized())
+
+
+func _throw_on_server(direction: Vector3) -> void:
+	_server_weapons[slot].hold_fire_until(_now() + GRENADE_TIME)
+	arena.grenades.throw_grenade(self, grenade_kind, _tier, _get_server_eyes(), direction)
+	for peer: int in WeaponMaster.ready_peers:
+		_show_toss.rpc_id(peer)
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_toss() -> void:
+	if not _is_local:
+		_weapon_mount.toss(GRENADE_TIME)
+
+
+@rpc("any_peer", "call_local", "reliable")
 func _request_slot(wanted: int) -> void:
 	if not _is_valid_request() or is_spectating() or wanted not in [Slot.GUN, Slot.MELEE] or WeaponMaster.weapon_ladder[_tier].is_melee():
 		return
@@ -1026,7 +1098,10 @@ func _die(is_headshot: bool, push_: Vector3) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _respawn(new_position: Vector3, yaw: float) -> void:
+func _respawn(new_position: Vector3, yaw: float, new_grenade_kind: int) -> void:
+	grenade_kind = new_grenade_kind
+	grenades_left = WeaponMaster.rules.grenade_count
+	grenades_changed.emit(grenades_left, grenade_kind)
 	net_position = new_position
 	net_yaw = yaw
 	net_pitch = 0.0
@@ -1071,6 +1146,7 @@ func _set_alive(value: bool) -> void:
 	_fire_wanted_until = 0.0
 	if _is_local:
 		_set_charge(0.0)
+		_stop_aiming_grenade()
 	life_changed.emit(alive)
 
 

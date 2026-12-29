@@ -136,6 +136,11 @@ func status_particle(point: Vector3, flag: int) -> void:
 			_puff(point + offset, Vector3.UP * 0.5, Color(0.7, 0.35, 1.0, 0.6), 0.08, 0.5, 0.5)
 
 
+## One lick of fire on burning ground.
+func flame(point: Vector3) -> void:
+	_puff(point, Vector3.UP * randf_range(1.2, 2.4), Color(1.0, randf_range(0.3, 0.65), 0.08, 0.85), randf_range(0.3, 0.6), randf_range(0.35, 0.6), -1.2)
+
+
 func explosion(point: Vector3, radius: float, tint: Color) -> void:
 	_puff(point, Vector3.ZERO, Color(1.0, 0.93, 0.72, 0.95), radius * 0.55, 0.13, 9.0)
 	for index: int in 9:

@@ -11,6 +11,7 @@ var _fire_buttons: Array[Button] = []
 var _wins_buttons: Array[Button] = []
 var _bot_buttons: Array[Button] = []
 var _skill_buttons: Array[Button] = []
+var _grenade_buttons: Array[Button] = []
 
 @onready var _note: Label = %Note
 @onready var _health: HSlider = %Health
@@ -31,10 +32,11 @@ func _ready() -> void:
 	_wins_buttons = _add_options(%WinsOptions, MatchRules.DUEL_WINS.map(func(wins: int) -> String: return "First to %d" % wins))
 	_bot_buttons = _add_options(%BotOptions, MatchRules.BOT_FILLS.map(func(fill: int) -> String: return "Up to %d" % fill if fill > 0 else "Only alone"))
 	_skill_buttons = _add_options(%SkillOptions, BotBrain.SKILL_NAMES)
+	_grenade_buttons = _add_options(%GrenadeOptions, range(MatchRules.MAX_GRENADES + 1).map(func(count: int) -> String: return "%d per life" % count if count > 0 else "None"))
 	_health.value_changed.connect(func(_value: float) -> void: _change())
 	_destructible.toggled.connect(func(_is_on: bool) -> void: _change())
 	_shuffle.toggled.connect(WeaponMaster.teams.set_shuffle_after_match)
-	_default_button.pressed.connect(func() -> void: WeaponMaster.rules.change(MatchRules.DEFAULT_HEALTH, MatchRules.FriendlyFire.LIGHT, true, MatchRules.DEFAULT_DUEL_WINS, 0, BotBrain.Skill.NORMAL))
+	_default_button.pressed.connect(func() -> void: WeaponMaster.rules.change(MatchRules.DEFAULTS))
 	(%DoneButton as Button).pressed.connect(_close)
 	WeaponMaster.rules.changed.connect(_refresh)
 	WeaponMaster.teams.changed.connect(_refresh)
@@ -53,8 +55,15 @@ func _close() -> void:
 
 
 func _change() -> void:
-	WeaponMaster.rules.change(_health.value, _get_choice(_fire_buttons) as MatchRules.FriendlyFire, _destructible.button_pressed, MatchRules.DUEL_WINS[_get_choice(_wins_buttons)],
-			MatchRules.BOT_FILLS[_get_choice(_bot_buttons)], _get_choice(_skill_buttons))
+	WeaponMaster.rules.change({
+		"health": _health.value,
+		"friendly_fire": _get_choice(_fire_buttons),
+		"is_destructible": _destructible.button_pressed,
+		"duel_wins": MatchRules.DUEL_WINS[_get_choice(_wins_buttons)],
+		"bot_fill": MatchRules.BOT_FILLS[_get_choice(_bot_buttons)],
+		"bot_skill": _get_choice(_skill_buttons),
+		"grenade_count": _get_choice(_grenade_buttons),
+	})
 
 
 func _add_options(parent: Control, names: Array) -> Array[Button]:
@@ -96,6 +105,7 @@ func _refresh() -> void:
 	_show_choice(_wins_buttons, MatchRules.DUEL_WINS.find(rules.duel_wins), is_host)
 	_show_choice(_bot_buttons, MatchRules.BOT_FILLS.find(rules.bot_fill), is_host)
 	_show_choice(_skill_buttons, rules.bot_skill, is_host)
+	_show_choice(_grenade_buttons, rules.grenade_count, is_host)
 	_fire_hint.text = FIRE_HINTS[rules.friendly_fire] + " Only matters in Team Deathmatch."
 	_shuffle.set_pressed_no_signal(WeaponMaster.teams.shuffle_after_match)
 	_shuffle.disabled = not is_host

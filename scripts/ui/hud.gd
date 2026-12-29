@@ -70,6 +70,7 @@ var _next_round_refresh: float = 0.0
 @onready var _effects: EffectList = %Effects
 @onready var _quip: Label = %Quip
 @onready var _slot_hint: Label = %SlotHint
+@onready var _grenade_hint: Label = %GrenadeHint
 @onready var _ammo_row: Control = %AmmoRow
 @onready var _card: Control = %Card
 @onready var _intro: WeaponIntro = %Intro
@@ -167,13 +168,21 @@ func bind_player(player: Player) -> void:
 	_player.damage_taken.connect(_on_damage_taken)
 	_player.effect_confirmed.connect(_reticle.show_effect)
 	_player.charge_changed.connect(_reticle.show_charge)
+	_player.grenades_changed.connect(_show_grenades)
 	_player.splattered.connect(_splats.add_splat)
 	_player.controls_enabled = not _pause_panel.visible
 	_show_health(player.health)
 	_show_weapon(player.weapon)
 	_show_ammo(player.predicted_weapon.ammo, player.weapon.magazine_size)
+	_show_grenades(player.grenades_left, player.grenade_kind)
 	if not player.is_spectating() and WeaponMaster.phase == WeaponMaster.Phase.PLAYING:
 		_show_card(player.weapon)
+
+
+func _show_grenades(count: int, kind: int) -> void:
+	_grenade_hint.visible = count > 0 and not _player.is_spectating()
+	_grenade_hint.text = "G: %s%s" % [Grenades.KINDS[kind]["name"], " x%d" % count if count > 1 else ""]
+	_grenade_hint.add_theme_color_override("font_color", Grenades.KINDS[kind]["color"])
 
 
 func _process(delta: float) -> void:

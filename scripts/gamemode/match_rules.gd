@@ -19,6 +19,17 @@ const DEFAULT_DUEL_WINS: int = 5
 const BOT_FILLS: Array[int] = [0, 4, 6, 8, 10]
 ## How many fight when the host is alone, by WeaponMaster.Mode.
 const SOLO_FIGHTERS: Array[int] = [7, 6, 8, 2]
+const MAX_GRENADES: int = 3
+const DEFAULT_GRENADES: int = 1
+## Rule -> where the host's choice is kept in Settings.
+const SETTINGS: Dictionary[String, String] = {
+	"health": "match_health", "friendly_fire": "friendly_fire", "is_destructible": "destructible", "duel_wins": "duel_wins",
+	"bot_fill": "bot_fill", "bot_skill": "bot_skill", "grenade_count": "grenade_count",
+}
+const DEFAULTS: Dictionary[String, Variant] = {
+	"health": DEFAULT_HEALTH, "friendly_fire": FriendlyFire.LIGHT, "is_destructible": true, "duel_wins": DEFAULT_DUEL_WINS,
+	"bot_fill": 0, "bot_skill": BotBrain.Skill.NORMAL, "grenade_count": DEFAULT_GRENADES,
+}
 ## Share of the damage teammates take with light friendly fire. Elements and shoves spare them.
 const LIGHT_DAMAGE: float = 0.35
 
@@ -30,29 +41,37 @@ var is_destructible: bool = true
 var duel_wins: int = DEFAULT_DUEL_WINS
 var bot_fill: int = 0
 var bot_skill: BotBrain.Skill = BotBrain.Skill.NORMAL
+## Per life.
+var grenade_count: int = DEFAULT_GRENADES
 
 
 ## Back to what this player last chose as a host.
 func reset() -> void:
-	_apply(Settings.match_health, Settings.friendly_fire, Settings.destructible, Settings.duel_wins, Settings.bot_fill, Settings.bot_skill)
+	var saved: Dictionary = {}
+	for rule: String in SETTINGS:
+		saved[rule] = Settings.get(SETTINGS[rule])
+	_apply(saved)
 
 
-## Server only.
-func change(new_health: float, new_friendly_fire: FriendlyFire, new_destructible: bool, new_duel_wins: int, new_bot_fill: int, new_bot_skill: int) -> void:
+## Server only. Rules that are not mentioned stay as they are.
+func change(changes: Dictionary) -> void:
 	if not multiplayer.is_server() or WeaponMaster.phase != WeaponMaster.Phase.LOBBY:
 		return
-	_sync.rpc(new_health, new_friendly_fire, new_destructible, new_duel_wins, new_bot_fill, new_bot_skill)
-	Settings.match_health = health
-	Settings.friendly_fire = friendly_fire
-	Settings.destructible = is_destructible
-	Settings.duel_wins = duel_wins
-	Settings.bot_fill = bot_fill
-	Settings.bot_skill = bot_skill
+	_sync.rpc(_get_all().merged(changes, true))
+	for rule: String in SETTINGS:
+		Settings.set(SETTINGS[rule], get(rule))
 
 
 ## Server only.
 func send_to(peer_id: int) -> void:
-	_sync.rpc_id(peer_id, health, friendly_fire, is_destructible, duel_wins, bot_fill, bot_skill)
+	_sync.rpc_id(peer_id, _get_all())
+
+
+func _get_all() -> Dictionary:
+	var values: Dictionary = {}
+	for rule: String in SETTINGS:
+		values[rule] = get(rule)
+	return values
 
 
 ## How many bots the next match gets.
@@ -86,6 +105,8 @@ func describe() -> String:
 		text += ", friendly fire: %s" % FRIENDLY_FIRE_NAMES[friendly_fire].to_lower()
 	if WeaponMaster.tournament.is_single:
 		text += ", first to %d" % duel_wins
+	if grenade_count != DEFAULT_GRENADES:
+		text += ", no grenades" if grenade_count == 0 else ", %d grenades" % grenade_count
 	if not is_destructible:
 		text += ", walls do not break"
 	if get_bot_count() > 0:
@@ -94,15 +115,16 @@ func describe() -> String:
 
 
 @rpc("authority", "call_local", "reliable")
-func _sync(new_health: float, new_friendly_fire: int, new_destructible: bool, new_duel_wins: int, new_bot_fill: int, new_bot_skill: int) -> void:
-	_apply(new_health, new_friendly_fire, new_destructible, new_duel_wins, new_bot_fill, new_bot_skill)
+func _sync(values: Dictionary) -> void:
+	_apply(values)
 
 
-func _apply(new_health: float, new_friendly_fire: int, new_destructible: bool, new_duel_wins: int, new_bot_fill: int, new_bot_skill: int) -> void:
-	health = clampf(snappedf(new_health, HEALTH_STEP), MIN_HEALTH, MAX_HEALTH)
-	friendly_fire = clampi(new_friendly_fire, 0, FriendlyFire.FULL) as FriendlyFire
-	is_destructible = new_destructible
-	duel_wins = new_duel_wins if new_duel_wins in DUEL_WINS else DEFAULT_DUEL_WINS
-	bot_fill = new_bot_fill if new_bot_fill in BOT_FILLS else 0
-	bot_skill = clampi(new_bot_skill, 0, BotBrain.Skill.HARD) as BotBrain.Skill
+func _apply(values: Dictionary) -> void:
+	health = clampf(snappedf(values["health"], HEALTH_STEP), MIN_HEALTH, MAX_HEALTH)
+	friendly_fire = clampi(values["friendly_fire"], 0, FriendlyFire.FULL) as FriendlyFire
+	is_destructible = values["is_destructible"]
+	duel_wins = values["duel_wins"] if values["duel_wins"] in DUEL_WINS else DEFAULT_DUEL_WINS
+	bot_fill = values["bot_fill"] if values["bot_fill"] in BOT_FILLS else 0
+	bot_skill = clampi(values["bot_skill"], 0, BotBrain.Skill.HARD) as BotBrain.Skill
+	grenade_count = clampi(values["grenade_count"], 0, MAX_GRENADES)
 	changed.emit()

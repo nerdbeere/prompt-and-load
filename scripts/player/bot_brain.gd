@@ -11,11 +11,11 @@ const SKILL_NAMES: Array[String] = ["Easy", "Normal", "Hard"]
 ## turn: radians per second. smoothing: how directly the aim goes where it should.
 ## agility: how much it dodges. headshots: share of attacks that go for the head.
 ## pause: seconds between bursts and single shots, on top of what the weapon needs. burst: how long
-## it holds the trigger. focus: share of the error left once it has followed somebody for a while.
+## it holds the trigger. grenades: chance per second to throw one when it makes sense. focus: share of the error left once it has followed somebody for a while.
 const SKILLS: Array[Dictionary] = [
-	{"reaction": 1.0, "error": 9.5, "turn": 3.0, "smoothing": 5.0, "agility": 0.25, "headshots": 0.0, "pause": 0.9, "burst": 0.5, "focus": 0.85, "sight": 30.0},
-	{"reaction": 0.6, "error": 6.2, "turn": 5.5, "smoothing": 8.0, "agility": 0.6, "headshots": 0.06, "pause": 0.5, "burst": 0.65, "focus": 0.65, "sight": 50.0},
-	{"reaction": 0.22, "error": 1.6, "turn": 11.0, "smoothing": 16.0, "agility": 1.0, "headshots": 0.35, "pause": 0.06, "burst": 1.5, "focus": 0.35, "sight": 80.0},
+	{"reaction": 1.0, "error": 9.5, "turn": 3.0, "smoothing": 5.0, "agility": 0.25, "headshots": 0.0, "pause": 0.9, "burst": 0.5, "focus": 0.85, "sight": 30.0, "grenades": 0.2},
+	{"reaction": 0.6, "error": 6.2, "turn": 5.5, "smoothing": 8.0, "agility": 0.6, "headshots": 0.06, "pause": 0.5, "burst": 0.65, "focus": 0.65, "sight": 50.0, "grenades": 0.45},
+	{"reaction": 0.22, "error": 1.6, "turn": 11.0, "smoothing": 16.0, "agility": 1.0, "headshots": 0.35, "pause": 0.06, "burst": 1.5, "focus": 0.35, "sight": 80.0, "grenades": 0.8},
 ]
 const THINK_INTERVAL: float = 0.1
 ## Cosine of half the field of view.
@@ -41,6 +41,8 @@ const BURST_TIME: Vector2 = Vector2(0.35, 0.9)
 const PANIC_RANGE: float = 4.0
 const TIDY_RELOAD_TIME: float = 1.3
 const SAFE_CIRCLE_SHARE: float = 0.75
+const GRENADE_RANGE: Vector2 = Vector2(6.5, 19.0)
+const GRENADE_AIM_STEPS: int = 24
 const FOOD_PAUSE: Vector2 = Vector2(4.0, 11.0)
 const FOOD_ERROR: float = 0.07
 
@@ -83,6 +85,9 @@ var _is_hiding: bool = false
 var _stuck_since: float = 0.0
 var _stuck_place: Vector3 = Vector3.ZERO
 var _next_throw_at: float = 0.0
+## The grenade it has made up its mind about, and whether it runs from it.
+var _judged_grenade: int = 0
+var _flees_grenade: bool = false
 
 
 func _init(new_player: Player) -> void:
@@ -192,6 +197,7 @@ func act(delta: float) -> void:
 		_next_think_at = now + THINK_INTERVAL * randf_range(0.8, 1.2)
 		_look_around()
 		_plan()
+		_consider_grenade()
 	player.intent.clear()
 	_aim(delta)
 	_walk()
@@ -296,7 +302,10 @@ func _run_for_cover() -> bool:
 func _walk() -> void:
 	var intent: PlayerIntent = player.intent
 	var direction: Vector3 = _follow_path()
-	if direction.is_zero_approx() and _sees_target:
+	var escape: Vector3 = _flee()
+	if not escape.is_zero_approx():
+		direction = escape
+	elif direction.is_zero_approx() and _sees_target:
 		direction = _dance()
 	intent.move = direction
 	if direction.is_zero_approx():
@@ -305,8 +314,30 @@ func _walk() -> void:
 		return
 	var facing: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, player.net_yaw)
 	intent.is_forward = facing.dot(direction) > 0.75
-	intent.sprint = not _path.is_empty() and (not _sees_target or _is_hiding or player.weapon.is_melee())
+	intent.sprint = not escape.is_zero_approx() or not _path.is_empty() and (not _sees_target or _is_hiding or player.weapon.is_melee())
 	_get_unstuck()
+
+
+## Away from a live grenade it has noticed, or out of the flames.
+func _flee() -> Vector3:
+	var place: Vector3 = player.net_position
+	var threat: Dictionary = arena.grenades.find_threat(player, 6.0)
+	var source: Vector3
+	if not threat.is_empty():
+		if threat["id"] != _judged_grenade:
+			_judged_grenade = threat["id"]
+			_flees_grenade = randf() < 0.35 + 0.6 * _skill["agility"]
+		source = threat["position"]
+	if threat.is_empty() or not _flees_grenade:
+		source = arena.grenades.find_fire(place)
+		if not source.is_finite():
+			return Vector3.ZERO
+	var away: Vector3 = Vector3(place.x - source.x, 0.0, place.z - source.z).normalized()
+	for turn: float in [0.0, 0.7, -0.7, 1.4, -1.4]:
+		var direction: Vector3 = away.rotated(Vector3.UP, turn)
+		if not direction.is_zero_approx() and arena.bot_navigation.is_walkable(place + direction * 0.8):
+			return direction
+	return Vector3.ZERO
 
 
 func _follow_path() -> Vector3:
@@ -487,6 +518,46 @@ func _choose_slot(state: WeaponState) -> void:
 			player.bot_select_slot(Player.Slot.MELEE)
 	elif distance > PANIC_RANGE * 1.6:
 		player.bot_select_slot(Player.Slot.GUN)
+
+
+## Good for somebody who has just gone behind a corner, or who stands far enough away.
+func _consider_grenade() -> void:
+	if player.grenades_left <= 0 or _target == null or not is_instance_valid(_target) or not _target.alive:
+		return
+	if (_sees_target and not _has_reacted()) or _now() - _last_seen_at > 3.0 or randf() > _skill["grenades"] * THINK_INTERVAL:
+		return
+	var distance: float = player.net_position.distance_to(_last_seen)
+	if distance < GRENADE_RANGE.x or distance > GRENADE_RANGE.y:
+		return
+	for mate: Player in arena.get_players():
+		if mate != player and mate.alive and WeaponMaster.teams.are_teammates(player.peer_id, mate.peer_id) and mate.net_position.distance_to(_last_seen) < 6.0:
+			return
+	var blur: float = _skill["error"] * 0.25
+	var direction: Vector3 = _aim_throw(_last_seen + Vector3(randf_range(-blur, blur), 0.0, randf_range(-blur, blur)))
+	# Not against the wall right in front of it.
+	if arena.shots.has_clear_path(_get_eyes(), _get_eyes() + direction * 2.5):
+		player.bot_throw_grenade(direction)
+
+
+## The flattest throw that comes down where it should, a little short because it rolls on.
+func _aim_throw(place: Vector3) -> Vector3:
+	var eyes: Vector3 = _get_eyes()
+	var flat: Vector3 = Vector3(place.x - eyes.x, 0.0, place.z - eyes.z)
+	var distance: float = flat.length() * 0.88
+	var drop: float = place.y - eyes.y
+	flat = flat.normalized()
+	var best: Vector3 = flat
+	var best_miss: float = INF
+	for step: int in GRENADE_AIM_STEPS:
+		var pitch: float = lerpf(-0.7, 0.75, float(step) / (GRENADE_AIM_STEPS - 1))
+		var direction: Vector3 = flat * cos(pitch) + Vector3.UP * sin(pitch)
+		var velocity: Vector3 = Grenades.get_velocity(direction)
+		var time: float = distance / Vector2(velocity.x, velocity.z).length()
+		var miss: float = absf(velocity.y * time - 0.5 * Grenades.GRAVITY * time * time - drop)
+		if miss < best_miss:
+			best_miss = miss
+			best = direction
+	return best
 
 
 func _use_weapon(delta: float) -> void:

@@ -24,6 +24,7 @@ const SETTLE_TIMEOUT: float = 12.0
 @onready var circle: DeathCircle = %DeathCircle
 @onready var hits: HitResolver = %Hits
 @onready var destruction: Destruction = %Destruction
+@onready var grenades: Grenades = %Grenades
 @onready var effects: ArenaEffects = %Effects
 @onready var _hud: Hud = %Hud
 @onready var _players: Node3D = %Players
@@ -48,6 +49,7 @@ func _ready() -> void:
 	add_child(_map)
 	shots.arena = self
 	crowd.arena = self
+	grenades.arena = self
 	circle.arena = self
 	_hud.bind_circle(circle)
 	hits.arena = self
@@ -196,6 +198,7 @@ func _spawn_player(peer_id: int) -> void:
 		"position": point.origin,
 		"yaw": point.basis.get_euler().y,
 		"alive": not is_waiting,
+		"grenade": grenades.pick_kind(),
 		"character": NetworkManager.characters[peer_id] if NetworkManager.characters.has(peer_id) else randi() % CharacterCatalog.get_count(),
 	})
 	for ready_peer: int in WeaponMaster.ready_peers:
@@ -213,6 +216,7 @@ func _create_player(data: Dictionary) -> Node:
 	player.net_position = data["position"]
 	player.net_yaw = data["yaw"]
 	player.alive = data["alive"]
+	player.grenade_kind = data["grenade"]
 	player.health = WeaponMaster.rules.health if player.alive else 0.0
 	if player.peer_id == multiplayer.get_unique_id():
 		player.ready.connect(_hud.bind_player.bind(player))

@@ -193,6 +193,14 @@ theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
 horizontal_alignment = 2
 theme_type_variation = &"HudLabel"
 
+[node name="GrenadeHint" type="Label" parent="Root/WeaponBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 2
+theme_type_variation = &"HudLabel"
+
 [node name="AmmoRow" type="HBoxContainer" parent="Root/WeaponBox"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -624,6 +632,6 @@ text = "Leave match"
 
 [node name="Controls" type="Label" parent="Root/PausePanel/Panel/Column"]
 layout_mode = 2
-text = "WASD move, Shift sprint while you have stamina, Space jump, Ctrl or C crouch\nLeft click fire, right click aim, R reload\nV or mouse wheel to swap to your melee weapon and back\nTab stats and tournament bracket"
+text = "WASD move, Shift sprint while you have stamina, Space jump, Ctrl or C crouch\nLeft click fire, right click aim, R reload\nV or mouse wheel to swap to your melee weapon and back\nG to throw a grenade, hold it to see where it lands\nTab stats and tournament bracket"
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)

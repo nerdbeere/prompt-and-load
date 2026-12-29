@@ -24,6 +24,7 @@ Before a match, every player types an idea: *"sniper that shoots angry geese whi
 - **Power has a price.** Strong weapons are heavier, kick harder and reload slower, and every weapon has a range.
 - **Walls break.** Shoot out single bricks, blow a hole to crawl through, or set off the red barrels. Everything is repaired for the next round.
 - **Your rules.** The host sets health, friendly fire (off, light or full) and whether walls break in the lobby.
+- **Grenades.** Frag, firebomb, freeze and black hole. You get another kind every life, and the host decides how many.
 - **Bots.** They hunt, dodge, take cover to reload and climb the ladder with your weapons. The host picks how many join and how good they are.
 - **Pure LAN.** Host, join, play. No accounts, no servers, no internet needed.
 
@@ -61,6 +62,7 @@ The game tells you on the start screen when there is a new version, and installs
 | Move, sprint, jump | `W` `A` `S` `D`, `Shift`, `Space` |
 | Crouch | `Ctrl` or `C` |
 | Fire, aim, reload | Left click, right click, `R` |
+| Throw a grenade | `G`, hold it to see where it lands |
 | Swap to melee and back | `V`, `1` / `2` or mouse wheel |
 | Stats | hold `Tab` |
 | Menu | `Esc` |

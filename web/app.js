@@ -102,6 +102,27 @@
       isLan: false,
     });
 
+    // Prefer build-time release_info.json baked by GitHub Pages (no API rate limits).
+    try {
+      const bakedRes = await fetch("release_info.json", { cache: "no-cache" });
+      if (bakedRes.ok) {
+        const baked = await bakedRes.json();
+        updateUI({
+          url: baked.download_url || directUrl,
+          releasesUrl: baked.releases_url || releasesUrl,
+          repoUrl,
+          version: baked.tag || "latest",
+          size: formatBytes(baked.size_bytes) || "Windows x64",
+          date: formatDate(baked.published_at) || "Latest",
+          sha: baked.sha256 || "",
+          isLan: false,
+        });
+        return;
+      }
+    } catch (_) {
+      // Fall back to live GitHub API below.
+    }
+
     try {
       const apiRes = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
         headers: { Accept: "application/vnd.github+json" },

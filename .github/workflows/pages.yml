@@ -6,6 +6,8 @@ on:
     paths:
       - "web/**"
       - ".github/workflows/pages.yml"
+  release:
+    types: [published, edited, released]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +17,7 @@ permissions:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   deploy:
@@ -26,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Stage static site (excluding local scripts & README)
         run: |
@@ -33,6 +37,52 @@ jobs:
           cp web/index.html web/styles.css web/app.js web/config.js _site/
           cp -r web/assets _site/assets
           touch _site/.nojekyll
+
+      - name: Bake latest release metadata
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.error
+
+          repo = os.environ["REPO"]
+          token = os.environ["GH_TOKEN"]
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/releases/latest",
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {token}",
+                  "User-Agent": "prompt-and-load-pages",
+              },
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  rel = json.loads(resp.read().decode("utf-8"))
+          except urllib.error.HTTPError as e:
+              if e.code == 404:
+                  print("No published releases yet; skipping release_info.json")
+                  raise SystemExit(0)
+              raise
+
+          assets = rel.get("assets") or []
+          exe = next((a for a in assets if a.get("name") == "prompt_and_load.exe"), None)
+          sha_match = re.search(r"\b([a-fA-F0-9]{64})\b", rel.get("body") or "")
+
+          info = {
+              "repo": repo,
+              "tag": rel.get("tag_name") or "latest",
+              "published_at": rel.get("published_at") or "",
+              "releases_url": rel.get("html_url") or f"https://github.com/{repo}/releases",
+              "download_url": (exe or {}).get("browser_download_url")
+              or f"https://github.com/{repo}/releases/latest/download/prompt_and_load.exe",
+              "size_bytes": (exe or {}).get("size") or 0,
+              "sha256": sha_match.group(1) if sha_match else "",
+          }
+          with open("_site/release_info.json", "w", encoding="utf-8") as f:
+              json.dump(info, f, indent=2)
+          print("Baked _site/release_info.json:", info["tag"], info["size_bytes"])
+          PY
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

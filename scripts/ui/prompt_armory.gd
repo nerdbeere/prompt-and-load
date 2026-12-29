@@ -6,7 +6,6 @@ signal ideas_requested(prompt: String)
 const EXAMPLES: Array[String] = [
 	"sniper that shoots angry geese which come back",
 	"tiny cursed purple shotgun, freezes people",
-	"slow bazooka with a black hole, talks a lot",
 	"golden laser that bounces and sets things on fire",
 ]
 

@@ -5,7 +5,7 @@ signal changed
 
 const FILE_PATH: String = "user://settings.cfg"
 const SECTION: String = "settings"
-const SAVED: Array[String] = ["player_name", "mouse_sensitivity", "field_of_view", "volume", "fullscreen", "character", "match_health", "friendly_fire", "forge_endpoint", "forge_token", "forge_model"]
+const SAVED: Array[String] = ["player_name", "mouse_sensitivity", "field_of_view", "volume", "fullscreen", "share_game", "character", "match_health", "friendly_fire", "forge_endpoint", "forge_token", "forge_model"]
 
 ## Empty until the player has entered one; the main menu asks for it.
 var player_name: String = ""
@@ -13,6 +13,8 @@ var mouse_sensitivity: float = 1.0
 var field_of_view: float = 85.0
 var volume: float = 0.8
 var fullscreen: bool = false
+## Whether others on the network can download the game from this computer; see GameShare.
+var share_game: bool = true
 ## Index into CharacterCatalog.
 var character: int = 0
 ## The rules this player last chose as a host; see MatchRules.
@@ -33,6 +35,7 @@ func _ready() -> void:
 		field_of_view = clampf(file.get_value(SECTION, "field_of_view", field_of_view), 70.0, 110.0)
 		volume = clampf(file.get_value(SECTION, "volume", volume), 0.0, 1.0)
 		fullscreen = file.get_value(SECTION, "fullscreen", fullscreen)
+		share_game = file.get_value(SECTION, "share_game", share_game)
 		character = clampi(file.get_value(SECTION, "character", character), 0, CharacterCatalog.get_count() - 1)
 		match_health = file.get_value(SECTION, "match_health", match_health)
 		friendly_fire = file.get_value(SECTION, "friendly_fire", friendly_fire)

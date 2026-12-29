@@ -17,7 +17,7 @@
 - Maintain this directory layout:
   - `res://scenes/menus/` — Main menu, LAN browser, host lobby, prompt armory
   - `res://scenes/game/` — Match arena, player prefab, HUD
-  - `res://scripts/networking/` — `NetworkManager` autoload, UDP discovery
+  - `res://scripts/networking/` — `NetworkManager` and `GameShare` autoloads, UDP discovery
   - `res://scripts/weapons/` — `WeaponData` resource, procedural animator, `PromptWeaponGenerator`
   - `res://scripts/gamemode/` — Server-authoritative Weapon Master logic
   - `res://resources/weapons/` — Default/starter `.tres` weapon definitions
@@ -32,6 +32,7 @@
 - **Three modes, one match shell:** `WeaponMaster` runs `mode`, armory and phases. The rules of the other modes are in its children: `TeamMatch` (teams, score, weapon orders) and `Tournament` (bracket, fighters, podium). `MatchArena` loads the map of the mode and decides when a round or duel is over. Check `WeaponMaster.mode` before assuming tiers mean progress, and `WeaponMaster.can_hurt` before hurting, pushing or targeting anybody.
 - **Spectators:** in a tournament everybody but the two fighters is an invulnerable player in the stands (`is_spectating`) who throws food through `CrowdThrows`. Physics layer 3 is a barrier for bodies only, so food passes it.
 - **Keep RPCs strict:** Explicitly use `@rpc("authority", "reliable")` or `@rpc("any_peer", "reliable")`—avoid untyped `@rpc` annotations.
+- **Sharing the game:** `GameShare` serves the .exe over HTTP from port 8080 up, in its own thread. Keep it to the two fixed paths and private addresses, never build a file path from a request, and keep the speed limit during a match.
 - **Broadcast hygiene:** Keep UDP discovery packets tiny (plain JSON under ~512 bytes) containing only `server_name`, `port`, `player_count`, `max_players`, and `mode`.
 
 ### 3. Weapon System & Prompt Pipeline

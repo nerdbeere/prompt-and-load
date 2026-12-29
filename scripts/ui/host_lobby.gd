@@ -67,6 +67,9 @@ func _refresh() -> void:
 	_title.text = NetworkManager.server_name
 	var addresses: Array[String] = LanDiscovery.get_lan_addresses()
 	_address.text = "Join by IP: %s   port %d" % [" or ".join(addresses) if not addresses.is_empty() else "no network", NetworkManager.port]
+	var urls: Array[String] = GameShare.get_urls()
+	if not urls.is_empty():
+		_address.text += "\nGet the game: %s" % " or ".join(urls)
 	_refresh_mode()
 	_refresh_players()
 	_start_button.disabled = not WeaponMaster.can_start_match()

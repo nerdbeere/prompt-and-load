@@ -58,7 +58,7 @@ theme_override_constants/separation = 8
 [node name="Scroll" type="ScrollContainer" parent="Columns/Column"]
 layout_mode = 2
 size_flags_vertical = 3
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 60)
 horizontal_scroll_mode = 0
 
 [node name="WeaponList" type="VBoxContainer" parent="Columns/Column/Scroll"]

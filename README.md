@@ -46,7 +46,9 @@ Before a match, every player types an idea: *"sniper that shoots angry geese whi
 3. Allow access on **private networks** when Windows asks.
 4. One player picks **Host a game**. The others pick **Find a game** or enter the host's IP.
 
-Everybody needs the same version. The game uses UDP port 7777 to play and 7778 to find games. Alone, you get practice targets.
+Only one of you has to download it from here: while the game runs, others on the network can get it from the address shown in the main menu, such as `http://192.168.0.10:8080`. You can turn that off in the settings.
+
+Everybody needs the same version. The game uses UDP port 7777 to play and 7778 to find games, and TCP port 8080 to share itself. Alone, you get practice targets.
 
 ### Controls
 

@@ -24,7 +24,8 @@ func _ready() -> void:
 	_port.value = NetworkManager.port
 	_status.text = NetworkManager.notice
 	NetworkManager.notice = ""
-	(%Version as Label).text = "Version %s. Everybody needs the same one." % ProjectSettings.get_setting("application/config/version")
+	GameShare.changed.connect(_show_version)
+	_show_version()
 	_host_button.pressed.connect(_on_host_pressed)
 	(%OpenLobbyButton as Button).pressed.connect(_open_lobby)
 	_server_name.text_submitted.connect(func(_text: String) -> void: _open_lobby())
@@ -40,6 +41,14 @@ func _ready() -> void:
 	if _welcome.visible:
 		_first_name.grab_focus()
 	_reveal(_home)
+
+
+func _show_version() -> void:
+	var text: String = "Version %s. Everybody needs the same one." % ProjectSettings.get_setting("application/config/version")
+	var urls: Array[String] = GameShare.get_urls()
+	if not urls.is_empty():
+		text += "\nOthers on this network can download it at %s" % " or ".join(urls)
+	(%Version as Label).text = text
 
 
 func _unhandled_input(event: InputEvent) -> void:

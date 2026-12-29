@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/menus/menu_backdrop.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/menus/settings_panel.tscn" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/update_panel.gd" id="update"]
 [ext_resource type="Texture2D" path="res://assets/brand/logo_full.svg" id="logo"]
 
 [sub_resource type="Gradient" id="shade_colors"]
@@ -232,6 +233,63 @@ offset_bottom = -20.0
 text = ""
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+
+[node name="UpdatePanel" type="PanelContainer" parent="."]
+visible = false
+script = ExtResource("update")
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -404.0
+offset_top = 32.0
+offset_right = -32.0
+offset_bottom = 32.0
+grow_horizontal = 0
+
+[node name="Column" type="VBoxContainer" parent="UpdatePanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="UpdateTitle" type="Label" parent="UpdatePanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 22
+
+[node name="UpdateText" type="Label" parent="UpdatePanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 2
+custom_minimum_size = Vector2(340, 0)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+
+[node name="UpdateProgress" type="ProgressBar" parent="UpdatePanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 12)
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="Row" type="HBoxContainer" parent="UpdatePanel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="UpdateButton" type="Button" parent="UpdatePanel/Column/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+
+[node name="LaterButton" type="Button" parent="UpdatePanel/Column/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Later"
 
 [node name="Welcome" type="ColorRect" parent="."]
 unique_name_in_owner = true

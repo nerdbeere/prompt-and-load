@@ -18,6 +18,7 @@ spread = 0.9
 recoil_kick = 1.0
 headshot_multiplier = 1.8
 model = "long_pistol"
+sight = "red_dot"
 quirk = "life_steal"
 element = "slag"
 color_primary = Color(0.549, 0.1098, 0.1725, 1)

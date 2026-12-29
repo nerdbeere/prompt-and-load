@@ -2,8 +2,6 @@ class_name MatchArena
 extends Node3D
 ## Spawns players through the server and wires them to the arena's shared systems.
 
-## A solo host gets walking targets, so the ladder can be played without a second machine.
-const SOLO_TARGET_COUNT: int = 6
 ## Spawns are picked at random among this many of the safest points.
 const SPAWN_CHOICES: int = 5
 ## Cosine of the angle within which homing shots notice somebody.
@@ -35,6 +33,8 @@ const SETTLE_TIMEOUT: float = 12.0
 
 ## One node per group of spawn points: SpawnPoints and TeamSpawns, or Pit and Stands.
 var _map: Node3D
+## Server only, for the bots.
+var bot_navigation: BotNavigation = null
 var _smooth_frames: int = 0
 var _settling_for: float = 0.0
 
@@ -71,9 +71,10 @@ func _ready() -> void:
 		# Clients with a faster disk may have reported in before this scene existed.
 		for peer_id: int in WeaponMaster.ready_peers:
 			_on_peer_arena_ready(peer_id)
-		if NetworkManager.players.size() == 1:
-			for index: int in WeaponMaster.tournament.get_target_count() if WeaponMaster.tournament.is_active else SOLO_TARGET_COUNT:
-				_spawn_player(-1 - index)
+		if not WeaponMaster.bots.is_empty():
+			_prepare_navigation()
+			for peer_id: int in WeaponMaster.bots:
+				_spawn_player(peer_id)
 	WeaponMaster.notify_arena_ready()
 
 
@@ -100,6 +101,24 @@ func get_players() -> Array[Player]:
 	var players: Array[Player] = []
 	players.assign(_players.get_children())
 	return players
+
+
+func _prepare_navigation() -> void:
+	bot_navigation = BotNavigation.new()
+	add_child(bot_navigation)
+	var places: Array[Vector3] = []
+	var group: Node = _map.get_node("Pit") if WeaponMaster.tournament.is_active else _map.get_node("SpawnPoints")
+	for point: Marker3D in group.get_children():
+		places.append(point.global_position)
+	bot_navigation.bake(_map, places)
+
+
+## Server only. A shot rings out, and bots in the area prick up their ears.
+func make_noise(shooter: Player) -> void:
+	for peer_id: int in WeaponMaster.bots:
+		var bot: Player = get_player(peer_id)
+		if bot != null and bot != shooter and bot.alive:
+			bot.hear(shooter)
 
 
 ## Closest living player who is not the shooter. With `heading`, only those roughly ahead.
@@ -141,10 +160,7 @@ func _get_tournament_spawn(peer_id: int) -> Transform3D:
 ## The teams change sides every round.
 func _get_team_spawn(peer_id: int) -> Transform3D:
 	var team: int = WeaponMaster.teams.get_team(peer_id)
-	var place: int = 0
-	for player: Player in get_players():
-		if player.peer_id < peer_id and WeaponMaster.teams.get_team(player.peer_id) == team:
-			place += 1
+	var place: int = maxi(WeaponMaster.teams.get_members(team).find(peer_id), 0)
 	var side: Node = _map.get_node("TeamSpawns").get_child((maxi(team, 0) + WeaponMaster.teams.round_index) % 2)
 	return (side.get_child(place % side.get_child_count()) as Marker3D).global_transform
 

@@ -73,11 +73,9 @@ const MIN_MELEE_DAMAGE: float = 34.0
 const MAX_PROJECTILES_PER_SECOND: float = 45.0
 const DEFAULT_PROJECTILE_SPEED: float = 48.0
 const SCALE_LIMITS: Vector2 = Vector2(0.5, 1.8)
-const SIGHT_ZOOM: float = 1.35
-const SCOPE_ZOOM: float = 3.6
 const AIMED_SPREAD: float = 0.5
-## Degrees added to a scoped weapon that is fired from the hip.
-const UNSCOPED_SPREAD: float = 3.0
+## Through the glass of an open sight. The bare gun is a little less exact.
+const GLASS_SPREAD: float = 0.4
 const MAX_NAME_LENGTH: int = 28
 const MAX_PROMPT_LENGTH: int = 140
 const MAX_FLAVOR_LENGTH: int = 90
@@ -162,19 +160,27 @@ func is_automatic() -> bool:
 	return fire_mode in ["auto", "spinup", "beam"]
 
 
+## Looks through a scope that fills the screen, rather than over the gun.
 func is_scoped() -> bool:
-	return not sight.is_empty()
+	return WeaponSight.is_scope(sight)
+
+
+## Has an open sight, with its reticle in the glass.
+func has_glass() -> bool:
+	return WeaponSight.has_glass(sight)
 
 
 func get_zoom() -> float:
-	return SCOPE_ZOOM if is_scoped() else SIGHT_ZOOM
+	return WeaponSight.get_zoom(sight)
 
 
 ## Cone half-angle in degrees for a shot from the hip or down the sights.
 func get_spread(aiming: bool) -> float:
 	if is_scoped():
-		return spread if aiming else spread + UNSCOPED_SPREAD
-	return spread * AIMED_SPREAD if aiming else spread + HIP_SPREAD
+		return spread if aiming else spread + WeaponSight.SIGHTS[sight]["hip_spread"]
+	if aiming:
+		return spread * (GLASS_SPREAD if has_glass() else AIMED_SPREAD)
+	return spread + HIP_SPREAD
 
 
 ## Damage factor for a shot that travelled this far.
@@ -244,6 +250,8 @@ func describe() -> Array[String]:
 			lines.append(TEXTS[pick])
 	if not ammo_model.is_empty():
 		lines.append("Fires %ss" % ammo_model.replace("_", " ").trim_suffix("s"))
+	if not sight.is_empty():
+		lines.append("%s, %.1fx" % [sight.capitalize(), get_zoom()])
 	return lines
 
 
@@ -282,7 +290,7 @@ func sanitize() -> void:
 	barrel = barrel if library.guns.has(barrel) and library.guns[barrel].has("barrel") else ""
 	stock = stock if library.guns.has(stock) and library.guns[stock].has("stock") else ""
 	magazine = magazine if library.guns.has(magazine) and library.guns[magazine].has("magazine") else ""
-	sight = sight if library.attachments["sight"].has(sight) else ""
+	sight = sight if library.attachments["sight"].has(sight) and WeaponSight.SIGHTS.has(sight) else ""
 	underbarrel = underbarrel if library.attachments["underbarrel"].has(underbarrel) else ""
 
 	# Some behaviours only make sense for something that flies.

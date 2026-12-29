@@ -119,6 +119,38 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
+[node name="BotRow" type="HBoxContainer" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="Center/Panel/Column/BotRow"]
+layout_mode = 2
+text = "Bots"
+custom_minimum_size = Vector2(150, 0)
+theme_override_font_sizes/font_size = 20
+
+[node name="BotOptions" type="HBoxContainer" parent="Center/Panel/Column/BotRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="SkillRow" type="HBoxContainer" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Label" type="Label" parent="Center/Panel/Column/SkillRow"]
+layout_mode = 2
+text = "Bot skill"
+custom_minimum_size = Vector2(150, 0)
+theme_override_font_sizes/font_size = 20
+
+[node name="SkillOptions" type="HBoxContainer" parent="Center/Panel/Column/SkillRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
 [node name="Gap4" type="Control" parent="Center/Panel/Column"]
 layout_mode = 2
 custom_minimum_size = Vector2(0, 8)

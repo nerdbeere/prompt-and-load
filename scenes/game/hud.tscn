@@ -102,6 +102,23 @@ value = 100.0
 show_percentage = false
 mouse_filter = 2
 
+[node name="TeamName" type="Label" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -104.0
+offset_right = 340.0
+offset_bottom = -74.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 22
+text = ""
+
 [node name="Stamina" type="ProgressBar" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -480,9 +497,9 @@ anchor_top = 1.0
 anchor_right = 0.0
 anchor_bottom = 1.0
 offset_left = 32.0
-offset_top = -96.0
+offset_top = -112.0
 offset_right = 392.0
-offset_bottom = -96.0
+offset_bottom = -112.0
 grow_horizontal = 1
 grow_vertical = 0
 mouse_filter = 2

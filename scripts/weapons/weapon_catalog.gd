@@ -59,6 +59,12 @@ const BEHAVIOURS: Dictionary[String, Dictionary] = {
 	},
 }
 
+## Other names people use -> the phrase in the list.
+const ALIASES: Dictionary[String, String] = {
+	"reddot": "red dot", "reddots": "red dot", "green dot": "micro dot", "greendot": "micro dot", "holographic": "holo", "holo": "holo sight", "eotech": "holo sight",
+	"reflex": "reflex sight", "acog": "combat scope", "cat sight": "lovely sight", "cute sight": "lovely sight", "sniper scope": "long scope", "thermal scope": "digital scope",
+}
+
 static var _sections: Array[Section] = []
 
 
@@ -81,7 +87,10 @@ static func get_sections() -> Array[Section]:
 	_add_words("Color", "", colors)
 	_add_words("Size and feel", "", FEEL)
 	_add_picks("Melee weapon", "Your own melee weapon also goes in your second slot.", library.melee.keys(), &"model", "%s")
-	_add_picks("Sight", "", library.attachments["sight"].keys(), &"sight", "%s")
+	for scopes: bool in [false, true]:
+		var section: Section = _add_section("Scope" if scopes else "Open sight", "Zooms in, bad from the hip." if scopes else "A lit reticle to aim with.")
+		for sight: String in WeaponSight.get_names(scopes):
+			_add_option(section, sight.replace("_", " "), sight.capitalize(), WeaponSight.get_hint(sight), &"sight", sight)
 	_add_picks("Under the barrel", "", library.attachments["underbarrel"].keys(), &"underbarrel", "%s attachment")
 	_add_picks("Gun body", "The exact model it is built on.", library.guns.keys(), &"model", "%s body")
 	return _sections
@@ -107,7 +116,19 @@ static func apply(weapon: WeaponData, prompt: String) -> void:
 
 
 static func _normalize(prompt: String) -> String:
-	return " %s " % RegEx.create_from_string("[^a-z0-9]+").sub(prompt.to_lower(), " ", true).strip_edges()
+	var text: String = " %s " % RegEx.create_from_string("[^a-z0-9]+").sub(prompt.to_lower(), " ", true).strip_edges()
+	for alias: String in ALIASES:
+		if not " %s " % ALIASES[alias] in text:
+			text = text.replace(" %s " % alias, " %s " % ALIASES[alias])
+	return text
+
+
+## The prompt without the names of sights, so that a "red dot" does not paint the gun red.
+static func strip_sights(prompt: String) -> String:
+	var text: String = _normalize(prompt)
+	for sight: String in WeaponSight.SIGHTS:
+		text = text.replace(" %s " % sight.replace("_", " "), " ").replace(" %ss " % sight.replace("_", " "), " ")
+	return text
 
 
 static func _add_section(title: String, hint: String) -> Section:

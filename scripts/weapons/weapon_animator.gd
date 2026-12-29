@@ -11,6 +11,8 @@ const CHARACTER_POSITION: Vector3 = Vector3(0.14, -0.3, -0.36)
 const MELEE_VIEWMODEL_POSITION: Vector3 = Vector3(0.24, -0.26, -0.42)
 const MELEE_CHARACTER_POSITION: Vector3 = Vector3(0.24, -0.42, -0.36)
 const AIM_DISTANCE: float = -0.26
+## Metres from the eye to the glass of an open sight.
+const GLASS_DISTANCE: float = 0.17
 const SPRINT_OFFSET: Vector3 = Vector3(0.02, -0.07, 0.03)
 const SPRINT_ROTATION: Vector3 = Vector3(-0.3, 0.55, 0.12)
 const EQUIP_TIME: float = 0.26
@@ -228,7 +230,7 @@ func animate(delta: float, look_delta: Vector2, local_velocity: Vector3, grounde
 		base = (MELEE_VIEWMODEL_POSITION if _is_viewmodel else MELEE_CHARACTER_POSITION) + (_swing_from[0] as Vector3).lerp(_swing_to[0], _swing_progress)
 		pose = Quaternion.from_euler(_swing_from[1]).slerp(Quaternion.from_euler(_swing_to[1]), _swing_progress)
 	else:
-		var aim_position: Vector3 = Vector3(0.0, -_current.assembly.top - 0.008, AIM_DISTANCE)
+		var aim_position: Vector3 = _get_aim_position()
 		base = (_get_hip_position() if _is_viewmodel else CHARACTER_POSITION).lerp(aim_position, smoothstep(0.0, 1.0, aim_amount))
 		base += SPRINT_OFFSET * sprint_amount
 	position = base + (bob + lean + Vector3(_sway.x, -_sway.y, 0.0)) * steadiness + _offset.value \
@@ -237,6 +239,13 @@ func animate(delta: float, look_delta: Vector2, local_velocity: Vector3, grounde
 			+ Vector3(-_sway.y * 1.2, _sway.x * 1.6, _sway.x * 2.2 - local_velocity.x * 0.007 + sin(_bob_phase) * 0.02 * _bob_strength) * steadiness \
 			+ Vector3(-_equip_offset * 0.9 + _reload_pose * 0.22, _reload_pose * 0.3, _equip_offset * 0.35 - _reload_pose * 0.42)
 	quaternion = Quaternion.from_euler(turn) * pose
+
+
+func _get_aim_position() -> Vector3:
+	if not _weapon.has_glass():
+		return Vector3(0.0, -_current.assembly.top - 0.008, AIM_DISTANCE)
+	var glass: Vector3 = _current.assembly.glass_center
+	return Vector3(0.0, -glass.y, -GLASS_DISTANCE - glass.z)
 
 
 ## Bulky guns are held lower, further out and further away, so every gun leaves the view open.

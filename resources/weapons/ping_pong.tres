@@ -18,6 +18,7 @@ spread = 0.7
 recoil_kick = 3.0
 headshot_multiplier = 2.5
 model = "revolver_2"
+sight = "micro_dot"
 flight = "ricochet"
 color_primary = Color(0.7686, 0.2314, 0.2314, 1)
 color_secondary = Color(0.1529, 0.1529, 0.1686, 1)

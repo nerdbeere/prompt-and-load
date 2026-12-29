@@ -18,6 +18,7 @@ spread = 0.1
 recoil_kick = 0.1
 headshot_multiplier = 1.5
 model = "scifi_rifle_1"
+sight = "combat_scope"
 element = "fire"
 barrel = "scifi_launcher"
 color_primary = Color(0.9098, 0.7608, 0.2353, 1)

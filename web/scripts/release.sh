@@ -84,6 +84,13 @@ if [[ -z "${NOTES}" ]]; then
 3. Host a LAN match or join via automatic LAN discovery (UDP 7777/7778)"
 fi
 
+# The website passes it on, and the game only updates to a file with this checksum.
+if [[ "${NOTES}" != *"${SHA256}"* ]]; then
+  NOTES="${NOTES}
+
+SHA-256: \`${SHA256}\`"
+fi
+
 if gh release view "${TAG}" >/dev/null 2>&1; then
   echo "==> Updating existing GitHub Release '${TAG}'..."
   gh release upload "${TAG}" "${STAGE_DIR}/${ASSET}" "${STAGE_DIR}/${ASSET}.sha256" --clobber

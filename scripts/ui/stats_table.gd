@@ -6,7 +6,7 @@ extends PanelContainer
 const HEADINGS: Array[String] = ["", "Kills", "Deaths", "Headshots", "Damage", "Ping"]
 const NAME_WIDTH: float = 230.0
 const COLUMN_WIDTH: float = 96.0
-## Players and the practice targets of a host who plays alone.
+## Players and bots.
 const ROWS: int = 16
 const TEXT_COLOR: Color = Color("f4ead5")
 const NOTE_COLOR: Color = Color("b8b3a6")

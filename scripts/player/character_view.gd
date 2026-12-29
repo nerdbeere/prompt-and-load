@@ -19,6 +19,8 @@ const LOCOMOTION: Dictionary[Vector2, String] = {
 const FULL_RUN_SPEED: float = 5.0
 const BLEND_RATE: float = 12.0
 const FLASH_TIME: float = 0.09
+const OVERLAY_SHADER: Shader = preload("res://resources/shaders/body_overlay.gdshader")
+const TEAM_FILL: float = 0.42
 const FLASH_COLOR: Color = Color(1.0, 0.95, 0.85, 0.65)
 
 var _skeleton: Skeleton3D
@@ -27,11 +29,10 @@ var _tree: AnimationTree
 var _ik: ArmIk = ArmIk.new()
 var _crouch: CrouchPose = CrouchPose.new()
 var _ragdoll: Ragdoll = Ragdoll.new()
-var _flash_material: StandardMaterial3D = StandardMaterial3D.new()
+var _overlay: ShaderMaterial = ShaderMaterial.new()
 var _flash_tween: Tween
-var _status_tint: Color = Color.TRANSPARENT
-## What is left when no status covers it.
-var _team_tint: Color = Color.TRANSPARENT
+## In a team match the body belongs to the team; effects must not be mistaken for a team colour.
+var _has_team: bool = false
 var _head: MeshInstance3D
 var _run_blend: Vector2 = Vector2.ZERO
 
@@ -62,11 +63,11 @@ func build(character_scene: PackedScene, animator: WeaponAnimator) -> void:
 	_skeleton.add_child(_ragdoll)
 	_build_animation_tree(model)
 
-	_flash_material.albedo_color = Color.TRANSPARENT
-	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_overlay.shader = OVERLAY_SHADER
+	# A parameter has to have a value before it can be animated.
+	_overlay.set_shader_parameter("flash", Color.TRANSPARENT)
 	for part: MeshInstance3D in _skeleton.find_children("*", "MeshInstance3D"):
-		part.material_overlay = _flash_material
+		part.material_overlay = _overlay
 		# A falling body leaves the bounds of its standing self.
 		part.extra_cull_margin = 4.0
 
@@ -83,23 +84,25 @@ func update_pose(delta: float, local_velocity: Vector3, drop: float) -> void:
 func flash() -> void:
 	if _flash_tween != null:
 		_flash_tween.kill()
-	_flash_material.albedo_color = FLASH_COLOR
 	_flash_tween = create_tween()
-	_flash_tween.tween_property(_flash_material, "albedo_color", _status_tint, FLASH_TIME)
+	_flash_tween.tween_property(_overlay, "shader_parameter/flash", Color(FLASH_COLOR, 0.0), FLASH_TIME).from(FLASH_COLOR)
 
 
 func set_team_color(color: Color) -> void:
-	_team_tint = Color(color, 0.2)
-	show_status(0)
+	_has_team = true
+	_overlay.set_shader_parameter("tint", Color(color, TEAM_FILL))
+	_overlay.set_shader_parameter("rim", color)
 
 
 func show_status(flags: int) -> void:
-	_status_tint = _team_tint
+	if _has_team:
+		return
+	var tint: Color = Color.TRANSPARENT
 	for flag: int in STATUS_TINTS:
 		if flags & flag:
-			_status_tint = STATUS_TINTS[flag]
+			tint = STATUS_TINTS[flag]
 			break
-	_flash_material.albedo_color = _status_tint
+	_overlay.set_shader_parameter("tint", tint)
 
 
 ## Until the next respawn.

@@ -138,9 +138,12 @@ func _draw() -> void:
 		return
 	var center: Vector2 = size * 0.5
 	if player.alive:
-		var in_scope: bool = player.weapon.is_scoped() and player.is_aiming()
-		if not in_scope:
+		var held: WeaponData = player.weapon
+		var in_sight: bool = player.is_aiming() and (held.is_scoped() or held.has_glass())
+		if not in_sight or (_reload_time > 0.0 and held.has_glass()):
 			_draw_crosshair(center)
+		elif held.is_scoped() and WeaponSight.SIGHTS[held.sight]["view"] == WeaponSight.View.DIGITAL:
+			_draw_distance(center, held)
 		if _reload_time > 0.0:
 			draw_arc(center, 24.0, 0.0, TAU, 40, SHADOW, 5.0, true)
 			draw_arc(center, 24.0, -PI * 0.5, -PI * 0.5 + TAU * _reload_elapsed / _reload_time, 40, COLOR, 3.0, true)
@@ -165,6 +168,22 @@ func _draw_crosshair(center: Vector2) -> void:
 		var from: Vector2 = center + direction * (_gap + _bloom + 2.0)
 		draw_line(from - direction, from + direction * (LINE_LENGTH + 1.0), Color(SHADOW, SHADOW.a * visibility), 4.0)
 		draw_line(from, from + direction * LINE_LENGTH, Color(COLOR, visibility), 2.0)
+
+
+## Digital scopes measure how far away things are. Red means beyond the weapon's range.
+func _draw_distance(center: Vector2, held: WeaponData) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var hit: Dictionary = player.arena.shots.look(player, camera.global_position, -camera.global_basis.z)
+	var text: String = "– m"
+	var color: Color = Color("73ff9e")
+	if not hit.is_empty():
+		var distance: float = camera.global_position.distance_to(hit["position"])
+		text = "%d m" % roundi(distance)
+		if distance > held.effective_range:
+			color = Color("ff6a55")
+	var place: Vector2 = center + Vector2(0.115, 0.145) * size.y
+	draw_string_outline(get_theme_default_font(), place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 5, SHADOW)
+	draw_string(get_theme_default_font(), place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, color)
 
 
 func _draw_hit_marker(center: Vector2) -> void:

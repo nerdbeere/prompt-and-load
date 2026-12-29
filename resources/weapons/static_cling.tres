@@ -18,6 +18,7 @@ spread = 0.9
 recoil_kick = 1.0
 headshot_multiplier = 1.8
 model = "lightning_gun"
+sight = "reflex_sight"
 element = "shock"
 impact = "chain"
 color_primary = Color(0.2471, 0.5608, 0.6902, 1)

@@ -18,6 +18,7 @@ spread = 0.7
 recoil_kick = 1.4
 headshot_multiplier = 2.0
 model = "flare_gun"
+sight = "red_dot"
 ammo_model = "donut"
 flight = "boomerang"
 projectile_size = 1.5

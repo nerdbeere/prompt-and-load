@@ -20,9 +20,11 @@
 Before a match, every player types an idea: *"sniper that shoots angry geese which come back"*. The game turns it into a real weapon with its own look, behaviour, name and bad jokes, and throws it into the match for everybody to use.
 
 - **Weapons from words.** Homing, bouncing, boomerang or splitting shots. Fire, ice, shock, acid or slag. Black holes, chain lightning, guns that talk, guns that fire sharks. The **Ideas** list in the lobby shows everything you can ask for.
+- **Look through it.** Red dots, holo and reflex sights with a reticle in the glass, and scopes from 2.3x to 5.5x, each with its own view.
 - **Power has a price.** Strong weapons are heavier, kick harder and reload slower, and every weapon has a range.
 - **Walls break.** Shoot out single bricks, blow a hole to crawl through, or set off the red barrels. Everything is repaired for the next round.
 - **Your rules.** The host sets health, friendly fire (off, light or full) and whether walls break in the lobby.
+- **Bots.** They hunt, dodge, take cover to reload and climb the ladder with your weapons. The host picks how many join and how good they are.
 - **Pure LAN.** Host, join, play. No accounts, no servers, no internet needed.
 
 ![The list of ideas](docs/screenshots/ideas.jpg)
@@ -50,7 +52,7 @@ Before a match, every player types an idea: *"sniper that shoots angry geese whi
 
 Only one of you has to download it from here: switch on **Let others download the game from here** in the main menu, and the others can get it from the address shown there, such as `http://192.168.0.10:8080`.
 
-Everybody needs the same version. The game uses UDP port 7777 to play and 7778 to find games, and TCP port 8080 to share itself. Alone, you get practice targets.
+The game tells you on the start screen when there is a new version, and installs it with one click. Everybody needs the same version. The game uses UDP port 7777 to play and 7778 to find games, and TCP port 8080 to share itself. Alone, you play against bots.
 
 ### Controls
 

@@ -56,6 +56,7 @@ var _next_round_refresh: float = 0.0
 @onready var _health: Label = %Health
 @onready var _health_bar: ProgressBar = %HealthBar
 @onready var _health_box: Control = %HealthBox
+@onready var _team_name: Label = %TeamName
 @onready var _tier: Label = %Tier
 @onready var _pips: HBoxContainer = %Pips
 @onready var _next_weapon: Label = %NextWeapon
@@ -123,6 +124,10 @@ func _ready() -> void:
 	_score_row.visible = has_rounds
 	_tier.visible = not has_rounds
 	_pips.visible = not has_rounds
+	_team_name.visible = WeaponMaster.teams.is_active
+	if WeaponMaster.teams.is_active:
+		for team: int in _scores.size():
+			_scores[team].add_theme_color_override("font_color", TeamMatch.COLORS[team].lightened(0.2))
 	_refresh_tiers()
 	if WeaponMaster.phase == WeaponMaster.Phase.PLAYING:
 		_show_banner("", "")
@@ -255,6 +260,8 @@ func _show_weapon(weapon: WeaponData) -> void:
 	_spectated_weapon.visible = is_watching
 	_spectated_weapon.texture = _intro.get_picture(weapon) if is_watching else null
 	_weapon_name.text = weapon.display_name
+	if weapon.is_scoped():
+		(_scope.material as ShaderMaterial).set_shader_parameter("view", WeaponSight.SIGHTS[weapon.sight]["view"])
 	_weapon_name.add_theme_color_override("font_color", WeaponData.RARITY_COLORS[weapon.get_rarity()])
 	_prompt_text.text = "by %s  ·  “%s”" % [weapon.maker, weapon.prompt_text]
 	_ammo_row.visible = not weapon.is_melee() and not is_watching
@@ -395,6 +402,7 @@ func _on_countdown_started(starts_at: float, intro_time: float) -> void:
 func _show_gear(is_shown: bool) -> void:
 	_weapon_box.modulate.a = float(is_shown)
 	_health_box.modulate.a = float(is_shown)
+	_team_name.modulate.a = float(is_shown)
 
 
 func _introduce_weapon() -> void:
@@ -428,7 +436,7 @@ func _update_countdown() -> void:
 
 func _describe_goal() -> String:
 	if WeaponMaster.teams.is_active:
-		return "Round %d. You have one life." % (WeaponMaster.teams.round_index + 1)
+		return "Round %d. You are in team %s. You have one life." % [WeaponMaster.teams.round_index + 1, TeamMatch.NAMES[maxi(WeaponMaster.teams.get_team(multiplayer.get_unique_id()), 0)]]
 	if WeaponMaster.tournament.is_active:
 		return _describe_duel()
 	return "Win with a kill from the last weapon"
@@ -506,6 +514,10 @@ func _refresh_teams() -> void:
 	var own_id: int = multiplayer.get_unique_id()
 	var arena: MatchArena = get_parent() as MatchArena
 	var lines: Array[String] = []
+	var own_team: int = teams.get_team(own_id)
+	if own_team != TeamMatch.NO_TEAM:
+		_team_name.text = "Team %s" % TeamMatch.NAMES[own_team]
+		_team_name.add_theme_color_override("font_color", TeamMatch.COLORS[own_team].lightened(0.2))
 	for team: int in TeamMatch.NAMES.size():
 		_scores[team].text = str(teams.wins[team])
 		lines.append(TeamMatch.NAMES[team].to_upper())

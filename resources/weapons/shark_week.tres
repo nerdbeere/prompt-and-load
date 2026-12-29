@@ -21,6 +21,7 @@ blast_radius = 3.2
 impact = "none"
 headshot_multiplier = 1.2
 model = "scifi_launcher"
+sight = "reflex_sight"
 ammo_model = "shark"
 flight = "homing"
 projectile_size = 1.8

@@ -12,6 +12,8 @@ const DEFAULT_PORT: int = 7777
 const MAX_PLAYERS: int = 10
 const JOIN_TIMEOUT: float = 6.0
 const MAX_NAME_LENGTH: int = 20
+## Bots have negative peer ids, counting down from -1. The names are the same on every computer.
+const BOT_NAMES: Array[String] = ["Rusty", "Biscuit", "Doris", "Sprocket", "Waffles", "Gustav", "Pickle", "Turbo", "Mildred"]
 const MAIN_MENU_SCENE: String = "res://scenes/menus/main_menu.tscn"
 const LOBBY_SCENE: String = "res://scenes/menus/host_lobby.tscn"
 
@@ -87,7 +89,9 @@ func choose_character(index: int) -> void:
 
 
 func get_player_name(peer_id: int) -> String:
-	return players.get(peer_id, "Target %d" % -peer_id if peer_id < 0 else "Player")
+	if peer_id < 0:
+		return "Bot %s" % BOT_NAMES[(-peer_id - 1) % BOT_NAMES.size()]
+	return players.get(peer_id, "Player")
 
 
 func clean_name(raw_name: String, fallback: String) -> String:
@@ -111,19 +115,28 @@ func _describe_server() -> Dictionary:
 		"player_count": players.size(),
 		"max_players": MAX_PLAYERS,
 		"mode": WeaponMaster.get_mode_name(),
+		"version": Updater.get_version(),
 	}
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _register_player(player_name: String, character: int) -> void:
+func _register_player(player_name: String, character: int, version: String) -> void:
 	var peer_id: int = multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or players.has(peer_id):
+		return
+	if version != Updater.get_version():
+		_refuse.rpc_id(peer_id, "This game runs version %s and you have %s. Everybody needs the same one." % [Updater.get_version(), clean_name(version, "another")])
 		return
 	players[peer_id] = clean_name(player_name, "Player %d" % (players.size() + 1))
 	characters[peer_id] = _check_character(character)
 	_sync_roster.rpc(server_name, players, characters)
 	roster_changed.emit()
 	player_registered.emit(peer_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _refuse(reason: String) -> void:
+	_on_join_failed(reason)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -153,7 +166,7 @@ static func _check_character(index: int) -> int:
 
 
 func _on_connected_to_server() -> void:
-	_register_player.rpc_id(1, Settings.player_name, Settings.character)
+	_register_player.rpc_id(1, Settings.player_name, Settings.character, Updater.get_version())
 
 
 func _on_join_failed(reason: String) -> void:

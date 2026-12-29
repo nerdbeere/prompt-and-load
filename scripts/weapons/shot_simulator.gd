@@ -582,6 +582,11 @@ func cast(from: Vector3, to: Vector3) -> Dictionary:
 	return _raycast(from, to, WORLD_LAYER, [])
 
 
+## What is in front of somebody's eyes: a wall or another player.
+func look(viewer: Player, from: Vector3, direction: Vector3) -> Dictionary:
+	return _raycast(from, from + direction * MAX_RANGE, WORLD_LAYER | PLAYER_LAYER, [viewer.get_rid()])
+
+
 func has_clear_path(from: Vector3, to: Vector3) -> bool:
 	return _raycast(from, to, WORLD_LAYER, []).is_empty()
 

@@ -5,7 +5,7 @@ signal changed
 
 const FILE_PATH: String = "user://settings.cfg"
 const SECTION: String = "settings"
-const SAVED: Array[String] = ["player_name", "mouse_sensitivity", "field_of_view", "volume", "full_screen", "character", "match_health", "friendly_fire", "destructible", "duel_wins", "forge_endpoint", "forge_token", "forge_model"]
+const SAVED: Array[String] = ["player_name", "mouse_sensitivity", "field_of_view", "volume", "full_screen", "character", "match_health", "friendly_fire", "destructible", "duel_wins", "bot_fill", "bot_skill", "forge_endpoint", "forge_token", "forge_model"]
 
 ## Empty until the player has entered one; the main menu asks for it.
 var player_name: String = ""
@@ -20,6 +20,8 @@ var match_health: float = MatchRules.DEFAULT_HEALTH
 var friendly_fire: int = MatchRules.FriendlyFire.LIGHT
 var destructible: bool = true
 var duel_wins: int = MatchRules.DEFAULT_DUEL_WINS
+var bot_fill: int = 0
+var bot_skill: int = BotBrain.Skill.NORMAL
 ## The host's own language model. Empty means the built-in default; see LlmWeaponGenerator.
 ## The token is stored in plain text in this user's settings file and never sent to other players.
 var forge_endpoint: String = ""
@@ -40,6 +42,8 @@ func _ready() -> void:
 		friendly_fire = file.get_value(SECTION, "friendly_fire", friendly_fire)
 		destructible = file.get_value(SECTION, "destructible", destructible)
 		duel_wins = file.get_value(SECTION, "duel_wins", duel_wins)
+		bot_fill = file.get_value(SECTION, "bot_fill", bot_fill)
+		bot_skill = file.get_value(SECTION, "bot_skill", bot_skill)
 		forge_endpoint = file.get_value(SECTION, "forge_endpoint", forge_endpoint)
 		forge_token = file.get_value(SECTION, "forge_token", forge_token)
 		forge_model = file.get_value(SECTION, "forge_model", forge_model)

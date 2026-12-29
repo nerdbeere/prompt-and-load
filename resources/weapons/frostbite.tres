@@ -18,6 +18,7 @@ spread = 2.0
 recoil_kick = 0.6
 headshot_multiplier = 1.6
 model = "scifi_smg"
+sight = "red_dot"
 element = "ice"
 finish = "ice"
 magazine = "toon_ak"

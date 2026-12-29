@@ -10,8 +10,9 @@ signal changed
 signal round_won(team: int)
 signal match_won(team: int)
 
-const NAMES: Array[String] = ["Orange", "Blue"]
-const COLORS: Array[Color] = [Color("ff8a3c"), Color("4aa3ff")]
+const NAMES: Array[String] = ["Red", "Blue"]
+## Far from the colours of all elements: fire is orange, ice is nearly white.
+const COLORS: Array[Color] = [Color("f0283c"), Color("2f74ff")]
 const DRAW: int = -1
 const NO_TEAM: int = -1
 const WEAPON_COUNT: int = 5
@@ -34,9 +35,6 @@ var _orders: Dictionary[int, Array] = {}
 
 
 func get_team(peer_id: int) -> int:
-	# Practice targets always play against the host.
-	if peer_id < 0:
-		return 1 - teams.get(1, 0)
 	return teams.get(peer_id, NO_TEAM)
 
 
@@ -115,11 +113,22 @@ func reset() -> void:
 
 #region Match, server only
 
-func begin() -> void:
+func begin(bots: Array[int]) -> void:
 	wins = [0, 0]
 	round_index = 0
 	_orders.clear()
 	add_missing_players()
+	# They even out the teams.
+	for peer_id: int in bots:
+		teams[peer_id] = 1 if get_members(1).size() < get_members(0).size() else 0
+	_send()
+
+
+func remove_bots() -> void:
+	for peer_id: int in teams.keys():
+		if peer_id < 0:
+			teams.erase(peer_id)
+	_send()
 
 
 ## The weapon a player has in the current round, as an index into the shared list.

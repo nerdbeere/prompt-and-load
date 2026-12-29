@@ -21,6 +21,7 @@ blast_radius = 3.2
 impact = "black_hole"
 headshot_multiplier = 1.2
 model = "scifi_sniper_2"
+sight = "digital_scope"
 finish = "galaxy"
 color_primary = Color(0.4157, 0.2078, 0.6902, 1)
 color_secondary = Color(0.0706, 0.0392, 0.1176, 1)

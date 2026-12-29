@@ -174,6 +174,10 @@ func _build_melee(entry: Dictionary) -> Dictionary:
 
 func _build_attachment(table: Dictionary, kind: String, entry: Dictionary) -> ArrayMesh:
 	var triangles: Array = []
+	if entry.has("shapes"):
+		triangles = _build_shapes(entry["shapes"])
+		# Already placed: the origin is where the sight stands on the gun.
+		return _to_mesh(triangles, triangles, Vector3.ZERO)
 	if entry.has("from"):
 		var source: Dictionary = table["guns"][entry["from"]]
 		for piece: Array in _load_gun_pieces(source):
@@ -190,6 +194,72 @@ func _build_attachment(table: Dictionary, kind: String, entry: Dictionary) -> Ar
 	# A sight stands on the gun, everything else hangs below it.
 	var joint: Vector3 = Vector3(bounds.get_center().x, bounds.position.y if kind == "sight" else bounds.end.y, bounds.get_center().z)
 	return _to_mesh(triangles, triangles, joint)
+
+
+## Simple sights are described in the table: ["box", x, y, z, width, height, length, material],
+## ["ring", x, y, z, outer radius, inner radius, length, material] and ["ear", ...] like a box, but pointed.
+func _build_shapes(shapes: Array) -> Array:
+	var triangles: Array = []
+	for shape: Array in shapes:
+		var center: Vector3 = Vector3(shape[1], shape[2], shape[3])
+		var material: String = shape[7]
+		match shape[0]:
+			"box":
+				var half: Vector3 = Vector3(shape[4], shape[5], shape[6]) * 0.5
+				_add_prism(triangles, center, [Vector2(-half.x, -half.y), Vector2(half.x, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)], half.z, material)
+			"ear":
+				var size: Vector2 = Vector2(shape[4], shape[5])
+				var lean: float = signf(center.x) * size.x * 0.35
+				_add_prism(triangles, center, [Vector2(-size.x * 0.5, 0.0), Vector2(size.x * 0.5, 0.0), Vector2(lean, size.y)], shape[6] * 0.5, material)
+			"ring":
+				_add_ring(triangles, center, shape[4], shape[5], shape[6] * 0.5, material)
+	return triangles
+
+
+## An outline, counterclockwise seen from behind the gun, pulled along it.
+func _add_prism(triangles: Array, center: Vector3, outline: Array, half_length: float, material: String) -> void:
+	var back: Array[Vector3] = []
+	var front: Array[Vector3] = []
+	for corner: Vector2 in outline:
+		back.append(center + Vector3(corner.x, corner.y, half_length))
+		front.append(center + Vector3(corner.x, corner.y, -half_length))
+	for index: int in range(1, outline.size() - 1):
+		_add_triangle(triangles, [back[0], back[index], back[index + 1]], Vector3.BACK, material)
+		_add_triangle(triangles, [front[0], front[index + 1], front[index]], Vector3.FORWARD, material)
+	for index: int in outline.size():
+		var next: int = (index + 1) % outline.size()
+		var edge: Vector2 = outline[next] - outline[index]
+		_add_quad(triangles, [back[index], front[index], front[next], back[next]], Vector3(edge.y, -edge.x, 0.0).normalized(), material)
+
+
+func _add_ring(triangles: Array, center: Vector3, outer: float, inner: float, half_length: float, material: String) -> void:
+	const SIDES: int = 14
+	for side: int in SIDES:
+		var a: Vector3 = Vector3(cos(TAU * side / SIDES), sin(TAU * side / SIDES), 0.0)
+		var b: Vector3 = Vector3(cos(TAU * (side + 1) / SIDES), sin(TAU * (side + 1) / SIDES), 0.0)
+		var along: Vector3 = Vector3.BACK * half_length
+		var outward: Vector3 = (a + b).normalized()
+		_add_quad(triangles, [center + a * outer + along, center + a * outer - along, center + b * outer - along, center + b * outer + along], outward, material)
+		_add_quad(triangles, [center + b * inner + along, center + b * inner - along, center + a * inner - along, center + a * inner + along], -outward, material)
+		_add_quad(triangles, [center + a * inner + along, center + a * outer + along, center + b * outer + along, center + b * inner + along], Vector3.BACK, material)
+		_add_quad(triangles, [center + b * inner - along, center + b * outer - along, center + a * outer - along, center + a * inner - along], Vector3.FORWARD, material)
+
+
+func _add_quad(triangles: Array, corners: Array, normal: Vector3, material: String) -> void:
+	_add_triangle(triangles, [corners[0], corners[1], corners[2]], normal, material)
+	_add_triangle(triangles, [corners[0], corners[2], corners[3]], normal, material)
+
+
+func _add_triangle(triangles: Array, points: Array, normal: Vector3, material: String) -> void:
+	# Godot shows the side from which the corners run clockwise.
+	if (points[1] - points[0]).cross(points[2] - points[0]).dot(normal) > 0.0:
+		points = [points[0], points[2], points[1]]
+	var triangle: Triangle = Triangle.new()
+	triangle.points.assign(points)
+	triangle.normals.assign([normal, normal, normal])
+	triangle.material = material
+	triangle.color = Color.GRAY
+	triangles.append(triangle)
 
 
 func _build_prop(path: String) -> ArrayMesh:

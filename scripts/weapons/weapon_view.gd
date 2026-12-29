@@ -7,6 +7,7 @@ const FLASH_TIME: float = 0.05
 ## Viewmodels keep one field of view whatever the player's setting, and never poke through walls.
 const VIEWMODEL_FOV: float = 58.0
 const VIEWMODEL_CLIP_SCALE: float = 0.15
+const GLASS_SHADER: Shader = preload("res://resources/shaders/sight_glass.gdshader")
 
 var assembly: WeaponBuilder.Assembly
 var weapon: WeaponData
@@ -17,6 +18,7 @@ var _flash_left: float = 0.0
 @onready var _mesh: MeshInstance3D = %Mesh
 @onready var _charm: MeshInstance3D = %Charm
 @onready var _flash: MeshInstance3D = %Flash
+@onready var _glass: MeshInstance3D = %Glass
 
 
 func _ready() -> void:
@@ -33,6 +35,7 @@ func configure(new_weapon: WeaponData, is_viewmodel: bool) -> void:
 	if assembly.charm != null:
 		_charm.set_surface_override_material(0, create_prop_material())
 	muzzle_point.position = assembly.muzzle
+	_fit_glass(is_viewmodel)
 	if is_viewmodel:
 		_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_charm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -42,6 +45,22 @@ func configure(new_weapon: WeaponData, is_viewmodel: bool) -> void:
 	var flash_material: StandardMaterial3D = _flash.get_active_material(0).duplicate()
 	flash_material.albedo_color = WeaponData.ELEMENT_COLORS[weapon.element]
 	_flash.set_surface_override_material(0, flash_material)
+
+
+func _fit_glass(is_viewmodel: bool) -> void:
+	_glass.visible = weapon.has_glass()
+	if not _glass.visible:
+		return
+	_glass.position = assembly.glass_center
+	_glass.scale = Vector3(assembly.glass_size.x * 2.0, assembly.glass_size.y * 2.0, 1.0)
+	var sight: Dictionary = WeaponSight.SIGHTS[weapon.sight]
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = GLASS_SHADER
+	material.set_shader_parameter("reticle", sight["reticle"])
+	material.set_shader_parameter("color", sight["color"])
+	material.set_shader_parameter("is_round", sight["is_round"])
+	material.set_shader_parameter("viewmodel", is_viewmodel)
+	_glass.material_override = material
 
 
 ## Scales and centres the weapon for display. Melee weapons are laid on their side.

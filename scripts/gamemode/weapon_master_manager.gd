@@ -54,6 +54,8 @@ var weapon_ladder: Array[WeaponData] = []
 var melee_rack: Array[WeaponData] = []
 ## peer_id -> the one weapon that player designed. Kept between matches.
 var armory: Dictionary[int, WeaponData] = {}
+## Server only: the bots of the running match, as peer ids.
+var bots: Array[int] = []
 ## Server only: peers whose arena is loaded. Arena RPCs go to these and nobody else.
 var ready_peers: Array[int] = []
 var generator: LlmWeaponGenerator = LlmWeaponGenerator.new()
@@ -176,7 +178,7 @@ func is_forging() -> bool:
 func can_start_match() -> bool:
 	if not multiplayer.is_server() or phase != Phase.LOBBY or is_forging():
 		return false
-	return not teams.is_active or NetworkManager.players.size() == 1 or teams.has_both_teams()
+	return not teams.is_active or rules.get_bot_count() > 0 or teams.has_both_teams()
 
 
 func get_mode_name() -> String:
@@ -227,16 +229,15 @@ func start_match() -> void:
 	if not can_start_match():
 		return
 	var tiers: Dictionary[int, int] = {}
+	bots.assign(range(-1, -1 - rules.get_bot_count(), -1))
 	match mode:
 		Mode.TEAM_DEATHMATCH:
-			teams.begin()
+			teams.begin(bots)
 		Mode.TOURNAMENT, Mode.DUEL:
 			var entrants: Array[int] = NetworkManager.players.keys()
-			if entrants.size() == 1:
-				for index: int in tournament.get_target_count():
-					entrants.append(-1 - index)
+			entrants.append_array(bots)
 			tournament.begin(entrants)
-	for peer_id: int in NetworkManager.players:
+	for peer_id: int in NetworkManager.players.keys() + bots:
 		tiers[peer_id] = _get_round_weapon(peer_id)
 	ready_peers.clear()
 	_settled_peers.clear()
@@ -541,6 +542,8 @@ func _finish_match(winner_id: int) -> void:
 func _close_arena() -> void:
 	arena_closing.emit()
 	ready_peers.clear()
+	bots.clear()
+	teams.remove_bots()
 	for peer_id: int in NetworkManager.players:
 		_return_to_lobby.rpc_id(peer_id)
 	if teams.is_active and teams.shuffle_after_match:
@@ -600,6 +603,7 @@ func _reset() -> void:
 	melee_rack.clear()
 	armory.clear()
 	ready_peers.clear()
+	bots.clear()
 	_pending_prompts.clear()
 	teams.reset()
 	tournament.reset()

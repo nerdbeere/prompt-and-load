@@ -53,7 +53,7 @@ barrel, stock, clip: "" to keep the body's own, or a donor. Mix wildly.
 barrel donors: {barrel}
 stock donors: {stock}
 clip donors: {magazine}
-sight: "", {sight}. A sight gives a sniper zoom.
+sight: "" for a bare gun, an open sight to aim with: {glass}, or a scope that zooms: {scopes}. Most guns look better with an open sight. Scopes are for snipers and precise rifles.
 under: "", {underbarrel}
 charm: "" or something from the ammo list that dangles from it.
 finish: {finishes}
@@ -252,9 +252,9 @@ static func _get_inspiration() -> String:
 	var library: WeaponLibrary = WeaponLibrary.get_instance()
 	var bodies: Array = library.guns.keys()
 	bodies.shuffle()
-	return "Random inspiration, only where the description leaves it open: body %s, barrel %s, stock %s, clip %s, flight %s, impact %s, quirk %s, finish %s, charm %s." % [
+	return "Random inspiration, only where the description leaves it open: body %s, barrel %s, stock %s, clip %s, sight %s, flight %s, impact %s, quirk %s, finish %s, charm %s." % [
 		" or ".join(bodies.slice(0, 4)), library.get_donors("barrel").pick_random(), library.get_donors("stock").pick_random(),
-		library.get_donors("magazine").pick_random(), WeaponData.FLIGHTS.pick_random(), WeaponData.IMPACTS.pick_random(),
+		library.get_donors("magazine").pick_random(), WeaponSight.get_names(false).pick_random(), WeaponData.FLIGHTS.pick_random(), WeaponData.IMPACTS.pick_random(),
 		WeaponData.QUIRKS.pick_random(), WeaponData.FINISHES.pick_random(), library.props.keys().pick_random()]
 
 
@@ -302,7 +302,8 @@ func _get_instructions() -> String:
 			"barrel": ", ".join(library.get_donors("barrel")),
 			"stock": ", ".join(library.get_donors("stock")),
 			"magazine": ", ".join(library.get_donors("magazine")),
-			"sight": ", ".join(library.attachments["sight"].keys()),
+			"glass": ", ".join(WeaponSight.get_names(false)),
+			"scopes": ", ".join(WeaponSight.get_names(true)),
 			"underbarrel": ", ".join(library.attachments["underbarrel"].keys()),
 			"props": ", ".join(library.props.keys()),
 			"finishes": ", ".join(WeaponData.FINISHES),

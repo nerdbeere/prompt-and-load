@@ -19,6 +19,8 @@ class ServerInfo:
 	var player_count: int
 	var max_players: int
 	var mode: String
+	## Empty for games from before 0.10.0, which did not tell.
+	var version: String
 	var last_seen: float
 
 
@@ -138,6 +140,7 @@ static func parse_packet(packet: PackedByteArray) -> ServerInfo:
 		return null
 	info.server_name = (data["server_name"] as String).strip_escapes().left(MAX_TEXT_LENGTH)
 	info.mode = (data["mode"] as String).strip_escapes().left(MAX_TEXT_LENGTH)
+	info.version = (data["version"] as String).strip_escapes().left(MAX_TEXT_LENGTH) if data.get("version") is String else ""
 	info.player_count = int(data["player_count"])
 	info.max_players = int(data["max_players"])
 	return info

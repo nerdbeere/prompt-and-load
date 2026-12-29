@@ -26,8 +26,6 @@ const DRAW_TIME: float = 4.5
 const RESULTS_TIME: float = 10.0
 const WEAPON_COUNT: int = 8
 const FINAL_WINS: int = 2
-## Practice opponents for a host who plays alone.
-const SOLO_TARGETS: int = 3
 const NOBODY: int = 0
 
 
@@ -108,11 +106,6 @@ func get_wins_needed() -> int:
 	if is_single:
 		return WeaponMaster.rules.duel_wins
 	return FINAL_WINS if not duels.is_empty() and get_title() == FINAL else 1
-
-
-## How many practice opponents a host who plays alone gets.
-func get_target_count() -> int:
-	return 1 if is_single else SOLO_TARGETS
 
 
 ## Whether this side wins the duel with the next round.
@@ -232,7 +225,7 @@ func _go_on() -> void:
 				_enter_pit()
 			return
 		_current = next
-		# Practice targets among themselves draw lots.
+		# Bots among themselves draw lots: nobody wants to wait for them.
 		var is_first_better: bool = is_first_here if is_first_here != _is_here(next.second) else randi() % 2 == 0
 		_decide(next.first if is_first_better else next.second, [])
 

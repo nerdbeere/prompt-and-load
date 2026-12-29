@@ -11,6 +11,7 @@ const MODE_HINTS: Array[String] = [
 const NAME_COLOR: Color = Color("f4ead5")
 const NOTE_COLOR: Color = Color("b8b3a6")
 const IDLE_COLOR: Color = Color("4a4d50")
+const READY_COLOR: Color = Color("e8743b")
 
 ## Host only: why the last weapon had to be made offline.
 var _forge_problem: String = ""
@@ -80,10 +81,10 @@ func _refresh() -> void:
 		_hint.text = "Forging…"
 	elif not multiplayer.is_server():
 		_hint.text = "Waiting for the host to start."
-	elif WeaponMaster.teams.is_active and NetworkManager.players.size() > 1 and not WeaponMaster.teams.has_both_teams():
+	elif WeaponMaster.teams.is_active and NetworkManager.players.size() > 1 and not WeaponMaster.teams.has_both_teams() and WeaponMaster.rules.get_bot_count() == 0:
 		_hint.text = "Both teams need at least one player."
 	elif NetworkManager.players.size() == 1:
-		_hint.text = "Starting alone puts practice targets in the arena."
+		_hint.text = "Alone? Bots will keep you company."
 	else:
 		_hint.text = ""
 
@@ -107,7 +108,7 @@ func _refresh_players() -> void:
 	_players_title.text = "Players  %d/%d" % [NetworkManager.players.size(), NetworkManager.MAX_PLAYERS]
 	if not WeaponMaster.teams.is_active:
 		for peer_id: int in NetworkManager.players:
-			_lists.add_child(_create_player_row(peer_id, TeamMatch.COLORS[0]))
+			_lists.add_child(_create_player_row(peer_id, READY_COLOR))
 		return
 	for team: int in TeamMatch.NAMES.size():
 		_lists.add_child(_create_label(TeamMatch.NAMES[team], 18, TeamMatch.COLORS[team]))

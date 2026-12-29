@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Prompt & Load"
-config/version="0.9.0"
+config/version="0.10.0"
 run/main_scene="res://scenes/menus/main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/bg_color=Color(0.1059, 0.1098, 0.1137, 1)
@@ -29,6 +29,7 @@ Settings="*res://scripts/core/settings.gd"
 Sfx="*res://scripts/core/sfx.gd"
 SceneChanger="*res://scripts/core/scene_changer.gd"
 GameShare="*res://scripts/networking/game_share.gd"
+Updater="*res://scripts/core/updater.gd"
 
 [display]
 

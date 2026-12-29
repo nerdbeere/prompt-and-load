@@ -14,6 +14,9 @@ class Assembly:
 	var has_support: bool
 	var vertical_support: bool
 	var top: float
+	## The glass of an open sight: its middle, and half its width and height. Zero without one.
+	var glass_center: Vector3
+	var glass_size: Vector2
 	var bounds: AABB
 
 
@@ -22,6 +25,8 @@ const CHARM_SIZE: float = 0.085
 ## Keeps the left hand within reach on guns that were scaled up.
 const MAX_SUPPORT_DISTANCE: float = 0.33
 const CACHE_LIMIT: int = 64
+## How far a sight may be raised so that the gun does not stand in its view. Its foot is this long.
+const MAX_RISE: float = 0.018
 
 static var _cache: Dictionary[String, Assembly] = {}
 
@@ -56,6 +61,7 @@ static func _assemble_gun(weapon: WeaponData) -> Assembly:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.append_from(gun["core"], 0, Transform3D(Basis.IDENTITY, gun["core_at"]))
 	var muzzle: Vector3 = gun["muzzle"]
+	var assembly: Assembly = Assembly.new()
 	for part: String in ["barrel", "stock", "magazine"]:
 		if not gun.has(part):
 			continue
@@ -67,11 +73,17 @@ static func _assemble_gun(weapon: WeaponData) -> Assembly:
 			muzzle = gun["barrel_at"] + tip
 
 	if not weapon.sight.is_empty():
-		tool.append_from(library.attachments["sight"][weapon.sight], 0, Transform3D(Basis.IDENTITY, gun["sight_at"]))
+		var place: Vector3 = gun["sight_at"]
+		if weapon.has_glass() and not gun.has("sight"):
+			place.y += clampf(gun["top"] - place.y - 0.008, 0.0, MAX_RISE)
+		tool.append_from(library.attachments["sight"][weapon.sight], 0, Transform3D(Basis.IDENTITY, place))
+		if weapon.has_glass():
+			var glass: Vector4 = WeaponSight.SIGHTS[weapon.sight]["glass"]
+			assembly.glass_center = place + Vector3(0.0, glass.x, glass.w)
+			assembly.glass_size = Vector2(glass.y, glass.z)
 	if not weapon.underbarrel.is_empty():
 		tool.append_from(library.attachments["underbarrel"][weapon.underbarrel], 0, Transform3D(Basis.IDENTITY, gun["underbarrel_at"]))
 
-	var assembly: Assembly = Assembly.new()
 	assembly.has_support = gun.has("support")
 	assembly.support = gun.get("support", Vector3.ZERO)
 	assembly.vertical_support = gun.get("vertical_support", false)
@@ -108,6 +120,8 @@ static func _finish(assembly: Assembly, tool: SurfaceTool, weapon: WeaponData, c
 	assembly.mesh = scaled.commit()
 	assembly.muzzle *= scale
 	assembly.top *= scale.y
+	assembly.glass_center *= scale
+	assembly.glass_size *= Vector2(scale.x, scale.y)
 	assembly.support *= scale
 	if not weapon.is_melee():
 		assembly.support.z = maxf(assembly.support.z, -MAX_SUPPORT_DISTANCE)

@@ -34,7 +34,7 @@ func reset() -> void:
 ## Server only.
 func begin() -> void:
 	entries.clear()
-	for peer_id: int in NetworkManager.players:
+	for peer_id: int in NetworkManager.players.keys() + WeaponMaster.bots:
 		entries[peer_id] = Entry.new()
 	_is_dirty = true
 

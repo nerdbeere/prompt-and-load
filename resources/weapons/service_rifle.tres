@@ -18,6 +18,7 @@ spread = 0.9
 recoil_kick = 1.0
 headshot_multiplier = 1.8
 model = "assault_rifle_3"
+sight = "holo_sight"
 color_primary = Color(0.5412, 0.3529, 0.2275, 1)
 color_secondary = Color(0.1647, 0.1647, 0.1725, 1)
 color_accent = Color(0.4353, 0.4353, 0.4471, 1)

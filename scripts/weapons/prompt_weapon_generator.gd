@@ -12,6 +12,7 @@ const MAX_JITTER: float = 0.15
 const JITTERED_STATS: Array[String] = ["damage", "fire_rate", "reload_time", "spread", "recoil_kick"]
 ## Chance that a behaviour the prompt does not mention is picked anyway.
 const SURPRISE_CHANCE: float = 0.3
+const SIGHT_CHANCE: float = 0.65
 
 ## What a weapon type starts from. Everything else multiplies or replaces these.
 const ARCHETYPES: Dictionary[String, Dictionary] = {
@@ -21,7 +22,7 @@ const ARCHETYPES: Dictionary[String, Dictionary] = {
 	"rifle": {"fire_mode": "auto", "sound": "rifle", "damage": 23.0, "fire_rate": 8.0, "magazine_size": 28, "reload_time": 1.7, "spread": 0.9, "recoil_kick": 1.0, "headshot_multiplier": 1.8, "models": ["assault_rifle_1", "assault_rifle_3", "assault_rifle_4", "rifle_folding", "toon_ak", "z_rifle", "bullpup_1", "scifi_rifle_3"]},
 	"burst": {"fire_mode": "burst", "sound": "rifle", "damage": 25.0, "fire_rate": 11.0, "magazine_size": 24, "reload_time": 1.6, "spread": 0.6, "recoil_kick": 0.9, "headshot_multiplier": 1.9, "models": ["assault_rifle_5", "bullpup_2", "scifi_rifle_4"]},
 	"shotgun": {"fire_mode": "shotgun", "sound": "shotgun", "damage": 12.0, "fire_rate": 1.3, "magazine_size": 6, "reload_time": 2.0, "spread": 4.5, "recoil_kick": 4.0, "pellets": 9, "headshot_multiplier": 1.3, "models": ["shotgun_1", "shotgun_2", "shotgun_sawed_off", "toon_shotgun", "z_shotgun", "blunderbuss", "axe_rifle"]},
-	"sniper": {"fire_mode": "semi", "sound": "sniper", "damage": 85.0, "fire_rate": 0.9, "magazine_size": 5, "reload_time": 2.2, "spread": 0.05, "recoil_kick": 4.5, "headshot_multiplier": 3.0, "sight": "long_scope", "models": ["sniper_rifle_1", "sniper_rifle_2", "sniper_rifle_4", "toon_sniper", "scifi_sniper_1", "scifi_sniper_2", "big_sniper", "scoped_rifle", "musket"]},
+	"sniper": {"fire_mode": "semi", "sound": "sniper", "damage": 85.0, "fire_rate": 0.9, "magazine_size": 5, "reload_time": 2.2, "spread": 0.05, "recoil_kick": 4.5, "headshot_multiplier": 3.0, "sight": "classic_scope", "models": ["sniper_rifle_1", "sniper_rifle_2", "sniper_rifle_4", "toon_sniper", "scifi_sniper_1", "scifi_sniper_2", "big_sniper", "scoped_rifle", "musket"]},
 	"laser": {"fire_mode": "beam", "sound": "laser", "damage": 9.0, "fire_rate": 16.0, "magazine_size": 70, "reload_time": 1.6, "spread": 0.1, "recoil_kick": 0.1, "headshot_multiplier": 1.5, "models": ["bullpup_3", "scifi_rifle_1", "scifi_rifle_2", "scifi_pistol_1", "lightning_gun"]},
 	"plasma": {"fire_mode": "auto", "sound": "plasma", "damage": 26.0, "fire_rate": 5.5, "magazine_size": 24, "reload_time": 1.7, "spread": 0.8, "recoil_kick": 0.9, "projectile_speed": 52.0, "headshot_multiplier": 1.6, "models": ["scifi_rifle_5", "scifi_pistol_2", "lightning_gun", "scifi_launcher"]},
 	"minigun": {"fire_mode": "spinup", "sound": "smg", "damage": 13.0, "fire_rate": 18.0, "magazine_size": 110, "reload_time": 3.2, "spread": 2.6, "recoil_kick": 0.4, "headshot_multiplier": 1.4, "scale": Vector3(1.4, 1.25, 1.1), "models": ["z_smg", "scifi_launcher", "assault_rifle_3", "grenade_launcher"]},
@@ -126,7 +127,7 @@ func _build_weapon(prompt: String) -> WeaponData:
 
 ## Deterministic: the same prompt (ignoring case) gives the same weapon on every machine.
 static func parse_locally(prompt: String) -> WeaponData:
-	var words: Array[String] = _tokenize(prompt)
+	var words: Array[String] = _tokenize(WeaponCatalog.strip_sights(prompt))
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = prompt.to_lower().hash()
 
@@ -162,7 +163,7 @@ static func parse_locally(prompt: String) -> WeaponData:
 
 ## Only what the prompt asks for by name, for a preview while it is being written.
 static func create_plain(prompt: String) -> WeaponData:
-	var words: Array[String] = _tokenize(prompt)
+	var words: Array[String] = _tokenize(WeaponCatalog.strip_sights(prompt))
 	var type: String = _find_type(words)
 	if type.is_empty():
 		type = "rifle"
@@ -242,11 +243,27 @@ static func _surprise(weapon: WeaponData, rng: RandomNumberGenerator) -> void:
 		weapon.finish = _pick(WeaponData.FINISHES, rng)
 	if rng.randf() < SURPRISE_CHANCE:
 		weapon.charm = _pick(library.props.keys(), rng)
+	weapon.sight = pick_sight(weapon, rng.randf(), rng.randi())
 	for part: String in ["barrel", "stock", "magazine"]:
 		if rng.randf() < 0.6:
 			weapon.set(part, _pick(library.get_donors(part), rng))
 	if rng.randf() < SURPRISE_CHANCE:
 		weapon.underbarrel = _pick(library.attachments["underbarrel"].keys(), rng)
+
+
+## A fitting sight for a weapon that did not ask for one. Snipers always get a scope.
+static func pick_sight(weapon: WeaponData, chance: float, number: int) -> String:
+	if weapon.is_melee():
+		return ""
+	if weapon.sound == "sniper":
+		var scopes: Array[String] = WeaponSight.get_names(true)
+		return scopes[number % scopes.size()]
+	if chance > SIGHT_CHANCE:
+		return ""
+	var choices: Array[String] = WeaponSight.get_names(false)
+	if weapon.sound == "rifle":
+		choices.append("combat_scope")
+	return choices[number % choices.size()]
 
 
 static func _modify(weapon: WeaponData, changes: Dictionary) -> void:

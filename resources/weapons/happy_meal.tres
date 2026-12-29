@@ -21,6 +21,7 @@ blast_radius = 2.6
 impact = "explode"
 headshot_multiplier = 1.2
 model = "grenade_launcher"
+sight = "lovely_sight"
 ammo_model = "burger"
 flight = "lobbed"
 finish = "candy"

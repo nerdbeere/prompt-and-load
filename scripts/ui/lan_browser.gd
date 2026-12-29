@@ -43,7 +43,10 @@ func _refresh() -> void:
 			_server_list.add_child(button)
 			_buttons[key] = button
 		_buttons[key].text = "%s\n%s,  %d of %d players,  %s" % [info.server_name, info.mode, info.player_count, info.max_players, info.address]
-		_buttons[key].disabled = info.player_count >= info.max_players
+		var is_same: bool = info.version == Updater.get_version()
+		if not is_same:
+			_buttons[key].text = "%s\n%s, you have %s" % [info.server_name, "Version %s" % info.version if not info.version.is_empty() else "An older version", Updater.get_version()]
+		_buttons[key].disabled = info.player_count >= info.max_players or not is_same
 	_empty_label.visible = servers.is_empty()
 
 

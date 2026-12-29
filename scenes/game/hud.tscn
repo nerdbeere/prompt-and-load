@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/ui/effect_list.gd" id="fx"]
 [ext_resource type="Script" path="res://scripts/ui/weapon_intro.gd" id="intro"]
 [ext_resource type="Script" path="res://scripts/ui/stats_table.gd" id="stats"]
+[ext_resource type="Script" path="res://scripts/ui/bracket_view.gd" id="bracket"]
 [ext_resource type="Texture2D" path="res://assets/brand/logo_wordmark.svg" id="word"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
@@ -533,7 +534,8 @@ theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.9412, 0.3765, 0.3529, 1)
 autowrap_mode = 2
 
-[node name="StatsCenter" type="CenterContainer" parent="Root"]
+[node name="Overview" type="CenterContainer" parent="Root"]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.36
@@ -541,10 +543,29 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Stats" type="PanelContainer" parent="Root/StatsCenter"]
+[node name="Column" type="VBoxContainer" parent="Root/Overview"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Bracket" type="PanelContainer" parent="Root/Overview/Column"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="BracketView" type="Control" parent="Root/Overview/Column/Bracket"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("bracket")
+
+[node name="Stats" type="PanelContainer" parent="Root/Overview/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
 script = ExtResource("stats")
 
 [node name="PausePanel" type="CenterContainer" parent="Root"]
@@ -586,6 +607,6 @@ text = "Leave match"
 
 [node name="Controls" type="Label" parent="Root/PausePanel/Panel/Column"]
 layout_mode = 2
-text = "WASD move, Shift sprint while you have stamina, Space jump, Ctrl or C crouch\nLeft click fire, right click aim, R reload\nV or mouse wheel to swap to your melee weapon and back\nTab stats"
+text = "WASD move, Shift sprint while you have stamina, Space jump, Ctrl or C crouch\nLeft click fire, right click aim, R reload\nV or mouse wheel to swap to your melee weapon and back\nTab stats and tournament bracket"
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)

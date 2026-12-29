@@ -3,6 +3,8 @@ extends CanvasLayer
 
 const FEED_TIME: float = 5.0
 const MAX_FEED_LINES: int = 5
+## Lines about duels to come.
+const MAX_UPCOMING: int = 3
 const PIP_DONE: Color = Color("e8743b")
 const PIP_CURRENT: Color = Color("f4ead5")
 const PIP_AHEAD: Color = Color(0.1, 0.1, 0.11, 0.6)
@@ -15,6 +17,11 @@ const HURT_COLOR: Color = Color("e5383b")
 const DEATH_TEXTS: Array[String] = ["Respawning", "Back next round", "Join the crowd and grab a tomato"]
 const OUTSIDE_TEXT: String = "OUTSIDE THE CIRCLE"
 const CARD_TIME: float = 4.5
+## The bracket shares the screen with the banner, or with the stats.
+const BRACKET_HEIGHT: float = 390.0
+const BRACKET_HEIGHT_WITH_STATS: float = 285.0
+## Seconds the result of a duel is alone on the screen before the bracket appears.
+const RESULT_TIME: float = 1.5
 const QUIP_PAUSE: Vector2 = Vector2(9.0, 18.0)
 
 var _player: Player
@@ -33,6 +40,10 @@ var _round_left: float = -1.0
 ## In MatchClock time, or 0 while no round is about to start.
 var _round_starts_at: float = 0.0
 var _shown_number: int = 0
+## In MatchClock time, or 0 unless the bracket is being shown before the first duel.
+var _draw_ends_at: float = 0.0
+## Seconds until the bracket appears after a duel. Negative if it does not.
+var _bracket_in: float = -1.0
 var _next_round_refresh: float = 0.0
 
 @onready var _reticle: Reticle = %Reticle
@@ -62,6 +73,9 @@ var _next_round_refresh: float = 0.0
 @onready var _card: Control = %Card
 @onready var _intro: WeaponIntro = %Intro
 @onready var _stats: StatsTable = %Stats
+@onready var _overview: Control = %Overview
+@onready var _bracket: Control = %Bracket
+@onready var _bracket_view: BracketView = %BracketView
 @onready var _spectated_weapon: TextureRect = %SpectatedWeapon
 @onready var _card_rarity: Label = %CardRarity
 @onready var _card_name: Label = %CardName
@@ -159,8 +173,7 @@ func bind_player(player: Player) -> void:
 
 func _process(delta: float) -> void:
 	_update_countdown()
-	_stats.visible = not _pause_panel.visible and (Input.is_action_pressed("show_stats") or WeaponMaster.phase == WeaponMaster.Phase.ENDED)
-	_card.visible = not _stats.visible
+	_update_overview(delta)
 	if WeaponMaster.mode != WeaponMaster.Mode.WEAPON_MASTER:
 		_update_round(delta)
 	# The player leaves a moment before the arena does.
@@ -181,6 +194,29 @@ func _process(delta: float) -> void:
 		_next_quip_in -= delta
 		if _next_quip_in <= 0.0:
 			_say_quip()
+
+
+## Stats and bracket: on demand, and by themselves when there is time to read them.
+func _update_overview(delta: float) -> void:
+	var is_tournament: bool = WeaponMaster.tournament.is_active
+	var is_ended: bool = WeaponMaster.phase == WeaponMaster.Phase.ENDED
+	var is_asked_for: bool = Input.is_action_pressed("show_stats")
+	if _bracket_in > 0.0:
+		_bracket_in = maxf(_bracket_in - delta, 0.0)
+	var is_due: bool = is_ended or _bracket_in == 0.0 or _draw_ends_at > 0.0
+	_overview.visible = not _pause_panel.visible
+	_stats.visible = is_asked_for or (is_ended and not is_tournament)
+	_bracket.visible = is_tournament and (is_asked_for or is_due)
+	# Both together need the whole screen, one alone leaves room for the banner.
+	var is_full: bool = _stats.visible and _bracket.visible
+	_overview.set_anchor(SIDE_TOP, 0.0 if is_full else 0.36, true)
+	_bracket_view.max_height = BRACKET_HEIGHT_WITH_STATS if is_full else BRACKET_HEIGHT
+	_banner.visible = not is_full
+	_sub_banner.visible = not is_full
+	_intro.visible = not (_overview.visible and _bracket.visible)
+	_watching.visible = not _bracket.visible
+	_scoreboard.visible = not _bracket.visible
+	_card.visible = not _stats.visible and not _bracket.visible
 
 
 func _input(event: InputEvent) -> void:
@@ -323,6 +359,7 @@ func _on_damage_taken(source: Vector3, amount: float) -> void:
 func _on_phase_changed() -> void:
 	if WeaponMaster.phase == WeaponMaster.Phase.PLAYING:
 		_round_starts_at = 0.0
+		_draw_ends_at = 0.0
 		_intro.clear()
 		_show_gear(true)
 		# A last look, out of the way.
@@ -338,12 +375,17 @@ func _on_phase_changed() -> void:
 func _on_countdown_started(starts_at: float, intro_time: float) -> void:
 	_round_starts_at = starts_at
 	_shown_number = 0
+	_draw_ends_at = 0.0
+	_bracket_in = -1.0
 	_card.modulate.a = 0.0
 	_watching.text = ""
 	_show_gear(false)
 	_show_banner("", "")
 	var is_lineup: bool = intro_time > 0.0 and not WeaponMaster.tournament.is_active and (not WeaponMaster.teams.is_active or WeaponMaster.teams.round_index == 0)
-	if is_lineup:
+	if WeaponMaster.tournament.is_active and intro_time > WeaponMaster.ROUND_INTRO_TIME:
+		_draw_ends_at = starts_at - WeaponMaster.COUNTDOWN_TIME - WeaponMaster.ROUND_INTRO_TIME
+		_show_banner("1v1 Tournament", _describe_duel())
+	elif is_lineup:
 		_intro.show_lineup(WeaponMaster.weapon_ladder, WeaponMaster.LINEUP_TIME_EACH)
 	else:
 		_introduce_weapon()
@@ -370,6 +412,10 @@ func _introduce_weapon() -> void:
 func _update_countdown() -> void:
 	if _round_starts_at == 0.0:
 		return
+	if _draw_ends_at > 0.0 and WeaponMaster.clock.get_time() >= _draw_ends_at:
+		_draw_ends_at = 0.0
+		_show_banner("", "")
+		_introduce_weapon()
 	var number: int = ceili(_round_starts_at - WeaponMaster.clock.get_time())
 	if number == _shown_number or number > WeaponMaster.COUNTDOWN_TIME or number <= 0:
 		return
@@ -476,23 +522,39 @@ func _refresh_tournament() -> void:
 		for index: int in 2:
 			var fighter_name: String = WeaponMaster.tournament.get_player_name(tournament.fighters[index])
 			_scores[index].text = "%s  %d" % [fighter_name, tournament.wins[index]] if index == 0 else "%d  %s" % [tournament.wins[index], fighter_name]
-	_next_weapon.text = "%s. First to %d." % [tournament.get_title(), tournament.get_wins_needed()] if not tournament.is_over() else ""
-	var lines: Array[String] = []
-	var title: String = ""
-	for duel: Tournament.Duel in tournament.duels:
-		if duel.title != title:
-			title = duel.title
-			lines.append(title.to_upper())
-		var first: String = WeaponMaster.tournament.get_player_name(duel.first)
-		var second: String = WeaponMaster.tournament.get_player_name(duel.second)
-		if duel.winner == Tournament.NOBODY:
-			lines.append("   %s vs %s" % [first, second])
-		else:
-			lines.append("   %s beat %s" % [first, second] if duel.winner == duel.first else "   %s beat %s" % [second, first])
-	_scoreboard.text = "\n".join(lines)
+	var next: Tournament.Duel = tournament.get_next_duel()
+	if next == null:
+		_next_weapon.text = ""
+	elif tournament.fighters == [next.first, next.second]:
+		_next_weapon.text = "%s. First to %d." % [next.title, tournament.get_wins_needed()]
+	else:
+		_next_weapon.text = "Next: %s" % next.title
+	_scoreboard.text = _describe_upcoming()
 	if _player != null:
 		_weapon_box.visible = not _player.is_spectating() or not tournament.is_over()
-		_watching.text = "You are watching. Click to throw food." if _player.is_spectating() and not tournament.is_over() else ""
+		_watching.text = "You are watching. Click to throw food, hold Tab for the bracket." if _player.is_spectating() and not tournament.is_over() else ""
+
+
+## The duels after the one in the pit, as far as both players are known, and when it is your turn.
+func _describe_upcoming() -> String:
+	var tournament: Tournament = WeaponMaster.tournament
+	var own_id: int = multiplayer.get_unique_id()
+	var lines: Array[String] = []
+	var own_turn: int = -1
+	var waiting: int = 0
+	for duel: Tournament.Duel in tournament.duels:
+		if duel.winner != Tournament.NOBODY or tournament.fighters == [duel.first, duel.second]:
+			continue
+		if own_turn < 0 and duel.has(own_id):
+			own_turn = waiting
+		waiting += 1
+		if not duel.has(Tournament.NOBODY) and lines.size() < MAX_UPCOMING:
+			lines.append("%s vs %s" % [tournament.get_player_name(duel.first), tournament.get_player_name(duel.second)])
+	if not lines.is_empty():
+		lines.push_front("UP NEXT")
+	if own_turn >= 0 and own_id not in tournament.fighters:
+		lines.append("You play next" if own_turn == 0 else "You play after %d more" % own_turn)
+	return "\n".join(lines)
 
 
 func _describe_duel() -> String:
@@ -507,6 +569,10 @@ func _describe_duel() -> String:
 
 func _on_duel_ended(winner_id: int, is_decided: bool) -> void:
 	var tournament: Tournament = WeaponMaster.tournament
+	if is_decided:
+		_bracket_in = RESULT_TIME
+		_card.modulate.a = 0.0
+		_show_gear(false)
 	if winner_id == Tournament.NOBODY:
 		_show_banner("Draw", "They go again")
 	else:

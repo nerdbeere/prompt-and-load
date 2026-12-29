@@ -1,9 +1,9 @@
 class_name Tournament
 extends Node
 ## Knockout tournament of 1v1 duels while everybody else watches and throws food.
-## Random pairings; whoever is left over gets a free pass. The two losers of the semifinals play
-## for third place. Child of WeaponMaster, which runs the phases. The server decides, clients
-## hold a mirror.
+## The whole bracket is drawn at random before the first duel. Where the numbers do not add up, some
+## skip the first stage. The two losers of the semifinals play for third place.
+## Child of WeaponMaster, which runs the phases. The server decides, clients hold a mirror.
 
 signal changed
 ## `is_decided` is false when the same two go again: a draw, or a final that needs more wins.
@@ -11,9 +11,13 @@ signal duel_ended(winner_id: int, is_decided: bool)
 signal finished
 
 const FINAL: String = "Final"
+const SEMIFINAL: String = "Semifinal"
 const THIRD_PLACE: String = "Third place"
 const DUEL_TIME: float = 75.0
-const PAUSE_TIME: float = 4.0
+## Long enough for the result and a look at the bracket.
+const PAUSE_TIME: float = 5.5
+## Seconds to look at the bracket before the first duel.
+const DRAW_TIME: float = 4.5
 const RESULTS_TIME: float = 10.0
 const WEAPON_COUNT: int = 8
 const FINAL_WINS: int = 2
@@ -24,15 +28,24 @@ const NOBODY: int = 0
 
 class Duel:
 	var title: String
+	## NOBODY until the duel that decides it is over.
 	var first: int
 	var second: int
 	var winner: int = NOBODY
+	## Place in the bracket: the winner goes on to the next stage, row / 2.
+	var stage: int
+	var row: int
+	## Rounds won by first and second. Empty while undecided, or if it never had to be fought.
+	var score: Array[int] = []
 
 	func get_loser() -> int:
 		return second if winner == first else first
 
+	func has(peer_id: int) -> bool:
+		return peer_id in [first, second]
+
 	func to_array() -> Array:
-		return [title, first, second, winner]
+		return [title, first, second, winner, stage, row, score]
 
 	static func from_array(data: Array) -> Duel:
 		var duel: Duel = Duel.new()
@@ -40,13 +53,16 @@ class Duel:
 		duel.first = data[1]
 		duel.second = data[2]
 		duel.winner = data[3]
+		duel.stage = data[4]
+		duel.row = data[5]
+		duel.score.assign(data[6])
 		return duel
 
 
 var is_active: bool:
 	get:
 		return WeaponMaster.mode == WeaponMaster.Mode.TOURNAMENT
-## Everything played and paired so far, in order.
+## The whole bracket, in the order it is played.
 var duels: Array[Duel] = []
 ## The two in the pit. Empty before the first and after the last duel.
 var fighters: Array[int] = []
@@ -60,9 +76,6 @@ var round_index: int = 0
 
 ## Server only. The duel being fought.
 var _current: Duel = null
-var _winners: Array[int] = []
-var _losers: Array[int] = []
-var _had_free_pass: Array[int] = []
 
 
 func is_fighter(peer_id: int) -> bool:
@@ -81,11 +94,24 @@ func get_wins_needed() -> int:
 	return FINAL_WINS if not duels.is_empty() and get_title() == FINAL else 1
 
 
-func get_title() -> String:
+## The duel in the pit, or between two duels the next one. Null once all are decided.
+func get_next_duel() -> Duel:
 	for duel: Duel in duels:
 		if duel.winner == NOBODY:
-			return duel.title
-	return FINAL
+			return duel
+	return null
+
+
+func find_duel(stage: int, row: int) -> Duel:
+	for duel: Duel in duels:
+		if duel.stage == stage and duel.row == row:
+			return duel
+	return null
+
+
+func get_title() -> String:
+	var next: Duel = get_next_duel()
+	return next.title if next != null else FINAL
 
 
 func reset() -> void:
@@ -96,9 +122,6 @@ func reset() -> void:
 	wins = [0, 0]
 	round_index = 0
 	_current = null
-	_winners.clear()
-	_losers.clear()
-	_had_free_pass.clear()
 
 
 #region Bracket, server only
@@ -116,7 +139,7 @@ func begin(entrants: Array[int]) -> void:
 	for peer_id: int in entrants:
 		names[peer_id] = NetworkManager.get_player_name(peer_id)
 	entrants.shuffle()
-	_start_stage(entrants)
+	_draw_bracket(entrants)
 	_go_on()
 	_send()
 
@@ -126,7 +149,7 @@ func record_round(winner_id: int) -> void:
 	if winner_id != NOBODY:
 		wins[fighters.find(winner_id)] += 1
 		if wins.max() >= get_wins_needed():
-			_decide(winner_id)
+			_decide(winner_id, wins.duplicate())
 			_go_on()
 	_send()
 
@@ -149,14 +172,7 @@ func _enter_pit() -> void:
 ## Finds the next duel that has to be fought; settles the ones that do not.
 func _go_on() -> void:
 	while not is_over():
-		var next: Duel = null
-		for duel: Duel in duels:
-			if duel.winner == NOBODY:
-				next = duel
-				break
-		if next == null:
-			_start_stage(_winners.duplicate())
-			continue
+		var next: Duel = get_next_duel()
 		var is_first_here: bool = _is_here(next.first)
 		if is_first_here and _is_here(next.second) and not (next.first < 0 and next.second < 0):
 			_current = next
@@ -166,50 +182,93 @@ func _go_on() -> void:
 		_current = next
 		# Practice targets among themselves draw lots.
 		var is_first_better: bool = is_first_here if is_first_here != _is_here(next.second) else randi() % 2 == 0
-		_decide(next.first if is_first_better else next.second)
+		_decide(next.first if is_first_better else next.second, [])
 
 
-func _decide(winner_id: int) -> void:
+func _decide(winner_id: int, score: Array[int]) -> void:
 	_current.winner = winner_id
+	_current.score = score
 	var loser: int = _current.get_loser()
-	if _current.title == FINAL:
-		var third: Array[int] = _losers.duplicate()
-		for duel: Duel in duels:
-			if duel.title == THIRD_PLACE:
-				third = [duel.winner]
-		podium = [winner_id, loser]
-		podium.append_array(third.slice(0, 1))
-	elif _current.title != THIRD_PLACE:
-		_winners.append(winner_id)
-		_losers.append(loser)
+	match _current.title:
+		FINAL:
+			podium = [winner_id, loser]
+			for duel: Duel in duels:
+				if duel.title == THIRD_PLACE:
+					podium.append(duel.winner)
+				# With three players there is one semifinal, and nobody else for its loser to play.
+				elif duel.title == SEMIFINAL and duels.size() == 2:
+					podium.append(duel.get_loser())
+		THIRD_PLACE:
+			pass
+		_:
+			_seat(find_duel(_current.stage + 1, _current.row / 2), _current.row, winner_id)
+			if _current.title == SEMIFINAL:
+				# Row 1 of the last stage, if there is such a duel.
+				_seat(find_duel(_current.stage + 1, 1), _current.row, loser)
 
 
-func _start_stage(entrants: Array[int]) -> void:
-	_winners.clear()
-	if entrants.size() == 1:
-		podium = entrants
+static func _seat(duel: Duel, from_row: int, peer_id: int) -> void:
+	if duel == null:
 		return
-	if entrants.size() == 2:
-		if _losers.size() == 2:
-			_pair(THIRD_PLACE, _losers[0], _losers[1])
-		_pair(FINAL, entrants[0], entrants[1])
-		return
-	_losers.clear()
-	if entrants.size() % 2 == 1:
-		var candidates: Array[int] = entrants.filter(func(peer_id: int) -> bool: return peer_id not in _had_free_pass)
-		var lucky: int = (candidates if not candidates.is_empty() else entrants).pick_random()
-		_had_free_pass.append(lucky)
-		_winners.append(lucky)
-		entrants.erase(lucky)
-	var stage_size: int = entrants.size() + _winners.size()
-	var title: String = "Semifinal" if stage_size <= 4 else "Quarterfinal" if stage_size <= 8 else "First round"
-	for index: int in range(0, entrants.size(), 2):
-		_pair(title, entrants[index], entrants[index + 1])
+	if from_row % 2 == 0:
+		duel.first = peer_id
+	else:
+		duel.second = peer_id
 
 
-func _pair(title: String, first: int, second: int) -> void:
+## All duels up to the final. Who has no opponent in the first stage starts in the second.
+func _draw_bracket(entrants: Array[int]) -> void:
+	var entrant_count: int = entrants.size()
+	var row_count: int = nearest_po2(entrant_count) / 2
+	var free_passes: Dictionary[int, int] = {}
+	var pairs: Dictionary[int, Array] = {}
+	for index: int in row_count:
+		var row: int = _spread(index, row_count)
+		if index < entrant_count - row_count:
+			pairs[row] = [entrants.pop_back(), entrants.pop_back()]
+		else:
+			free_passes[row] = entrants.pop_back()
+	for row: int in row_count:
+		if pairs.has(row):
+			_add_duel(_get_stage_title(row_count), 0, row, pairs[row][0], pairs[row][1])
+	var stage: int = 0
+	while row_count > 1:
+		row_count /= 2
+		stage += 1
+		if row_count == 1 and entrant_count > 3:
+			_add_duel(THIRD_PLACE, stage, 1)
+		for row: int in row_count:
+			_add_duel(_get_stage_title(row_count), stage, row)
+	for row: int in free_passes:
+		_seat(find_duel(1, row / 2), row, free_passes[row])
+
+
+## Puts neighbours far apart, so that free passes are spread over the whole bracket.
+static func _spread(index: int, count: int) -> int:
+	var row: int = 0
+	while count > 1:
+		row = row * 2 + index % 2
+		index /= 2
+		count /= 2
+	return row
+
+
+static func _get_stage_title(duel_count: int) -> String:
+	match duel_count:
+		1:
+			return FINAL
+		2:
+			return SEMIFINAL
+		4:
+			return "Quarterfinal"
+	return "First round"
+
+
+func _add_duel(title: String, stage: int, row: int, first: int = NOBODY, second: int = NOBODY) -> void:
 	var duel: Duel = Duel.new()
 	duel.title = title
+	duel.stage = stage
+	duel.row = row
 	duel.first = first
 	duel.second = second
 	duels.append(duel)

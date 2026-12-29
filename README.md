@@ -33,7 +33,7 @@ Before a match, every player types an idea: *"sniper that shoots angry geese whi
 | --- | --- |
 | **Weapon Master** | Every kill gives you the next of ten weapons. The last one is always a melee weapon, and one kill with it wins. Beat somebody in melee and they drop a weapon. |
 | **Team Deathmatch** | One life per round, first to three wins. Everybody plays the same five weapons in a different order. If a round drags on, a burning circle closes in. |
-| **1v1 Tournament** | Random duels in a pit until there is a first, second and third place. Everybody else watches from the stands and throws food. |
+| **1v1 Tournament** | Random duels in a pit until there is a first, second and third place. The bracket shows every match from the start. Everybody else watches from the stands and throws food. |
 
 | | |
 | --- | --- |

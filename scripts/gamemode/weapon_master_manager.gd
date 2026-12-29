@@ -383,9 +383,9 @@ func _start_countdown_if_ready() -> void:
 		_show_waiting.rpc_id(peer_id, missing)
 
 
-## The duels of a tournament introduce their weapons one by one.
+## The duels of a tournament introduce their weapons one by one; before the first one there is the bracket.
 func _get_first_intro_time() -> float:
-	return ROUND_INTRO_TIME if tournament.is_active else LINEUP_TIME + LINEUP_TIME_EACH * weapon_ladder.size()
+	return Tournament.DRAW_TIME + ROUND_INTRO_TIME if tournament.is_active else LINEUP_TIME + LINEUP_TIME_EACH * weapon_ladder.size()
 
 
 func _start_countdown(intro_time: float) -> void:

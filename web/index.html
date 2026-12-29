@@ -3,58 +3,134 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Prompt &amp; Load</title>
-  <meta name="description" content="LAN Weapon Master FPS. Prompt the guns, climb the ladder.">
+  <title>Prompt &amp; Load: the LAN shooter where you describe the guns</title>
+  <meta name="description" content="A free LAN shooter for up to 10 players. Everybody describes a weapon, and then everybody has to survive all of them.">
+  <meta name="theme-color" content="#1b1c1d">
+  <meta property="og:title" content="Prompt &amp; Load">
+  <meta property="og:description" content="Describe a gun. Then survive everyone else's. A free LAN shooter for up to 10 players.">
+  <meta property="og:image" content="https://nerdbeere.github.io/prompt-and-load/assets/shots/hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/ChakraPetch-Bold.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="shell">
-    <div class="source-pill" id="source-pill" title="Download source">
-      <span class="dot" aria-hidden="true"></span>
-      <span id="source-pill-text">GitHub Releases</span>
+  <a class="skip" href="#weapons">Skip to content</a>
+
+  <header class="hero">
+    <img class="hero-image" src="assets/shots/hero.jpg" alt="" width="1920" height="1080" fetchpriority="high">
+    <div class="wrap hero-inner">
+      <img class="logo" src="assets/logo-full.svg" alt="Prompt &amp; Load" width="430" height="103">
+      <h1>Describe a gun.<br>Then survive everyone else's.</h1>
+      <p class="lead">A free shooter for your LAN party, for up to 10 players. Everybody writes one sentence, and the game turns it into a weapon that all of you get to use.</p>
+      <div class="actions">
+        <a class="btn btn-primary" data-download href="#download" download>Download for Windows</a>
+        <a class="btn btn-ghost" href="#play">How to play</a>
+      </div>
+      <p class="meta"><span id="meta-version">latest</span><span id="meta-size">Windows, 64-bit</span><span id="meta-date"></span><span id="source-pill" hidden>straight from this network</span></p>
     </div>
+  </header>
 
-    <img class="logo" src="assets/logo-full.svg" alt="Prompt &amp; Load — LAN Weapon Master FPS" width="520">
+  <main>
+    <section class="wrap" id="weapons" aria-labelledby="weapons-title">
+      <h2 id="weapons-title">One sentence, one weapon</h2>
+      <p class="intro">These come with the game. Pick a prompt to see what became of it.</p>
+      <div class="forge">
+        <div class="prompts" id="prompts" role="group" aria-label="Example prompts"></div>
+        <article class="weapon" id="weapon" aria-live="polite">
+          <div class="weapon-stage"><img id="weapon-image" src="assets/weapons/shark_week.webp" alt="Shark Week" width="900" height="300"></div>
+          <div class="weapon-text">
+            <p class="rarity" id="weapon-rarity">Rare</p>
+            <h3 id="weapon-name">Shark Week</h3>
+            <p id="weapon-stats">75 damage, 1.1 shots a second, 4 rounds</p>
+            <ul id="weapon-abilities"><li>Shots chase enemies</li><li>Fires sharks</li></ul>
+            <p class="flavor" id="weapon-flavor">They can smell fear. And lag.</p>
+          </div>
+        </article>
+      </div>
+      <p class="aside">Shots can home in, bounce, split or come back. They burn, freeze, shock and open black holes. Whatever you write, the strong ones are heavy and slow to reload.</p>
+    </section>
 
-    <p class="tagline">
-      Prompt your own weapons into a shared 10-tier Gun Game ladder. Pure LAN, single <code>.exe</code>.
-    </p>
+    <section class="band" aria-labelledby="modes-title">
+      <div class="wrap">
+        <h2 id="modes-title">Three ways to settle it</h2>
+        <div class="modes">
+          <article>
+            <img src="assets/shots/town.jpg" alt="The town from above, with a hall in the middle and eight districts around it" width="1280" height="720" loading="lazy">
+            <h3>Weapon Master</h3>
+            <p>Every kill gives you the next of ten weapons. The last one is always for close combat, and one kill with it wins the match.</p>
+          </article>
+          <article>
+            <img src="assets/shots/effects.jpg" alt="A player who is on fire, shocked and chilled at the same time" width="1280" height="720" loading="lazy">
+            <h3>Team Deathmatch</h3>
+            <p>One life per round, first team to three wins. If you take too long, a burning circle closes in on both teams.</p>
+          </article>
+          <article>
+            <img src="assets/shots/pit.jpg" alt="The duel pit with a guardhouse in the middle and stands around it" width="1280" height="720" loading="lazy">
+            <h3>1v1 Tournament</h3>
+            <p>Random duels in the pit until three are on the podium. Everybody else watches from the stands and throws food.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-    <div class="actions">
-      <a class="btn btn-primary" id="download-btn" href="#download" download>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true">
-          <path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/>
-        </svg>
-        Download for Windows (.exe)
-      </a>
-      <a class="btn btn-ghost" id="releases-btn" href="#" hidden target="_blank" rel="noopener">
-        All Releases
-      </a>
-    </div>
+    <section class="wrap split" id="play" aria-labelledby="play-title">
+      <div>
+        <h2 id="play-title">Playing in five minutes</h2>
+        <ol class="steps">
+          <li><b>Download it on every PC.</b> It is a single file with nothing to install. Everybody needs the same version.</li>
+          <li><b>Get past SmartScreen.</b> The file is not signed, so Windows may warn you. Choose <i>More info</i>, then <i>Run anyway</i>.</li>
+          <li><b>Allow private networks</b> when the Windows firewall asks. Without that, nobody finds your game.</li>
+          <li><b>One of you hosts,</b> the others choose <i>Find a game</i>. There are no accounts and no servers.</li>
+        </ol>
+      </div>
+      <figure>
+        <img src="assets/shots/lobby.jpg" alt="The lobby with two teams and the weapons they made" width="1280" height="720" loading="lazy">
+        <figcaption>In the lobby you pick a mode, set health and friendly fire, and see whose weapon is ready.</figcaption>
+      </figure>
+    </section>
 
-    <div class="meta">
-      <span id="meta-version">latest</span>
-      <span class="sep" aria-hidden="true">·</span>
-      <span id="meta-size">Windows x64</span>
-      <span class="sep" aria-hidden="true">·</span>
-      <span id="meta-date">—</span>
-    </div>
+    <section class="band" aria-labelledby="controls-title">
+      <div class="wrap split">
+        <div>
+          <h2 id="controls-title">Controls</h2>
+          <dl class="keys">
+            <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Move</dd></div>
+            <div><dt><kbd>Shift</kbd></dt><dd>Sprint</dd></div>
+            <div><dt><kbd>Space</kbd></dt><dd>Jump</dd></div>
+            <div><dt><kbd>Left click</kbd></dt><dd>Fire</dd></div>
+            <div><dt><kbd>Right click</kbd></dt><dd>Aim</dd></div>
+            <div><dt><kbd>R</kbd></dt><dd>Reload</dd></div>
+            <div><dt><kbd>V</kbd></dt><dd>Melee and back</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h2>Good to know</h2>
+          <details><summary>Does it need the internet?</summary><p>No. The game itself runs entirely on your network. Without an AI service, it builds weapons from the words it knows.</p></details>
+          <details><summary>What does the AI do?</summary><p>If the host enters an AI service in the lobby, prompts can be anything. All prompts then go to that service. Any OpenAI-compatible one works, also one on your own PC. The access token stays with the host.</p></details>
+          <details><summary>Nobody can find my game</summary><p>All PCs have to be on the same network, and Windows has to treat it as private. The game uses UDP ports <code>7777</code> and <code>7778</code>. If it still does not show up, enter the address from the host's lobby under <i>Join by IP</i>.</p></details>
+          <details><summary>Can I try it alone?</summary><p>Yes. Host a game and start it, and practice targets show up.</p></details>
+        </div>
+      </div>
+    </section>
 
-    <div class="sha-row" id="sha-row" hidden>
-      <span>SHA-256</span>
-      <code id="sha-value"></code>
-      <button class="copy-btn" id="copy-sha-btn" type="button">Copy</button>
-    </div>
-
-    <p class="hint">
-      Allow UDP <code>7777</code>/<code>7778</code> on private networks for automatic LAN discovery.
-    </p>
-
-    <footer class="footer">
-      <a id="footer-repo" href="#" target="_blank" rel="noopener">GitHub</a>
-    </footer>
+    <section class="wrap get" id="download" aria-labelledby="get-title">
+      <h2 id="get-title">Bring it to your next LAN party</h2>
+      <div class="actions">
+        <a class="btn btn-primary" data-download href="#download" download>Download for Windows</a>
+        <a class="btn btn-ghost" id="releases-btn" href="#" hidden target="_blank" rel="noopener">All versions</a>
+      </div>
+      <div class="sha-row" id="sha-row" hidden>
+        <span>SHA-256</span><code id="sha-value"></code>
+        <button class="copy-btn" id="copy-sha-btn" type="button">Copy</button>
+      </div>
+    </section>
   </main>
+
+  <footer class="wrap footer">
+    <span>Models by <a href="https://quaternius.com" rel="noopener">Quaternius</a>. Made with <a href="https://godotengine.org" rel="noopener">Godot</a>.</span>
+    <a id="footer-repo" href="https://github.com/nerdbeere/prompt-and-load" rel="noopener">Source code on GitHub</a>
+  </footer>
 
   <script src="config.js"></script>
   <script src="app.js"></script>

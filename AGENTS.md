@@ -54,11 +54,15 @@
 - Stick with Quaternius low-poly: flat-shaded, matte, muted colors, no textures. Sources: [Ultimate Guns Pack](https://quaternius.com/packs/ultimategun.html) and [Ultimate Modular Men Pack](https://quaternius.com/packs/ultimatemodularcharacters.html), both CC0.
 - Characters live in `res://assets/models/characters/` and are listed in `CharacterCatalog`; players pick one in the lobby.
 - The arenas are `scenes/game/town.tscn` (with `town_hall.tscn` in the middle) and `scenes/game/gulag.tscn` for the tournament. The town is built from the props in `res://assets/models/town/`. Props are baked at real-world size with collision by `tools/build_town_props.gd` from `art_source/` and `tools/town_props.json`; place them unscaled. Buildings collide with every triangle, from both sides; keep spawn markers out from under roofs. Spawn points are the markers under `SpawnPoints`; Team Deathmatch uses the two groups under `TeamSpawns`. Keep the streets open and props sparse: the town has to work for both modes.
+- The pit is `scenes/game/gulag.tscn`. Its `Cover` is point-symmetric so that both sides are equal; neither spawn may see the other.
 - `art_source/` and `tools/` are not exported.
 
 - **Order matters on the host:** RPCs to yourself run at once, so a kill can swap the weapon in the middle of firing. Show and play a shot before telling the server about it.
 - **Death:** a dead character is a `Ragdoll`, simulated by every peer for itself. It works in metres and skeleton space, because the men's and women's rigs use different units.
 - **Close combat first:** `BLOOM`, `HIP_SPREAD` and `RANGES` keep long bursts and distant fights unrewarding. In the town, tall cover (`town_cover.tscn`) keeps the average free view around 14 m; check that no street can be seen from end to end after changing it.
+- **Match rules:** what the host can set (health, friendly fire) lives in `MatchRules` (`WeaponMaster.rules`), is synced to clients and shown in the lobby's match settings. Never hard-code a player's health. `can_hurt` asks whether damage may arrive, `is_enemy` whom homing shots, ricochets and lightning go for.
+- **Effects are visible:** `StatusEffects.NAMES`, `COLORS` and `DESCRIPTIONS` feed the owner's `EffectList`, the shooter's floating text and the label above a player. A new element needs an entry in each.
+- **Walls stop everything:** all shots go through `ShotSimulator._raycast` (it also notices a start inside a shape), and proximity hits need `has_clear_path`.
 - **Sudden death:** `DeathCircle` closes in on the middle of the map in Team Deathmatch. Every peer runs it from its own round clock; only the server deals its damage.
 
 ### Brand

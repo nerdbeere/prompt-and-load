@@ -12,6 +12,7 @@ web/
 ├── app.js                    # Auto-detects LAN Direct vs GitHub Releases
 ├── config.js                 # Optional custom-domain repo override
 ├── assets/
+│   ├── shots/, weapons/     # Pictures from the game
 │   ├── logo-mark.svg         # Square emblem (256x256)
 │   ├── logo-mark-mono.svg    # One-colour white (#ffffff) stencil mark
 │   ├── logo-full.svg         # Horizontal lockup (all text outlined, Godot-safe)

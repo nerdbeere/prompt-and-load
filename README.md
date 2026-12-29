@@ -21,6 +21,7 @@ Before a match, every player types an idea: *"sniper that shoots angry geese whi
 
 - **Weapons from words.** Homing, bouncing, boomerang or splitting shots. Fire, ice, shock, acid or slag. Black holes, chain lightning, guns that talk, guns that fire sharks. The **Ideas** list in the lobby shows everything you can ask for.
 - **Power has a price.** Strong weapons are heavier, kick harder and reload slower, and every weapon has a range.
+- **Your rules.** The host sets health and friendly fire (off, light or full) in the lobby.
 - **Pure LAN.** Host, join, play. No accounts, no servers, no internet needed.
 
 ![The list of ideas](docs/screenshots/ideas.jpg)
@@ -43,7 +44,7 @@ Before a match, every player types an idea: *"sniper that shoots angry geese whi
 1. Download `prompt_and_load.exe` (Windows, 64-bit). Nothing to install.
 2. If Windows SmartScreen warns about it, choose **More info → Run anyway**. The file is not signed.
 3. Allow access on **private networks** when Windows asks.
-4. One player picks **Host LAN**. The others pick **Find LAN games** or enter the host's IP.
+4. One player picks **Host a game**. The others pick **Find a game** or enter the host's IP.
 
 Everybody needs the same version. The game uses UDP port 7777 to play and 7778 to find games. Alone, you get practice targets.
 

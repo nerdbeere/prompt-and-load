@@ -40,7 +40,7 @@
   }
 
   function updateUI({ url, releasesUrl, repoUrl, version, size, date, sha, isLan }) {
-    if (url) $("download-btn").href = url;
+    if (url) document.querySelectorAll("[data-download]").forEach((link) => { link.href = url; });
     if (releasesUrl) {
       $("releases-btn").href = releasesUrl;
       $("releases-btn").hidden = false;
@@ -53,12 +53,7 @@
       $("sha-value").textContent = sha;
       $("sha-row").hidden = false;
     }
-    if (isLan) {
-      $("source-pill").classList.add("is-lan");
-      $("source-pill-text").textContent = "LAN Direct";
-    } else {
-      $("source-pill-text").textContent = "GitHub Releases";
-    }
+    $("source-pill").hidden = !isLan;
   }
 
   async function init() {
@@ -97,8 +92,7 @@
       releasesUrl,
       repoUrl,
       version: "latest",
-      size: "Windows x64",
-      date: "GitHub Release",
+      size: "Windows, 64-bit",
       isLan: false,
     });
 
@@ -112,7 +106,7 @@
           releasesUrl: baked.releases_url || releasesUrl,
           repoUrl,
           version: baked.tag || "latest",
-          size: formatBytes(baked.size_bytes) || "Windows x64",
+          size: formatBytes(baked.size_bytes) || "Windows, 64-bit",
           date: formatDate(baked.published_at) || "Latest",
           sha: baked.sha256 || "",
           isLan: false,
@@ -137,7 +131,7 @@
         releasesUrl: release.html_url || releasesUrl,
         repoUrl,
         version: release.tag_name || "latest",
-        size: exeAsset ? formatBytes(exeAsset.size) : "Windows x64",
+        size: exeAsset ? formatBytes(exeAsset.size) : "Windows, 64-bit",
         date: formatDate(release.published_at) || "Latest",
         sha: shaMatch ? shaMatch[1] : "",
         isLan: false,
@@ -146,6 +140,43 @@
       // Fallback URL already set.
     }
   }
+
+  // Real weapons from resources/weapons, with the numbers the game shows.
+  const WEAPONS = [
+    { file: "shark_week", prompt: "launcher that shoots homing sharks", name: "Shark Week", rarity: "Rare", stats: "75 damage, 1.1 shots a second, 4 rounds", abilities: ["Shots chase enemies", "Fires sharks"], flavor: "They can smell fear. And lag." },
+    { file: "ping_pong", prompt: "revolver whose bullets bounce until they find someone", name: "Ping Pong Pistol", rarity: "Uncommon", stats: "55 damage, 2.4 shots a second, 6 rounds", abilities: ["Shots bounce towards enemies"], flavor: "The house always wins. The ceiling helps." },
+    { file: "vampire_weekend", prompt: "blood red burst rifle that drinks", name: "Vampire Weekend", rarity: "Rare", stats: "26 damage, 10 shots a second, 18 rounds", abilities: ["Target takes more damage", "Hits heal you"], flavor: "Exsanguination, but make it fashion." },
+    { file: "happy_meal", prompt: "machine that fires cheeseburgers at people", name: "Happy Meal", rarity: "Epic", stats: "80 damage, 1.6 shots a second, 6 rounds", abilities: ["Shots fly in an arc", "Explodes", "Fires burgers"], flavor: "Would you like splash damage with that?" },
+    { file: "event_horizon", prompt: "sniper that opens black holes", name: "Event Horizon", rarity: "Rare", stats: "55 damage, 0.8 shots a second, 2 rounds", abilities: ["Hold to charge a bigger shot", "Opens a black hole"], flavor: "Does not come with a return policy." },
+    { file: "return_to_sender", prompt: "boomerang donut gun", name: "Return to Sender", rarity: "Rare", stats: "48 damage, 2.2 shots a second, 8 rounds", abilities: ["Shots come back", "Fires donuts"], flavor: "It's not littering if it comes back." },
+  ];
+  const RARITY_COLORS = {"Common": "#d8d3c4", "Uncommon": "#5fbf4a", "Rare": "#4a90e8", "Epic": "#a855e0", "Legendary": "#ff9a1f"};
+
+  function showWeapon(weapon) {
+    const image = $("weapon-image");
+    image.src = `assets/weapons/${weapon.file}.webp`;
+    image.alt = weapon.name;
+    $("weapon-rarity").textContent = weapon.rarity;
+    $("weapon-rarity").style.setProperty("--rarity", RARITY_COLORS[weapon.rarity]);
+    $("weapon-name").textContent = weapon.name;
+    $("weapon-stats").textContent = weapon.stats;
+    $("weapon-abilities").replaceChildren(...weapon.abilities.map((text) => Object.assign(document.createElement("li"), { textContent: text })));
+    $("weapon-flavor").textContent = weapon.flavor;
+    image.classList.remove("is-new");
+    void image.offsetWidth; // Restarts the animation.
+    image.classList.add("is-new");
+    for (const button of $("prompts").children) button.setAttribute("aria-pressed", String(button.dataset.file === weapon.file));
+  }
+
+  for (const weapon of WEAPONS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.file = weapon.file;
+    button.textContent = `“${weapon.prompt}”`;
+    button.addEventListener("click", () => showWeapon(weapon));
+    $("prompts").append(button);
+  }
+  showWeapon(WEAPONS[0]);
 
   const copyBtn = $("copy-sha-btn");
   if (copyBtn) {

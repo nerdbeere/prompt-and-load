@@ -11,7 +11,10 @@ signal prompt_rejected(reason: String)
 signal forging_changed
 signal tier_changed(peer_id: int, tier: int, previous_tier: int)
 signal kill_announced(killer_id: int, victim_id: int, weapon_name: String, is_headshot: bool)
-signal countdown_started(seconds: float)
+## `starts_at` is in MatchClock time; the first `intro_time` seconds introduce the weapons.
+signal countdown_started(starts_at: float, intro_time: float)
+## Before the first countdown: who is still loading.
+signal waiting_changed(names: PackedStringArray)
 signal match_won(winner_id: int)
 ## Server only: everybody has to be put back on their feet at their team's spawn.
 signal round_starting
@@ -32,8 +35,13 @@ const MELEE_RACK_SIZE: int = 10
 const MODE_NAMES: Array[String] = ["Weapon Master", "Team Deathmatch", "1v1 Tournament"]
 const RESULTS_TIME: float = 7.0
 const COUNTDOWN_TIME: float = 3.0
+## Seconds before the first countdown to look at all weapons: some for each, and some for the lot.
+const LINEUP_TIME_EACH: float = 0.3
+const LINEUP_TIME: float = 2.0
+## Seconds before the countdown of a round to read what the next weapon does.
+const ROUND_INTRO_TIME: float = 1.5
 ## The countdown starts without players who take longer than this to load.
-const LOADING_TIMEOUT: float = 10.0
+const LOADING_TIMEOUT: float = 20.0
 const ARENA_SCENE: String = "res://scenes/game/match_arena.tscn"
 const STARTER_FOLDER: String = "res://resources/weapons/"
 
@@ -52,13 +60,19 @@ var generator: LlmWeaponGenerator = LlmWeaponGenerator.new()
 var teams: TeamMatch = TeamMatch.new()
 var tournament: Tournament = Tournament.new()
 var rules: MatchRules = MatchRules.new()
+var clock: MatchClock = MatchClock.new()
+var stats: MatchStats = MatchStats.new()
 
 ## Server only: players whose weapon is still being generated.
 var _pending_prompts: Array[int] = []
 ## Tells an answer that belongs to an earlier session from one that belongs to this one.
 var _session: int = 0
 var _forged_count: int = 0
-## Server only: ends the loading wait, the countdown and the results screen.
+## Server only: peers whose game runs smoothly after loading.
+var _settled_peers: Array[int] = []
+## In MatchClock time, or 0 while no round is about to start.
+var _round_starts_at: float = 0.0
+## Server only: ends the loading wait, the round and the results screen.
 var _phase_timer: Timer = Timer.new()
 var _countdown_running: bool = false
 
@@ -72,6 +86,10 @@ func _ready() -> void:
 	add_child(tournament)
 	rules.name = "MatchRules"
 	add_child(rules)
+	clock.name = "MatchClock"
+	add_child(clock)
+	stats.name = "MatchStats"
+	add_child(stats)
 	# That autoload comes later, and the saved rules are in there.
 	Settings.ready.connect(rules.reset)
 	_phase_timer.one_shot = true
@@ -221,6 +239,8 @@ func start_match() -> void:
 	for peer_id: int in NetworkManager.players:
 		tiers[peer_id] = _get_round_weapon(peer_id)
 	ready_peers.clear()
+	_settled_peers.clear()
+	stats.begin()
 	var melee: Array[WeaponData] = _build_melee_rack()
 	var weapons: Array[WeaponData]
 	if mode == Mode.WEAPON_MASTER:
@@ -240,6 +260,11 @@ func start_match() -> void:
 ## Every arena calls this once it is loaded.
 func notify_arena_ready() -> void:
 	_report_arena_ready.rpc_id(1)
+
+
+## And this once it has drawn some frames without a hitch. Only then can its player see and react.
+func notify_settled() -> void:
+	_report_settled.rpc_id(1)
 
 
 ## A prompted melee weapon goes to its maker; the others are dealt out by peer id.
@@ -312,28 +337,63 @@ func _begin_match(ladder: Array, rack: Array, tiers: Dictionary, starting_phase:
 
 @rpc("authority", "call_local", "reliable")
 func _set_phase(new_phase: Phase) -> void:
+	# Clients start the round on their own clock, and then hear the same from the server.
+	if new_phase == phase:
+		return
+	_round_starts_at = 0.0
 	phase = new_phase
 	phase_changed.emit()
 
 
 @rpc("authority", "call_local", "reliable")
-func _show_countdown(seconds: float) -> void:
-	countdown_started.emit(seconds)
+func _show_countdown(starts_at: float, intro_time: float) -> void:
+	_round_starts_at = starts_at
+	countdown_started.emit(starts_at, intro_time)
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_waiting(names: PackedStringArray) -> void:
+	waiting_changed.emit(names)
+
+
+## Every peer lets go of its player at the same moment, however long the news from the server takes.
+func _process(_delta: float) -> void:
+	if phase != Phase.COUNTDOWN or _round_starts_at == 0.0 or not clock.is_synced or clock.get_time() < _round_starts_at:
+		return
+	if not multiplayer.is_server():
+		_set_phase(Phase.PLAYING)
+		return
+	if mode != Mode.WEAPON_MASTER:
+		_phase_timer.start(TeamMatch.ROUND_TIME if teams.is_active else Tournament.DUEL_TIME)
+	_set_phase.rpc(Phase.PLAYING)
 
 
 ## Server only.
 func _start_countdown_if_ready() -> void:
 	if phase != Phase.COUNTDOWN or _countdown_running:
 		return
-	if NetworkManager.players.keys().all(func(peer_id: int) -> bool: return ready_peers.has(peer_id)):
-		_start_countdown()
-
-
-func _start_countdown() -> void:
-	_countdown_running = true
-	_phase_timer.start(COUNTDOWN_TIME)
+	var missing: PackedStringArray = []
+	for peer_id: int in NetworkManager.players:
+		if peer_id not in _settled_peers:
+			missing.append(NetworkManager.get_player_name(peer_id))
+	if missing.is_empty():
+		_start_countdown(_get_first_intro_time())
+		return
 	for peer_id: int in ready_peers:
-		_show_countdown.rpc_id(peer_id, COUNTDOWN_TIME)
+		_show_waiting.rpc_id(peer_id, missing)
+
+
+## The duels of a tournament introduce their weapons one by one.
+func _get_first_intro_time() -> float:
+	return ROUND_INTRO_TIME if tournament.is_active else LINEUP_TIME + LINEUP_TIME_EACH * weapon_ladder.size()
+
+
+func _start_countdown(intro_time: float) -> void:
+	_countdown_running = true
+	_phase_timer.stop()
+	var starts_at: float = clock.get_time() + intro_time + COUNTDOWN_TIME
+	for peer_id: int in ready_peers:
+		_show_countdown.rpc_id(peer_id, starts_at, intro_time)
 
 
 func _on_phase_timeout() -> void:
@@ -345,11 +405,7 @@ func _on_phase_timeout() -> void:
 		Phase.PLAYING:
 			round_timed_out.emit()
 		Phase.COUNTDOWN when not _countdown_running:
-			_start_countdown()
-		Phase.COUNTDOWN:
-			if mode != Mode.WEAPON_MASTER:
-				_phase_timer.start(TeamMatch.ROUND_TIME if teams.is_active else Tournament.DUEL_TIME)
-			_set_phase.rpc(Phase.PLAYING)
+			_start_countdown(_get_first_intro_time())
 
 
 ## Server only. `winner` is a team or TeamMatch.DRAW.
@@ -401,7 +457,7 @@ func _start_next_round() -> void:
 		_set_tier.rpc(peer_id, _get_round_weapon(peer_id))
 	_set_phase.rpc(Phase.COUNTDOWN)
 	round_starting.emit()
-	_start_countdown()
+	_start_countdown(ROUND_INTRO_TIME)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -425,7 +481,16 @@ func _report_arena_ready() -> void:
 		return
 	ready_peers.append(peer_id)
 	peer_arena_ready.emit(peer_id)
-	_start_countdown_if_ready()
+	if phase == Phase.COUNTDOWN and _countdown_running:
+		_show_countdown.rpc_id(peer_id, _round_starts_at, 0.0)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _report_settled() -> void:
+	var peer_id: int = multiplayer.get_remote_sender_id()
+	if multiplayer.is_server() and peer_id in ready_peers and peer_id not in _settled_peers:
+		_settled_peers.append(peer_id)
+		_start_countdown_if_ready()
 
 
 ## Server only. `shot` is null when the environment did it.
@@ -433,6 +498,7 @@ func register_kill(killer_id: int, victim_id: int, shot: Shot, is_headshot: bool
 	if not multiplayer.is_server() or phase != Phase.PLAYING:
 		return
 	var is_melee: bool = shot != null and shot.weapon.is_melee()
+	stats.record_kill(killer_id, victim_id, is_headshot)
 	_announce_kill.rpc(killer_id, victim_id, shot.weapon.display_name if shot != null else "", is_headshot)
 	if mode != Mode.WEAPON_MASTER:
 		return
@@ -507,6 +573,8 @@ func _on_player_registered(peer_id: int) -> void:
 
 func _on_player_left(peer_id: int) -> void:
 	ready_peers.erase(peer_id)
+	_settled_peers.erase(peer_id)
+	stats.remove_player(peer_id)
 	_pending_prompts.erase(peer_id)
 	forging_changed.emit()
 	armory.erase(peer_id)
@@ -533,6 +601,10 @@ func _reset() -> void:
 	teams.reset()
 	tournament.reset()
 	rules.reset()
+	clock.reset()
+	stats.reset()
+	_settled_peers.clear()
+	_round_starts_at = 0.0
 	mode = Mode.WEAPON_MASTER
 	_session += 1
 

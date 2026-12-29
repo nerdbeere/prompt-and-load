@@ -55,8 +55,10 @@ Everybody needs the same version. The game uses UDP port 7777 to play and 7778 t
 | | |
 | --- | --- |
 | Move, sprint, jump | `W` `A` `S` `D`, `Shift`, `Space` |
+| Crouch | `Ctrl` or `C` |
 | Fire, aim, reload | Left click, right click, `R` |
 | Swap to melee and back | `V`, `1` / `2` or mouse wheel |
+| Stats | hold `Tab` |
 | Menu | `Esc` |
 
 ## AI weapons

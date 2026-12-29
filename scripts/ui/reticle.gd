@@ -127,7 +127,7 @@ func _process(delta: float) -> void:
 		_damage_sources[source] -= delta
 		if _damage_sources[source] <= 0.0:
 			_damage_sources.erase(source)
-	var spread: float = player.predicted_weapon.get_spread(player.is_aiming())
+	var spread: float = player.get_spread()
 	var spread_pixels: float = tan(deg_to_rad(spread)) / tan(deg_to_rad(player.get_view_fov()) * 0.5) * size.y * 0.5
 	_gap = lerpf(_gap, maxf(spread_pixels, MIN_GAP), 1.0 - exp(-18.0 * delta))
 	queue_redraw()

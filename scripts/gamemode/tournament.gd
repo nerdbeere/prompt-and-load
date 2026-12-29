@@ -12,7 +12,7 @@ signal finished
 
 const FINAL: String = "Final"
 const THIRD_PLACE: String = "Third place"
-const DUEL_TIME: float = 60.0
+const DUEL_TIME: float = 75.0
 const PAUSE_TIME: float = 4.0
 const RESULTS_TIME: float = 10.0
 const WEAPON_COUNT: int = 8

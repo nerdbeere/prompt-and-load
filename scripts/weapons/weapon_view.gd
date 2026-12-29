@@ -44,6 +44,14 @@ func configure(new_weapon: WeaponData, is_viewmodel: bool) -> void:
 	_flash.set_surface_override_material(0, flash_material)
 
 
+## Scales and centres the weapon for display. Melee weapons are laid on their side.
+func fit(length: float) -> void:
+	var bounds: AABB = assembly.bounds
+	var lay_down: Basis = Basis(Vector3.RIGHT, -PI * 0.5) if weapon.is_melee() else Basis.IDENTITY
+	basis = lay_down.scaled(Vector3.ONE * length / maxf(bounds.size.y, bounds.size.z))
+	position = -(basis * bounds.get_center())
+
+
 ## Down the sights a charm hangs right in front of the eye.
 func show_charm(shown: bool) -> void:
 	_charm.visible = shown

@@ -3,9 +3,9 @@ extends Node3D
 ## Server: turns hits into damage, elements, blasts, lightning, black holes and shoves.
 ## Every peer: draws them.
 
-const KNOCKBACK_SPEED: float = 15.0
-const KNOCKBACK_LIFT: float = 6.0
-const BLAST_PUSH: float = 9.0
+const KNOCKBACK_SPEED: float = 12.0
+const KNOCKBACK_LIFT: float = 5.0
+const BLAST_PUSH: float = 6.5
 ## Share of the damage at the centre and at the edge of a blast.
 const SPLASH_AT_CENTER: float = 0.75
 const SPLASH_AT_EDGE: float = 0.25
@@ -72,7 +72,7 @@ func explode(shot: Shot, center: Vector3, direct_victim: Player) -> void:
 	for player: Player in arena.get_players():
 		if not player.alive or player == direct_victim or not WeaponMaster.can_hurt(shot.shooter_id, player.peer_id):
 			continue
-		var chest: Vector3 = player.global_position + Vector3.UP * 0.95
+		var chest: Vector3 = player.get_chest()
 		var distance: float = maxf(center.distance_to(chest) - 0.5, 0.0)
 		if distance > shot.blast_radius or not arena.shots.has_clear_path(center, chest):
 			continue
@@ -102,7 +102,7 @@ func _physics_process(_delta: float) -> void:
 
 func _pull(hole: BlackHole) -> void:
 	for player: Player in arena.get_players():
-		var chest: Vector3 = player.global_position + Vector3.UP * 0.9
+		var chest: Vector3 = player.get_chest()
 		var distance: float = chest.distance_to(hole.position)
 		if player.alive and distance < HOLE_RANGE and distance > 0.4 \
 				and WeaponMaster.is_enemy(hole.shot.shooter_id, player.peer_id):
@@ -130,7 +130,7 @@ func _chain(shot: Shot, start: Vector3, first_victim: Player) -> void:
 		if next == null:
 			break
 		struck.append(next)
-		var chest: Vector3 = next.global_position + Vector3.UP * 1.1
+		var chest: Vector3 = next.get_chest()
 		points.append(chest)
 		hit_player(next, weaker, weaker.damage, chest, points[-2].direction_to(chest), false)
 	if points.size() < 2:
@@ -149,13 +149,13 @@ static func _without_impact(shot: Shot) -> Shot:
 @rpc("authority", "call_local", "reliable")
 func _show_explosion(center: Vector3, radius: float, element: String) -> void:
 	arena.effects.explosion(center, radius, WeaponData.ELEMENT_COLORS[element])
-	_shake_view(center, 0.8)
+	_shake_view(center, 0.5)
 
 
 @rpc("authority", "call_local", "reliable")
 func _show_black_hole(center: Vector3) -> void:
 	arena.effects.black_hole(center, HOLE_TIME)
-	_shake_view(center, 0.4)
+	_shake_view(center, 0.25)
 
 
 @rpc("authority", "call_local", "reliable")

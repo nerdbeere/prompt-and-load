@@ -30,6 +30,9 @@ var _next_quip_in: float = 0.0
 var _status_color: Color = Color.TRANSPARENT
 ## Team Deathmatch and tournament: seconds left in the round, or negative when this player did not see it start.
 var _round_left: float = -1.0
+## In MatchClock time, or 0 while no round is about to start.
+var _round_starts_at: float = 0.0
+var _shown_number: int = 0
 var _next_round_refresh: float = 0.0
 
 @onready var _reticle: Reticle = %Reticle
@@ -41,6 +44,7 @@ var _next_round_refresh: float = 0.0
 @onready var _magazine: Label = %Magazine
 @onready var _health: Label = %Health
 @onready var _health_bar: ProgressBar = %HealthBar
+@onready var _health_box: Control = %HealthBox
 @onready var _tier: Label = %Tier
 @onready var _pips: HBoxContainer = %Pips
 @onready var _next_weapon: Label = %NextWeapon
@@ -56,6 +60,9 @@ var _next_round_refresh: float = 0.0
 @onready var _slot_hint: Label = %SlotHint
 @onready var _ammo_row: Control = %AmmoRow
 @onready var _card: Control = %Card
+@onready var _intro: WeaponIntro = %Intro
+@onready var _stats: StatsTable = %Stats
+@onready var _spectated_weapon: TextureRect = %SpectatedWeapon
 @onready var _card_rarity: Label = %CardRarity
 @onready var _card_name: Label = %CardName
 @onready var _card_stats: Label = %CardStats
@@ -87,6 +94,7 @@ func _ready() -> void:
 	(%LeaveButton as Button).pressed.connect(NetworkManager.leave_game)
 	WeaponMaster.phase_changed.connect(_on_phase_changed)
 	WeaponMaster.countdown_started.connect(_on_countdown_started)
+	WeaponMaster.waiting_changed.connect(_on_waiting_changed)
 	WeaponMaster.tier_changed.connect(_on_tier_changed)
 	WeaponMaster.kill_announced.connect(_on_kill_announced)
 	WeaponMaster.match_won.connect(_on_match_won)
@@ -145,11 +153,14 @@ func bind_player(player: Player) -> void:
 	_show_health(player.health)
 	_show_weapon(player.weapon)
 	_show_ammo(player.predicted_weapon.ammo, player.weapon.magazine_size)
-	if not player.is_spectating():
+	if not player.is_spectating() and WeaponMaster.phase == WeaponMaster.Phase.PLAYING:
 		_show_card(player.weapon)
 
 
 func _process(delta: float) -> void:
+	_update_countdown()
+	_stats.visible = not _pause_panel.visible and (Input.is_action_pressed("show_stats") or WeaponMaster.phase == WeaponMaster.Phase.ENDED)
+	_card.visible = not _stats.visible
 	if WeaponMaster.mode != WeaponMaster.Mode.WEAPON_MASTER:
 		_update_round(delta)
 	# The player leaves a moment before the arena does.
@@ -204,14 +215,16 @@ func _show_ammo(ammo: int, magazine_size: int) -> void:
 
 
 func _show_weapon(weapon: WeaponData) -> void:
-	_weapon_box.visible = not _player.is_spectating()
+	var is_watching: bool = _player.is_spectating()
+	_spectated_weapon.visible = is_watching
+	_spectated_weapon.texture = _intro.get_picture(weapon) if is_watching else null
 	_weapon_name.text = weapon.display_name
 	_weapon_name.add_theme_color_override("font_color", WeaponData.RARITY_COLORS[weapon.get_rarity()])
 	_prompt_text.text = "by %s  ·  “%s”" % [weapon.maker, weapon.prompt_text]
-	_ammo_row.visible = not weapon.is_melee()
+	_ammo_row.visible = not weapon.is_melee() and not is_watching
 	var is_swapped: bool = _player.slot == Player.Slot.MELEE
 	var ladder_weapon: WeaponData = WeaponMaster.weapon_ladder[WeaponMaster.player_tiers.get(_player.peer_id, 0)]
-	_slot_hint.visible = not ladder_weapon.is_melee()
+	_slot_hint.visible = not ladder_weapon.is_melee() and not is_watching
 	_slot_hint.text = "V: %s" % (ladder_weapon if is_swapped else WeaponMaster.get_melee_weapon(_player.peer_id)).display_name
 	_reticle.cancel_reload()
 	_quip.modulate.a = 0.0
@@ -309,6 +322,12 @@ func _on_damage_taken(source: Vector3, amount: float) -> void:
 
 func _on_phase_changed() -> void:
 	if WeaponMaster.phase == WeaponMaster.Phase.PLAYING:
+		_round_starts_at = 0.0
+		_intro.clear()
+		_show_gear(true)
+		# A last look, out of the way.
+		if _player != null and not _player.is_spectating():
+			_show_card(_player.weapon, 2.5)
 		_round_left = Tournament.DUEL_TIME if WeaponMaster.tournament.is_active else TeamMatch.ROUND_TIME
 		_show_banner("Go", "")
 		Sfx.play_interface(&"countdown_go")
@@ -316,20 +335,62 @@ func _on_phase_changed() -> void:
 		_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.25)
 
 
-func _on_countdown_started(seconds: float) -> void:
-	# The weapon summary stays up through the countdown and a little into the round.
-	if _player != null and not _player.is_spectating():
-		_show_card(_player.weapon, seconds + 3.0)
-	var goal: String = "Win with a kill from the last weapon"
+func _on_countdown_started(starts_at: float, intro_time: float) -> void:
+	_round_starts_at = starts_at
+	_shown_number = 0
+	_card.modulate.a = 0.0
+	_watching.text = ""
+	_show_gear(false)
+	_show_banner("", "")
+	var is_lineup: bool = intro_time > 0.0 and not WeaponMaster.tournament.is_active and (not WeaponMaster.teams.is_active or WeaponMaster.teams.round_index == 0)
+	if is_lineup:
+		_intro.show_lineup(WeaponMaster.weapon_ladder, WeaponMaster.LINEUP_TIME_EACH)
+	else:
+		_introduce_weapon()
+
+
+## Health and ammo make room for the introduction.
+func _show_gear(is_shown: bool) -> void:
+	_weapon_box.modulate.a = float(is_shown)
+	_health_box.modulate.a = float(is_shown)
+
+
+func _introduce_weapon() -> void:
+	if _player == null:
+		return
+	var title: String = "Your first weapon"
 	if WeaponMaster.teams.is_active:
-		goal = "Round %d. You have one life." % (WeaponMaster.teams.round_index + 1)
+		title = "Your weapon in round %d" % (WeaponMaster.teams.round_index + 1)
 	elif WeaponMaster.tournament.is_active:
-		goal = _describe_duel()
-	var tween: Tween = create_tween()
-	for number: int in range(roundi(seconds), 0, -1):
-		tween.tween_callback(_show_banner.bind(str(number), goal))
-		tween.tween_callback(Sfx.play_interface.bind(&"countdown"))
-		tween.tween_interval(1.0)
+		title = "Both fight with"
+	_intro.show_weapon(_player.weapon, title)
+
+
+## Counts down on the shared clock, so every screen shows the same number.
+func _update_countdown() -> void:
+	if _round_starts_at == 0.0:
+		return
+	var number: int = ceili(_round_starts_at - WeaponMaster.clock.get_time())
+	if number == _shown_number or number > WeaponMaster.COUNTDOWN_TIME or number <= 0:
+		return
+	if _shown_number == 0:
+		_introduce_weapon()
+	_shown_number = number
+	_show_banner(str(number), _describe_goal())
+	Sfx.play_interface(&"countdown")
+
+
+func _describe_goal() -> String:
+	if WeaponMaster.teams.is_active:
+		return "Round %d. You have one life." % (WeaponMaster.teams.round_index + 1)
+	if WeaponMaster.tournament.is_active:
+		return _describe_duel()
+	return "Win with a kill from the last weapon"
+
+
+func _on_waiting_changed(names: PackedStringArray) -> void:
+	if _round_starts_at == 0.0:
+		_show_banner("Waiting for players", ", ".join(names))
 
 
 func _on_tier_changed(peer_id: int, tier: int, previous_tier: int) -> void:
@@ -337,7 +398,8 @@ func _on_tier_changed(peer_id: int, tier: int, previous_tier: int) -> void:
 	if peer_id != multiplayer.get_unique_id() or tier == previous_tier:
 		return
 	var weapon: WeaponData = WeaponMaster.weapon_ladder[tier]
-	if _player != null and _player.is_spectating():
+	# Between rounds the introduction takes care of it.
+	if WeaponMaster.phase != WeaponMaster.Phase.PLAYING or (_player != null and _player.is_spectating()):
 		return
 	_show_card(weapon)
 	if WeaponMaster.mode != WeaponMaster.Mode.WEAPON_MASTER:
@@ -429,7 +491,7 @@ func _refresh_tournament() -> void:
 			lines.append("   %s beat %s" % [first, second] if duel.winner == duel.first else "   %s beat %s" % [second, first])
 	_scoreboard.text = "\n".join(lines)
 	if _player != null:
-		_weapon_box.visible = not _player.is_spectating()
+		_weapon_box.visible = not _player.is_spectating() or not tournament.is_over()
 		_watching.text = "You are watching. Click to throw food." if _player.is_spectating() and not tournament.is_over() else ""
 
 

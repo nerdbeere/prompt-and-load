@@ -6,9 +6,9 @@ extends MeshInstance3D
 signal warned
 signal started
 
-const WARNING_AT: float = 40.0
-const START_AT: float = 50.0
-const CLOSED_AT: float = 100.0
+const WARNING_AT: float = 50.0
+const START_AT: float = 60.0
+const CLOSED_AT: float = 115.0
 ## Covers the corners of the map.
 const START_RADIUS: float = 62.0
 const END_RADIUS: float = 8.0

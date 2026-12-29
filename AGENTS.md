@@ -61,6 +61,9 @@
 - **Order matters on the host:** RPCs to yourself run at once, so a kill can swap the weapon in the middle of firing. Show and play a shot before telling the server about it.
 - **Death:** a dead character is a `Ragdoll`, simulated by every peer for itself. It works in metres and skeleton space, because the men's and women's rigs use different units.
 - **Close combat first:** `BLOOM`, `HIP_SPREAD` and `RANGES` keep long bursts and distant fights unrewarding. In the town, tall cover (`town_cover.tscn`) keeps the average free view around 14 m; check that no street can be seen from end to end after changing it.
+- **Round start:** peers report `notify_settled` once they run smoothly; then the server announces a start time on the shared `MatchClock`, and every peer enters `PLAYING` by itself at that moment. Never start a round from the arrival of an RPC or a local timer.
+- **How tall is a player:** crouching changes hitbox, eyes and head. Use `get_chest()`, `get_head()` and `get_drop()`, not fixed heights.
+- **Stats:** `MatchStats` counts on the server and feeds the Tab table.
 - **Match rules:** what the host can set (health, friendly fire) lives in `MatchRules` (`WeaponMaster.rules`), is synced to clients and shown in the lobby's match settings. Never hard-code a player's health. `can_hurt` asks whether damage may arrive, `is_enemy` whom homing shots, ricochets and lightning go for.
 - **Effects are visible:** `StatusEffects.NAMES`, `COLORS` and `DESCRIPTIONS` feed the owner's `EffectList`, the shooter's floating text and the label above a player. A new element needs an entry in each.
 - **Walls stop everything:** all shots go through `ShotSimulator._raycast` (it also notices a start inside a shape), and proximity hits need `has_clear_path`.

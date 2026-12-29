@@ -21,16 +21,23 @@ signal damage_taken(source: Vector3, amount: float)
 enum Slot { GUN, MELEE }
 
 const EYE_HEIGHT: Vector3 = Vector3(0.0, 1.62, 0.0)
-const RESPAWN_TIME: float = 2.0
+const RESPAWN_TIME: float = 3.0
 const KILL_HEIGHT: float = -15.0
 
-const WALK_SPEED: float = 6.2
-const SPRINT_SPEED: float = 9.0
-const AIM_SPEED: float = 3.8
+const WALK_SPEED: float = 5.0
+const SPRINT_SPEED: float = 7.2
+const AIM_SPEED: float = 2.9
+const CROUCH_SPEED: float = 2.4
+const CROUCH_TIME: float = 0.16
+## Metres everything above the knees comes down.
+const CROUCH_DROP: float = 0.68
+const CROUCH_SPREAD: float = 0.75
+const CROUCH_RECOIL: float = 0.7
+const STANDING_HEIGHT: float = 1.8
 const JUMP_VELOCITY: float = 7.2
 const GRAVITY: float = 20.0
-const GROUND_ACCELERATION: float = 80.0
-const AIR_ACCELERATION: float = 24.0
+const GROUND_ACCELERATION: float = 48.0
+const AIR_ACCELERATION: float = 14.0
 ## Grace periods that make jumps work when the key comes a moment early or late.
 const COYOTE_TIME: float = 0.1
 const JUMP_BUFFER_TIME: float = 0.12
@@ -45,13 +52,19 @@ const STAMINA_TIME: float = 5.0
 const STAMINA_REFILL_TIME: float = 4.0
 ## An empty meter only means walking; holding the key resumes the sprint from here.
 const STAMINA_TO_RESUME: float = 0.2
-const THROW_INTERVAL: float = 0.7
+const THROW_INTERVAL: float = 3.0
 const SPRINT_BLEND_TIME: float = 0.16
 const AIMED_THRESHOLD: float = 0.7
 const SPRINT_FOV_BONUS: float = 7.0
-const STEP_LENGTH: float = 2.3
+const STEP_LENGTH: float = 2.0
+## Degrees the view climbs per degree of WeaponData.recoil_kick, and how fast it comes back.
+const RECOIL_STRENGTH: float = 1.9
+const MAX_CLIMB: float = 11.0
+const RECOIL_RECOVERY: float = 4.5
+const AIMED_RECOIL: float = 0.75
+const RECOIL_WANDER: float = 0.45
 
-const SWAP_LOCK_TIME: float = 0.35
+const SWAP_LOCK_TIME: float = 0.45
 const SLOT_SWAP_TIME: float = 0.22
 const FIRE_JITTER_TOLERANCE: float = 0.08
 const CHARGE_TIME: float = 0.85
@@ -62,7 +75,7 @@ const MAX_CLEAVE: int = 3
 const ROCKET_JUMP_PUSH: float = 11.0
 
 ## The server's speed check: distance refills at this rate, up to the burst that lag may cause.
-const MAX_TRAVEL_SPEED: float = 18.0
+const MAX_TRAVEL_SPEED: float = 15.0
 const MAX_TRAVEL_BURST: float = 6.0
 ## Physics runs at 120 Hz for responsiveness; the network does not need every tick.
 ## Somebody who was just blown up may move faster than their legs allow.
@@ -73,7 +86,7 @@ const STATUS_PARTICLES_PER_SECOND: float = 16.0
 const POSE_INTERVAL: int = 2
 const REMOTE_SMOOTHING: float = 25.0
 const TELEPORT_DISTANCE: float = 4.0
-const TARGET_WALK_SPEED: float = 2.6
+const TARGET_WALK_SPEED: float = 2.2
 
 ## Negative for solo targets.
 var peer_id: int = 0
@@ -85,6 +98,8 @@ var controls_enabled: bool = true
 var net_position: Vector3 = Vector3.ZERO
 var net_yaw: float = 0.0
 var net_pitch: float = 0.0
+## 0 standing, 1 crouching.
+var net_crouch: float = 0.0
 var health: float = MatchRules.DEFAULT_HEALTH:
 	set(value):
 		var was_hit: bool = value < health
@@ -116,6 +131,8 @@ var weapon: WeaponData
 var predicted_weapon: WeaponState
 ## 0 from the hip, 1 down the sights.
 var aim_amount: float = 0.0
+## Like net_crouch, but smooth, on every peer. Everything that asks how tall somebody is uses this.
+var crouch_amount: float = 0.0
 
 var _is_local: bool = false
 var _look_yaw: float = 0.0
@@ -146,6 +163,10 @@ var _grounded_until: float = 0.0
 var _was_grounded: bool = true
 var _fall_speed: float = 0.0
 var _pose_countdown: int = 0
+var _capsule: CapsuleShape3D
+var _name_height: float
+var _status_height: float
+var _standing_query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 
 # Server only.
 ## States by Slot.
@@ -161,6 +182,7 @@ var _last_pose_at: float = 0.0
 var _target_walk: Vector3 = Vector3.ZERO
 var _target_turn_at: float = 0.0
 
+@onready var _collision: CollisionShape3D = $CollisionShape
 @onready var _character: CharacterView = %Character
 @onready var _name_label: Label3D = %NameLabel
 @onready var _status_label: Label3D = %StatusLabel
@@ -174,6 +196,16 @@ var _target_turn_at: float = 0.0
 
 func _ready() -> void:
 	_is_local = peer_id == multiplayer.get_unique_id()
+	# The scene shares one shape among all players.
+	_capsule = _collision.shape.duplicate()
+	_collision.shape = _capsule
+	var standing: CapsuleShape3D = CapsuleShape3D.new()
+	standing.radius = _capsule.radius - 0.06
+	standing.height = STANDING_HEIGHT - 0.12
+	_standing_query.shape = standing
+	_standing_query.collision_mask = ShotSimulator.WORLD_LAYER
+	_name_height = _name_label.position.y
+	_status_height = _status_label.position.y
 	_look_yaw = net_yaw
 	_last_view = Vector2(net_yaw, net_pitch)
 	_name_label.text = NetworkManager.get_player_name(peer_id)
@@ -249,6 +281,48 @@ func add_shake(amount: float) -> void:
 	_shake = minf(_shake + amount, 1.0)
 
 
+func get_drop() -> float:
+	return CROUCH_DROP * crouch_amount
+
+
+## Where explosions, homing shots and lightning aim.
+func get_chest() -> Vector3:
+	return global_position + Vector3.UP * (1.1 - get_drop() * 0.7)
+
+
+func get_head() -> Vector3:
+	return global_position + ShotSimulator.HEAD_CENTER + Vector3.DOWN * get_drop()
+
+
+## Server only: the eyes, where the owner last said they were.
+func _get_server_eyes() -> Vector3:
+	return net_position + EYE_HEIGHT + Vector3.DOWN * CROUCH_DROP * net_crouch
+
+
+## Cone half-angle in degrees for the owner's next shot.
+func get_spread() -> float:
+	return predicted_weapon.get_spread(is_aiming()) * lerpf(1.0, CROUCH_SPREAD, crouch_amount)
+
+
+func _set_crouch(amount: float) -> void:
+	if amount == crouch_amount:
+		return
+	crouch_amount = amount
+	_capsule.height = STANDING_HEIGHT - get_drop()
+	_collision.position.y = _capsule.height * 0.5
+	_name_label.position.y = _name_height - get_drop()
+	_status_label.position.y = _status_height - get_drop()
+
+
+func _update_crouch(delta: float) -> void:
+	# Whoever may not act right now stays as they are.
+	var wants: bool = Input.is_action_pressed("crouch") if _can_act() else crouch_amount > 0.5
+	if not wants and crouch_amount > 0.0:
+		_standing_query.transform.origin = global_position + Vector3.UP * (STANDING_HEIGHT * 0.5 + 0.06)
+		wants = not get_world_3d().direct_space_state.intersect_shape(_standing_query, 1).is_empty()
+	_set_crouch(move_toward(crouch_amount, 1.0 if wants else 0.0, delta / CROUCH_TIME))
+
+
 func is_aiming() -> bool:
 	return aim_amount > AIMED_THRESHOLD
 
@@ -274,6 +348,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		var zoom: float = _camera.fov / Settings.field_of_view
 		var motion: Vector2 = (event as InputEventMouseMotion).screen_relative * MOUSE_SENSITIVITY * Settings.mouse_sensitivity * minf(zoom, 1.0)
 		_look_yaw = wrapf(_look_yaw - motion.x, -PI, PI)
+		# Pulling down against the recoil uses it up, so the view does not sink once it is over.
+		var countered: float = clampf(motion.y, 0.0, maxf(minf(_recoil.x, _recoil_target.x), 0.0))
+		_recoil.x -= countered
+		_recoil_target.x -= countered
+		motion.y -= countered
 		_look_pitch = clampf(_look_pitch - motion.y, -MAX_PITCH, MAX_PITCH)
 
 
@@ -293,7 +372,7 @@ func _process(delta: float) -> void:
 		var weight: float = 1.0 - exp(-REMOTE_SMOOTHING * delta)
 		view = Vector2(lerp_angle(_last_view.x, net_yaw, weight), lerpf(_last_view.y, net_pitch, weight))
 	# The rig follows the interpolated body but turns every frame, so looking has no tick lag.
-	_view_rig.global_position = feet + EYE_HEIGHT + Vector3.UP * (_landing_dip - _death_fall * 1.25)
+	_view_rig.global_position = feet + EYE_HEIGHT + Vector3.UP * (_landing_dip - _death_fall * (1.25 - get_drop()) - get_drop())
 	_view_rig.rotation = Vector3(view.y, view.x, _view_roll + _death_fall * 1.1)
 	var look_delta: Vector2 = Vector2(angle_difference(_last_view.x, view.x), view.y - _last_view.y)
 	_last_view = view
@@ -303,7 +382,7 @@ func _process(delta: float) -> void:
 	if not _is_local and alive:
 		_character.global_position = feet
 		_character.rotation.y = view.x
-		_character.update_pose(delta, local_velocity)
+		_character.update_pose(delta, local_velocity, get_drop())
 		_show_status_particles(delta, feet)
 	_weapon_mount.animate(delta, look_delta, local_velocity, grounded, aim_amount, _sprint_amount)
 	_muzzle_light.light_energy = move_toward(_muzzle_light.light_energy, 0.0, delta * 45.0)
@@ -312,7 +391,7 @@ func _process(delta: float) -> void:
 
 
 func _update_local_view(delta: float) -> void:
-	_recoil_target = _recoil_target.lerp(Vector2.ZERO, 1.0 - exp(-7.0 * delta))
+	_recoil_target = _recoil_target.lerp(Vector2.ZERO, 1.0 - exp(-RECOIL_RECOVERY * delta))
 	_recoil = _recoil.lerp(_recoil_target, 1.0 - exp(-38.0 * delta))
 	var step: float = minf(delta, 1.0 / 30.0)
 	_landing_velocity += (-_landing_dip * 180.0 - _landing_velocity * 19.0) * step
@@ -341,7 +420,8 @@ func _update_local_view(delta: float) -> void:
 
 func _update_footsteps(delta: float, local_velocity: Vector3, grounded: bool) -> void:
 	var speed: float = Vector2(local_velocity.x, local_velocity.z).length()
-	if not grounded or not alive or speed < 1.5:
+	# Crouching is silent.
+	if not grounded or not alive or speed < 1.5 or crouch_amount > 0.5:
 		return
 	_step_distance += speed * delta
 	if _step_distance >= STEP_LENGTH:
@@ -429,11 +509,12 @@ func _local_tick(delta: float) -> void:
 
 func _send_pose() -> void:
 	_pose_countdown = POSE_INTERVAL
-	_submit_pose.rpc_id(1, global_position, _look_yaw, _view_pitch())
+	_submit_pose.rpc_id(1, global_position, _look_yaw, _view_pitch(), crouch_amount)
 
 
 func _move(delta: float) -> void:
 	var now: float = _now()
+	_update_crouch(delta)
 	var input: Vector2 = Vector2.ZERO
 	if _can_act():
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -454,6 +535,7 @@ func _move(delta: float) -> void:
 	elif stamina >= STAMINA_TO_RESUME or not Input.is_action_pressed("sprint"):
 		_is_winded = false
 	var speed: float = lerpf(SPRINT_SPEED if _is_sprinting() else WALK_SPEED, AIM_SPEED, aim_amount)
+	speed = lerpf(speed, minf(speed, CROUCH_SPEED), crouch_amount)
 	if not is_spectating():
 		speed *= weapon.move_speed
 	if has_status(StatusEffects.Flag.SLOWED):
@@ -473,10 +555,12 @@ func _move(delta: float) -> void:
 
 func _is_sprinting() -> bool:
 	return _can_act() and not _is_winded and not has_status(StatusEffects.Flag.SHOCKED) and Input.is_action_pressed("sprint") and Input.is_action_pressed("move_forward") \
+			and crouch_amount < 0.5 and not Input.is_action_pressed("crouch") \
 			and not Input.is_action_pressed("aim") and not Input.is_action_pressed("fire") and not predicted_weapon.reloading
 
 
 func _remote_tick(delta: float) -> void:
+	_set_crouch(net_crouch if absf(net_crouch - crouch_amount) < 0.01 else lerpf(crouch_amount, net_crouch, 1.0 - exp(-REMOTE_SMOOTHING * delta)))
 	var before: Vector3 = global_position
 	if before.distance_to(net_position) > TELEPORT_DISTANCE:
 		global_position = net_position
@@ -556,8 +640,8 @@ func _fire() -> void:
 		_weapon_mount.swing()
 	else:
 		_show_shot()
-		var climb: float = deg_to_rad(weapon.recoil_kick) * lerpf(1.0, 0.7, aim_amount)
-		_recoil_target += Vector2(climb, climb * randf_range(-0.35, 0.35))
+		var climb: float = deg_to_rad(minf(weapon.recoil_kick * RECOIL_STRENGTH, MAX_CLIMB)) * lerpf(1.0, AIMED_RECOIL, aim_amount) * lerpf(1.0, CROUCH_RECOIL, crouch_amount)
+		_recoil_target += Vector2(climb, climb * randf_range(-RECOIL_WANDER, RECOIL_WANDER))
 		add_shake(0.03 if weapon.fire_mode == "beam" else 0.12 + weapon.recoil_kick * 0.05)
 		_emit_ammo()
 	# Last: on the host a kill swaps the weapon before this returns, and the shot has to be heard first.
@@ -632,6 +716,7 @@ func _handle_throwing() -> void:
 	if not _can_act() or not Input.is_action_pressed("fire") or _now() < _next_throw_at:
 		return
 	_next_throw_at = _now() + THROW_INTERVAL
+	reload_started.emit(THROW_INTERVAL)
 	_send_pose()
 	_request_throw.rpc_id(1, _aim_direction())
 
@@ -643,7 +728,7 @@ func _request_throw(direction: Vector3) -> void:
 	if _now() < _next_throw_at - FIRE_JITTER_TOLERANCE and peer_id != 1:
 		return
 	_next_throw_at = _now() + THROW_INTERVAL
-	arena.crowd.throw_food(net_position + EYE_HEIGHT, direction.normalized())
+	arena.crowd.throw_food(_get_server_eyes(), direction.normalized())
 
 
 ## Server only.
@@ -671,8 +756,8 @@ func _is_valid_request() -> bool:
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered")
-func _submit_pose(new_position: Vector3, yaw: float, pitch: float) -> void:
-	if not _is_valid_request() or not new_position.is_finite() or not is_finite(yaw) or not is_finite(pitch):
+func _submit_pose(new_position: Vector3, yaw: float, pitch: float, crouch: float) -> void:
+	if not _is_valid_request() or not new_position.is_finite() or not is_finite(yaw) or not is_finite(pitch) or not is_finite(crouch):
 		return
 	var now: float = _now()
 	var is_pushed: bool = now < _pushed_until
@@ -687,6 +772,7 @@ func _submit_pose(new_position: Vector3, yaw: float, pitch: float) -> void:
 	net_position = new_position
 	net_yaw = yaw
 	net_pitch = clampf(pitch, -MAX_PITCH, MAX_PITCH)
+	net_crouch = clampf(crouch, 0.0, 1.0)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -698,7 +784,7 @@ func _request_fire(weapon_tier: int, from_slot: int, direction: Vector3, aiming:
 		return
 	var now: float = _now()
 	var state: WeaponState = _server_weapons[slot]
-	var spread: float = state.get_spread(aiming)
+	var spread: float = state.get_spread(aiming) * lerpf(1.0, CROUCH_SPREAD, net_crouch)
 	var is_last_shot: bool = state.ammo == 1
 	if not state.try_fire(now, FIRE_JITTER_TOLERANCE):
 		_correct_ammo.rpc_id(peer_id, weapon_tier, from_slot, state.ammo)
@@ -711,7 +797,7 @@ func _request_fire(weapon_tier: int, from_slot: int, direction: Vector3, aiming:
 	else:
 		# Nobody charges faster than time passes.
 		var full_charge: float = clampf((now - _last_shot_at) / CHARGE_TIME + FIRE_JITTER_TOLERANCE, 0.0, 1.0)
-		arena.shots.fire(self, state.weapon, weapon_tier, net_position + EYE_HEIGHT, direction, spread, clampf(charge, 0.0, full_charge), is_last_shot)
+		arena.shots.fire(self, state.weapon, weapon_tier, _get_server_eyes(), direction, spread, clampf(charge, 0.0, full_charge), is_last_shot)
 	_last_shot_at = now
 	if state.weapon.quirk == "rocket_jump":
 		push(-direction * clampf(ROCKET_JUMP_PUSH / sqrt(state.weapon.fire_rate), 2.0, ROCKET_JUMP_PUSH))
@@ -736,7 +822,7 @@ func _request_reload(direction: Vector3) -> void:
 	if not state.start_reload(_now()):
 		return
 	if state.weapon.quirk == "throw_reload":
-		arena.shots.throw_gun(self, state.weapon, _tier, net_position + EYE_HEIGHT, direction.normalized(), ammo_share)
+		arena.shots.throw_gun(self, state.weapon, _tier, _get_server_eyes(), direction.normalized(), ammo_share)
 	for peer: int in WeaponMaster.ready_peers:
 		_show_reload.rpc_id(peer)
 
@@ -751,23 +837,23 @@ func _land_swing() -> void:
 	var victims: Array[Player] = _find_melee_victims(direction, blade.reach)
 	if victims.is_empty():
 		return
-	var point: Vector3 = victims[0].global_position + Vector3.UP * 1.2
+	var point: Vector3 = victims[0].get_chest()
 	for peer: int in WeaponMaster.ready_peers:
 		_show_melee_hit.rpc_id(peer, point)
 	for victim: Player in victims:
-		arena.hits.hit_player(victim, shot, shot.damage, victim.global_position + Vector3.UP * 1.2, direction, false)
+		arena.hits.hit_player(victim, shot, shot.damage, victim.get_chest(), direction, false)
 	arena.hits.resolve_impact(shot, point, -direction, victims[0])
 
 
 ## Nearest first.
 func _find_melee_victims(direction: Vector3, reach: float) -> Array[Player]:
-	var eye: Vector3 = net_position + EYE_HEIGHT
+	var eye: Vector3 = _get_server_eyes()
 	var distances: Dictionary[Player, float] = {}
 	for other: Player in arena.get_players():
 		if other == self or not other.alive or not WeaponMaster.can_hurt(peer_id, other.peer_id):
 			continue
 		# Measured to the closest point of the body's axis, so height differences do not matter.
-		var target: Vector3 = other.global_position + Vector3.UP * clampf(eye.y - other.global_position.y, 0.4, 1.4)
+		var target: Vector3 = other.global_position + Vector3.UP * clampf(eye.y - other.global_position.y, 0.4, 1.4 - other.get_drop())
 		var distance: float = eye.distance_to(target)
 		if distance <= reach and direction.dot(eye.direction_to(target)) >= MELEE_MIN_DOT and arena.shots.has_clear_path(eye, target):
 			distances[other] = distance
@@ -785,9 +871,11 @@ func apply_damage(amount: float, shot: Shot, source: Vector3, point: Vector3, is
 		return
 	if _status.has(StatusEffects.Flag.SLAGGED, _now()):
 		amount *= StatusEffects.SLAG_FACTOR
+	var before: float = health
 	health = maxf(health - amount, 0.0)
 	var lethal: bool = health <= 0.0
 	var attacker_id: int = shot.shooter_id if shot != null else 0
+	WeaponMaster.stats.record_damage(attacker_id, peer_id, before - health)
 	if attacker_id in WeaponMaster.ready_peers and arena.get_player(attacker_id) != null:
 		arena.get_player(attacker_id)._confirm_hit.rpc_id(attacker_id, lethal, is_headshot, amount, point, shot.element, WeaponMaster.teams.are_teammates(attacker_id, peer_id))
 	if peer_id in WeaponMaster.ready_peers:
@@ -820,7 +908,7 @@ func afflict(shot: Shot) -> void:
 		_feel_effects.rpc_id(peer_id, _status.get_times_left(_now()))
 	var shooter: Player = arena.get_player(shot.shooter_id)
 	if added != 0 and shooter != null and shot.shooter_id in WeaponMaster.ready_peers:
-		shooter._confirm_effect.rpc_id(shot.shooter_id, added, global_position + Vector3.UP * 1.9)
+		shooter._confirm_effect.rpc_id(shot.shooter_id, added, get_head() + Vector3.UP * 0.24)
 
 
 func _tick_status() -> void:
@@ -887,7 +975,7 @@ func _die(is_headshot: bool, push_: Vector3) -> void:
 		_character.collapse(velocity, push_)
 	if is_headshot and not _is_local:
 		_character.pop_head()
-		arena.effects.head_pop(global_position + ShotSimulator.HEAD_CENTER)
+		arena.effects.head_pop(get_head())
 
 
 @rpc("authority", "call_local", "reliable")
@@ -895,6 +983,8 @@ func _respawn(new_position: Vector3, yaw: float) -> void:
 	net_position = new_position
 	net_yaw = yaw
 	net_pitch = 0.0
+	net_crouch = 0.0
+	_set_crouch(0.0)
 	global_position = new_position
 	velocity = Vector3.ZERO
 	_look_yaw = yaw
@@ -955,7 +1045,7 @@ func _feel_effects(times: Dictionary) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _feel_damage(source: Vector3, amount: float) -> void:
-	add_shake(clampf(amount / 70.0, 0.25, 0.8))
+	add_shake(clampf(amount / 90.0, 0.15, 0.5))
 	Sfx.play(&"hurt", -4.0)
 	damage_taken.emit(source, amount)
 

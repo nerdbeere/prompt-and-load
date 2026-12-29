@@ -16,7 +16,7 @@ const DRAW: int = -1
 const NO_TEAM: int = -1
 const WEAPON_COUNT: int = 5
 const WINS_NEEDED: int = 3
-const ROUND_TIME: float = 120.0
+const ROUND_TIME: float = 135.0
 const PAUSE_TIME: float = 4.5
 
 var is_active: bool:

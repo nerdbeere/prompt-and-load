@@ -122,7 +122,7 @@ func _find_victim(from: Vector3, to: Vector3) -> Player:
 		if fighter == null or not fighter.alive:
 			continue
 		var feet: Vector3 = fighter.global_position
-		var closest: PackedVector3Array = Geometry3D.get_closest_points_between_segments(from, to, feet + Vector3.UP * 0.3, feet + Vector3.UP * 1.6)
+		var closest: PackedVector3Array = Geometry3D.get_closest_points_between_segments(from, to, feet + Vector3.UP * 0.3, feet + Vector3.UP * (1.6 - fighter.get_drop()))
 		if closest[0].distance_to(closest[1]) < HIT_RADIUS:
 			return fighter
 	return null

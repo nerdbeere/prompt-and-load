@@ -16,7 +16,7 @@ const LOCOMOTION: Dictionary[Vector2, String] = {
 	Vector2(-1, 0): "Run_Left",
 	Vector2(1, 0): "Run_Right",
 }
-const FULL_RUN_SPEED: float = 6.0
+const FULL_RUN_SPEED: float = 5.0
 const BLEND_RATE: float = 12.0
 const FLASH_TIME: float = 0.09
 const FLASH_COLOR: Color = Color(1.0, 0.95, 0.85, 0.65)
@@ -25,6 +25,7 @@ var _skeleton: Skeleton3D
 var _animation_player: AnimationPlayer
 var _tree: AnimationTree
 var _ik: ArmIk = ArmIk.new()
+var _crouch: CrouchPose = CrouchPose.new()
 var _ragdoll: Ragdoll = Ragdoll.new()
 var _flash_material: StandardMaterial3D = StandardMaterial3D.new()
 var _flash_tween: Tween
@@ -54,6 +55,9 @@ func build(character_scene: PackedScene, animator: WeaponAnimator) -> void:
 	_animation_player.advance(0.0)
 	_ik.learn_grip(_skeleton, model)
 	_ik.animator = animator
+	_crouch.learn(_skeleton, model)
+	# Before the arms, which reach for the gun from wherever the shoulders end up.
+	_skeleton.add_child(_crouch)
 	_skeleton.add_child(_ik)
 	_skeleton.add_child(_ragdoll)
 	_build_animation_tree(model)
@@ -67,7 +71,9 @@ func build(character_scene: PackedScene, animator: WeaponAnimator) -> void:
 		part.extra_cull_margin = 4.0
 
 
-func update_pose(delta: float, local_velocity: Vector3) -> void:
+## `drop` is how far a crouching character comes down, in metres.
+func update_pose(delta: float, local_velocity: Vector3, drop: float) -> void:
+	_crouch.drop = drop
 	var target: Vector2 = Vector2(local_velocity.x, -local_velocity.z) / FULL_RUN_SPEED
 	_run_blend = _run_blend.lerp(target.limit_length(1.0), 1.0 - exp(-BLEND_RATE * delta))
 	_tree.set("parameters/locomotion/blend_position", _run_blend)
@@ -109,6 +115,7 @@ func set_alive(alive: bool) -> void:
 			_head.visible = true
 	_tree.active = alive
 	_ik.active = alive
+	_crouch.active = alive
 
 
 ## Drops the body where it stands. See Ragdoll.start.

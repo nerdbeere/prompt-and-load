@@ -315,7 +315,7 @@ func _steer(projectile: Projectile, delta: float) -> void:
 		"homing":
 			var target: Player = arena.find_nearest_enemy(projectile.position, projectile.shot.shooter_id, minf(HOMING_RANGE, projectile.shot.range_left), [], projectile.velocity.normalized())
 			if target != null:
-				var wanted: Vector3 = projectile.position.direction_to(target.global_position + Vector3.UP * 1.15)
+				var wanted: Vector3 = projectile.position.direction_to(target.get_chest())
 				var speed: float = projectile.velocity.length()
 				var angle: float = projectile.velocity.angle_to(wanted)
 				if angle > 0.001:
@@ -336,7 +336,7 @@ func _collide(projectile: Projectile, target: Vector3) -> bool:
 	var world: Dictionary = _raycast(projectile.position, target, WORLD_LAYER, [])
 	if victim != null:
 		var axis: Vector3 = victim.global_position
-		var closest: PackedVector3Array = Geometry3D.get_closest_points_between_segments(projectile.position, target, axis + Vector3.UP * 0.3, axis + Vector3.UP * 1.7)
+		var closest: PackedVector3Array = Geometry3D.get_closest_points_between_segments(projectile.position, target, axis + Vector3.UP * 0.3, axis + Vector3.UP * (1.7 - victim.get_drop()))
 		var point: Vector3 = closest[0]
 		if world.is_empty() or projectile.position.distance_squared_to(point) < projectile.position.distance_squared_to(world["position"]):
 			return _hit_player(projectile, victim, point)
@@ -382,7 +382,7 @@ func _hit_player(projectile: Projectile, victim: Player, point: Vector3) -> bool
 			projectile.mesh.visible = false
 		return not pierces
 	var direction: Vector3 = projectile.velocity.normalized()
-	var is_headshot: bool = point.y > victim.global_position.y + HEAD_CENTER.y - HEAD_RADIUS
+	var is_headshot: bool = point.y > victim.get_head().y - HEAD_RADIUS
 	var amount: float = projectile.shot.damage * _get_growth(projectile)
 	if is_headshot:
 		amount *= projectile.shot.weapon.headshot_multiplier
@@ -407,7 +407,7 @@ func _find_player_on_path(projectile: Projectile, target: Vector3) -> Player:
 		if not player.alive or player.peer_id == projectile.shot.shooter_id or player in projectile.already_hit:
 			continue
 		var feet: Vector3 = player.global_position
-		var closest: PackedVector3Array = Geometry3D.get_closest_points_between_segments(projectile.position, target, feet + Vector3.UP * 0.3, feet + Vector3.UP * 1.7)
+		var closest: PackedVector3Array = Geometry3D.get_closest_points_between_segments(projectile.position, target, feet + Vector3.UP * 0.3, feet + Vector3.UP * (1.7 - player.get_drop()))
 		# Somebody close behind a thin wall is near enough, but the wall is in between.
 		if closest[0].distance_to(closest[1]) <= radius and has_clear_path(closest[0], closest[1]):
 			var distance: float = projectile.position.distance_to(closest[0])
@@ -575,8 +575,8 @@ func has_clear_path(from: Vector3, to: Vector3) -> bool:
 func _bounce(direction: Vector3, normal: Vector3, from: Vector3, shooter_id: int) -> Vector3:
 	var target: Player = arena.find_nearest_enemy(from, shooter_id, RICOCHET_SEEK_RANGE, [])
 	if target != null:
-		var wanted: Vector3 = from.direction_to(target.global_position + Vector3.UP * 1.2)
-		if wanted.dot(normal) > 0.05 and has_clear_path(from + normal * 0.05, target.global_position + Vector3.UP * 1.2):
+		var wanted: Vector3 = from.direction_to(target.get_chest())
+		if wanted.dot(normal) > 0.05 and has_clear_path(from + normal * 0.05, target.get_chest()):
 			return wanted
 	return direction.bounce(normal).normalized()
 
@@ -593,7 +593,7 @@ func _raycast(from: Vector3, to: Vector3, mask: int, excluded: Array[RID]) -> Di
 
 
 static func _crosses_head(from: Vector3, direction: Vector3, victim: Player) -> bool:
-	var head: Vector3 = victim.global_position + HEAD_CENTER
+	var head: Vector3 = victim.get_head()
 	var along: float = (head - from).dot(direction)
 	return along > 0.0 and (from + direction * along).distance_to(head) <= HEAD_RADIUS
 

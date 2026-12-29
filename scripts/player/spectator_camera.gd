@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 	var weight: float = 1.0 - exp(-SMOOTHING * delta)
 	_view = Vector2(lerp_angle(_view.x, _target.net_yaw, weight), lerpf(_view.y, _target.net_pitch, weight))
 	var facing: Basis = Basis.from_euler(Vector3(_view.y, _view.x, 0.0))
-	var head: Vector3 = _target.get_global_transform_interpolated().origin + Player.EYE_HEIGHT
+	var head: Vector3 = _target.get_global_transform_interpolated().origin + Player.EYE_HEIGHT + Vector3.DOWN * _target.get_drop()
 	var place: Vector3 = head + facing * OFFSET
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(head, place, ShotSimulator.WORLD_LAYER)
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)

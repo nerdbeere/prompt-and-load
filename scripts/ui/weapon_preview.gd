@@ -26,12 +26,8 @@ func show_weapon(weapon: WeaponData) -> void:
 	if weapon == null:
 		return
 	_view.configure(weapon, false)
-	# Every weapon fills the frame and turns about its middle. Melee weapons are laid on their side.
-	var bounds: AABB = _view.assembly.bounds
-	var lay_down: Basis = Basis(Vector3.RIGHT, -PI * 0.5) if weapon.is_melee() else Basis.IDENTITY
-	var fit: float = SHOWN_LENGTH / maxf(bounds.size.y, bounds.size.z)
-	_view.basis = lay_down.scaled(Vector3.ONE * fit)
-	_view.position = -(_view.basis * bounds.get_center())
+	# Every weapon fills the frame and turns about its middle.
+	_view.fit(SHOWN_LENGTH)
 	var rarity: int = weapon.get_rarity()
 	_name.text = weapon.display_name
 	_name.add_theme_color_override("font_color", WeaponData.RARITY_COLORS[rarity])

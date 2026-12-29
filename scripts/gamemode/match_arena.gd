@@ -10,6 +10,11 @@ const SPAWN_CHOICES: int = 5
 const HOMING_CONE: float = 0.55
 ## Anybody lower than this in the tournament is in the pit.
 const STANDS_HEIGHT: float = 3.0
+## This many frames in a row faster than this mean that loading is really over.
+const SMOOTH_FRAMES: int = 12
+const SMOOTH_FRAME_TIME: float = 0.05
+## A computer that never gets there still wants to play.
+const SETTLE_TIMEOUT: float = 12.0
 
 @export var player_scene: PackedScene
 
@@ -29,6 +34,8 @@ const STANDS_HEIGHT: float = 3.0
 
 ## One node per group of spawn points: SpawnPoints and TeamSpawns, or Pit and Stands.
 var _map: Node3D
+var _smooth_frames: int = 0
+var _settling_for: float = 0.0
 
 
 func _ready() -> void:
@@ -63,6 +70,16 @@ func _ready() -> void:
 	WeaponMaster.notify_arena_ready()
 
 
+## Tells the server when this computer has got over loading.
+func _process(delta: float) -> void:
+	_settling_for += delta
+	var is_smooth: bool = delta < SMOOTH_FRAME_TIME and WeaponMaster.clock.is_synced and get_player(multiplayer.get_unique_id()) != null
+	_smooth_frames = _smooth_frames + 1 if is_smooth else 0
+	if _smooth_frames >= SMOOTH_FRAMES or _settling_for > SETTLE_TIMEOUT:
+		set_process(false)
+		WeaponMaster.notify_settled()
+
+
 func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Input.use_accumulated_input = true
@@ -85,7 +102,7 @@ func find_nearest_enemy(from: Vector3, shooter_id: int, reach: float, skipped: A
 	for player: Player in get_players():
 		if not player.alive or player in skipped or not WeaponMaster.is_enemy(shooter_id, player.peer_id):
 			continue
-		var chest: Vector3 = player.global_position + Vector3.UP * 1.1
+		var chest: Vector3 = player.get_chest()
 		var distance: float = from.distance_to(chest)
 		if distance >= nearest_distance or (heading != Vector3.ZERO and heading.dot(from.direction_to(chest)) < HOMING_CONE):
 			continue

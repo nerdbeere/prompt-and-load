@@ -105,7 +105,7 @@ func kick(aim_amount: float) -> void:
 		_nudge(Vector3(randf_range(-0.05, 0.05), randf_range(-0.05, 0.05), 0.15), Vector3(randf_range(-0.2, 0.3), randf_range(-0.2, 0.2), 0.0))
 		return
 	_current.flash()
-	var strength: float = clampf(0.5 + _weapon.recoil_kick * 0.2, 0.5, 1.7) * lerpf(1.0, 0.55, aim_amount)
+	var strength: float = clampf(0.7 + _weapon.recoil_kick * 0.27, 0.7, 2.3) * lerpf(1.0, 0.55, aim_amount)
 	_offset.velocity += Vector3(randf_range(-0.12, 0.12), 0.25, 2.5) * strength
 	_tilt.velocity += Vector3(4.6 * lerpf(1.0, 0.4, aim_amount), randf_range(-1.4, 1.4), randf_range(-3.0, 3.0)) * strength
 	var cycle: StringName = _weapon.get_cycle_cue()

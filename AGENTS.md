@@ -1,7 +1,7 @@
 # AGENTS.md — Prompt & Load
 
 ## Project Overview
-**Prompt & Load** is a LAN-focused first-person shooter built in **Godot 4 (GDScript)** centered on the **Weapon Master (Gun Game)** mode. The core twist: players prompt their own weapons before or between rounds, and those generated weapons populate the shared progression ladder.
+**Prompt & Load** is a LAN-focused first-person shooter built in **Godot 4 (GDScript)** centered on the **Weapon Master (Gun Game)** mode, with round-based **Team Deathmatch** and a **1v1 Tournament** as further modes. The core twist: players prompt their own weapons before or between rounds, and those generated weapons populate the shared progression ladder.
 
 - **Development Environment:** macOS (Apple Silicon)
 - **Primary Play Target:** Windows Desktop (`.exe` exported directly from macOS with **Embed PCK** enabled)
@@ -24,10 +24,13 @@
   - `res://scripts/core/` — `Settings`, `Sfx`, `SceneChanger` autoloads
   - `res://scripts/player/`, `res://scripts/effects/`, `res://scripts/ui/` — controller and hand IK, pooled effects, HUD and menus
   - `res://assets/` — Models (`.glb`), audio, textures
+  - `res://art_source/`, `res://tools/` — Raw models and the scripts that bake them; not exported
 
 ### 2. Networking & Authority
 - **Server-authoritative by default:** All kills, weapon tier increments/demotions, match wins, and round transitions are validated and executed on the server (`multiplayer.is_server()`).
 - **Double-kill protection:** On a confirmed kill, immediately advance the killer's tier and lock firing/swapping briefly so a second kill cannot register with the previous weapon.
+- **Three modes, one match shell:** `WeaponMaster` runs `mode`, armory and phases. The rules of the other modes are in its children: `TeamMatch` (teams, score, weapon orders) and `Tournament` (bracket, fighters, podium). `MatchArena` loads the map of the mode and decides when a round or duel is over. Check `WeaponMaster.mode` before assuming tiers mean progress, and `WeaponMaster.can_hurt` before hurting, pushing or targeting anybody.
+- **Spectators:** in a tournament everybody but the two fighters is an invulnerable player in the stands (`is_spectating`) who throws food through `CrowdThrows`. Physics layer 3 is a barrier for bodies only, so food passes it.
 - **Keep RPCs strict:** Explicitly use `@rpc("authority", "reliable")` or `@rpc("any_peer", "reliable")`—avoid untyped `@rpc` annotations.
 - **Broadcast hygiene:** Keep UDP discovery packets tiny (plain JSON under ~512 bytes) containing only `server_name`, `port`, `player_count`, `max_players`, and `mode`.
 
@@ -36,14 +39,26 @@
 - **Pre-load on spawn:** Instantiate/pool all ladder weapons under the player's `WeaponMount` node (hidden) on spawn. Swap by toggling visibility and updating stats—never instantiate `.tscn`/`.glb` mid-firefight.
 - **Procedural animations first:** Use code/Tweens for equip pop-up, recoil kick, mouse sway, and walk bob. Do not assume weapons have baked animation tracks.
 - **Standardized orientation:** Weapon meshes face `-Z` forward, origin at grip/hand, and expose a `MuzzlePoint` (`Marker3D`) child node.
-- **AI forge:** `LlmWeaponGenerator` asks Command Code (`MODEL` constant) for an archetype, multipliers and looks; base stats and limits stay in the game. Only the host calls the API. Any failure falls back to the offline parser.
+- **Behaviours are picks:** a weapon is one entry from each list in `WeaponData` (`FIRE_MODES`, `FLIGHTS`, `IMPACTS`, `ELEMENTS`, `QUIRKS`, `FINISHES`) plus parts and props from `WeaponLibrary`. Any combination must work. Fun beats balance: there is no damage budget, `LIMITS` only keep a match playable.
+- **Everything untrusted goes through `WeaponData.sanitize()`:** generators, RPC dictionaries.
+- **Options by name:** `WeaponCatalog` lists every phrase a prompt can use. The lobby's Ideas panel shows it and both generators obey it, so a new option belongs there too.
+- **One design per player:** `WeaponMaster.armory` holds a single weapon per peer; forging again replaces it.
+- **Ladder:** nine shuffled guns, then a melee weapon. Everybody also carries a melee weapon in the second slot (`Player.Slot`).
+- **Weapon library:** `resources/weapon_library.res` is baked from `art_source/` and `tools/weapon_parts.json` with `tools/build_weapon_library.gd`. A new gun, melee weapon or prop is a file plus an entry there; the AI forge offers it automatically.
+- **AI forge:** `LlmWeaponGenerator` talks to any OpenAI-compatible chat endpoint. The host sets endpoint, token and model in the lobby (`Settings.forge_*`); without that, Command Code (`DEFAULT_*` constants) is used. Only the host calls the API. Any failure falls back to the offline parser.
+- **Host's token:** stays in `user://settings.cfg` on the host. Never log it or send it to clients. The built-in key is only used with the built-in endpoint.
 - **API key:** `COMMANDCODE_API_KEY` from the environment or `.env` (project root, or next to an exported game). Never commit, log, export or send it to clients.
-- **Offline-first prompt parser:** `PromptWeaponGenerator.generate_weapon(prompt: String) -> WeaponData` must keep a deterministic local keyword fallback working with zero API keys, and clamp all stats inside balanced min/max bounds.
+- **Offline-first prompt parser:** `PromptWeaponGenerator.generate_weapon(prompt: String) -> WeaponData` must keep a deterministic local keyword fallback working with zero API keys, and keep all stats inside `WeaponData.LIMITS`.
 
 ### Art Style
 - Stick with Quaternius low-poly: flat-shaded, matte, muted colors, no textures. Sources: [Ultimate Guns Pack](https://quaternius.com/packs/ultimategun.html) and [Ultimate Modular Men Pack](https://quaternius.com/packs/ultimatemodularcharacters.html), both CC0.
-- Guns live in `res://assets/models/weapons/` as shipped (grip at origin, barrel `+X`); `WeaponView` turns them to `-Z`. A new gun also needs an entry in `WeaponData.MODELS`.
-- Characters live in `res://assets/models/characters/` and are listed on the `MatchArena` scene.
+- Characters live in `res://assets/models/characters/` and are listed in `CharacterCatalog`; players pick one in the lobby.
+- The arenas are `scenes/game/town.tscn` (with `town_hall.tscn` in the middle) and `scenes/game/gulag.tscn` for the tournament. The town is built from the props in `res://assets/models/town/`. Props are baked at real-world size with collision by `tools/build_town_props.gd` from `art_source/` and `tools/town_props.json`; place them unscaled. Spawn points are the markers under `SpawnPoints`; Team Deathmatch uses the two groups under `TeamSpawns`. Keep the streets open and props sparse: the town has to work for both modes.
+- `art_source/` and `tools/` are not exported.
+
+### Brand
+- Logos and font come from `web/assets/`. The game uses copies in `res://assets/brand/`: change both together. Chakra Petch is the theme font (`resources/ui_theme.tres`), OFL licence included.
+- Lobby and menus must fit 1280×720 with 10 players: let lists scroll, never the page.
 
 ### Audio & Feel
 - All sound goes through the `Sfx` autoload: `play` (own actions), `play_at` (in the world), `play_interface` (menus, tuned feedback). A new sound is a `.wav` in `res://assets/audio/` plus an entry in `Sfx.CUES`. CC0 sources only; list them in `assets/credits.txt`.

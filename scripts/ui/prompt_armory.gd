@@ -1,5 +1,7 @@
 extends PanelContainer
-## Lets each player prompt weapons into the shared ladder.
+## Lets each player design one weapon for the match.
+
+signal ideas_requested(prompt: String)
 
 @onready var _prompt: LineEdit = %Prompt
 @onready var _forge_button: Button = %ForgeButton
@@ -7,27 +9,36 @@ extends PanelContainer
 @onready var _weapon_list: VBoxContainer = %WeaponList
 @onready var _preview: WeaponPreview = %Preview
 
-var _own_weapon_count: int = 0
-## Prompts sent from here that have not come back yet.
-var _in_forge: int = 0
+var _own_weapon_id: String = ""
+## A prompt was sent from here and has not come back yet.
+var _is_forging: bool = false
 
 
 func _ready() -> void:
 	_prompt.max_length = WeaponData.MAX_PROMPT_LENGTH
 	_prompt.text_submitted.connect(func(_text: String) -> void: _forge())
 	_forge_button.pressed.connect(_forge)
+	(%IdeasButton as Button).pressed.connect(func() -> void: ideas_requested.emit(_prompt.text))
 	WeaponMaster.armory_changed.connect(_refresh)
 	WeaponMaster.prompt_rejected.connect(_on_prompt_rejected)
-	_own_weapon_count = WeaponMaster.get_weapon_count(multiplayer.get_unique_id())
+	_own_weapon_id = _get_own_id()
 	_refresh()
 
 
+func set_prompt(text: String) -> void:
+	_prompt.text = text
+	_prompt.caret_column = text.length()
+	_prompt.grab_focus()
+
+
 func _forge() -> void:
+	if _is_forging:
+		return
 	if _prompt.text.strip_edges().is_empty():
 		_status.text = "Describe a weapon first."
 		return
 	var prompt: String = _prompt.text
-	_in_forge += 1
+	_is_forging = true
 	_prompt.clear()
 	_refresh()
 	# Last, because on the host a refusal arrives before this returns.
@@ -35,7 +46,7 @@ func _forge() -> void:
 
 
 func _on_prompt_rejected(reason: String) -> void:
-	_in_forge = maxi(_in_forge - 1, 0)
+	_is_forging = false
 	_refresh()
 	_status.text = reason
 	Sfx.play_interface(&"ui_error")
@@ -46,19 +57,26 @@ func _refresh() -> void:
 		row.queue_free()
 	var own_id: int = multiplayer.get_unique_id()
 	for peer_id: int in WeaponMaster.armory:
-		for weapon: WeaponData in WeaponMaster.armory[peer_id]:
-			_weapon_list.add_child(_create_row(weapon, peer_id, own_id))
-	var count: int = WeaponMaster.get_weapon_count(own_id)
-	if count > _own_weapon_count:
-		_in_forge = maxi(_in_forge - (count - _own_weapon_count), 0)
-		Sfx.play_interface(&"ui_forge")
-	_own_weapon_count = count
-	_preview.show_weapon(WeaponMaster.armory[own_id][-1] if count > 0 else null)
-	_forge_button.disabled = count + _in_forge >= WeaponMaster.MAX_WEAPONS_PER_PLAYER
-	if _in_forge > 0:
+		_weapon_list.add_child(_create_row(WeaponMaster.armory[peer_id], peer_id, own_id))
+	if _get_own_id() != _own_weapon_id:
+		_own_weapon_id = _get_own_id()
+		if not _own_weapon_id.is_empty():
+			_is_forging = false
+			Sfx.play_interface(&"ui_forge")
+	_preview.show_weapon(WeaponMaster.armory.get(own_id))
+	_forge_button.disabled = _is_forging
+	_forge_button.text = "Forge" if _own_weapon_id.is_empty() else "Forge again"
+	if _is_forging:
 		_status.text = "Forging your weapon…"
+	elif _own_weapon_id.is_empty():
+		_status.text = "Design one weapon for the match. Starter and random weapons fill the rest."
 	else:
-		_status.text = "%d of %d weapons forged. Starter weapons fill the rest of the ladder." % [count, WeaponMaster.MAX_WEAPONS_PER_PLAYER]
+		_status.text = "This is your weapon. Forging again replaces it."
+
+
+func _get_own_id() -> String:
+	var weapon: WeaponData = WeaponMaster.armory.get(multiplayer.get_unique_id())
+	return weapon.id if weapon != null else ""
 
 
 func _create_row(weapon: WeaponData, owner_id: int, own_id: int) -> Control:
@@ -81,6 +99,6 @@ func _create_row(weapon: WeaponData, owner_id: int, own_id: int) -> Control:
 		var remove_button: Button = Button.new()
 		remove_button.text = "Remove"
 		remove_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		remove_button.pressed.connect(WeaponMaster.remove_weapon.bind(weapon.id))
+		remove_button.pressed.connect(WeaponMaster.remove_weapon)
 		row.add_child(remove_button)
 	return row

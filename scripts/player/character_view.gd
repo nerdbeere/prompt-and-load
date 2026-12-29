@@ -4,6 +4,11 @@ extends Node3D
 
 const AIM_CLIP: String = "Idle_Gun_Pointing"
 const DEATH_CLIP: String = "Death"
+const STATUS_TINTS: Dictionary[int, Color] = {
+	StatusEffects.Flag.FROZEN: Color(0.6, 0.92, 1.0, 0.75), StatusEffects.Flag.BURNING: Color(1.0, 0.4, 0.1, 0.35),
+	StatusEffects.Flag.SLAGGED: Color(0.65, 0.3, 1.0, 0.4), StatusEffects.Flag.CORRODED: Color(0.5, 0.95, 0.2, 0.32),
+	StatusEffects.Flag.SHOCKED: Color(1.0, 0.95, 0.4, 0.3), StatusEffects.Flag.SLOWED: Color(0.55, 0.85, 1.0, 0.3),
+}
 ## Blend space position (right, forward) -> clip.
 const LOCOMOTION: Dictionary[Vector2, String] = {
 	Vector2(0, 0): AIM_CLIP,
@@ -23,6 +28,10 @@ var _tree: AnimationTree
 var _ik: ArmIk = ArmIk.new()
 var _flash_material: StandardMaterial3D = StandardMaterial3D.new()
 var _flash_tween: Tween
+var _status_tint: Color = Color.TRANSPARENT
+## What is left when no status covers it.
+var _team_tint: Color = Color.TRANSPARENT
+var _head: MeshInstance3D
 var _run_blend: Vector2 = Vector2.ZERO
 
 
@@ -33,15 +42,17 @@ func build(character_scene: PackedScene, animator: WeaponAnimator) -> void:
 	add_child(model)
 	_skeleton = model.find_children("*", "Skeleton3D")[0]
 	_animation_player = model.find_children("*", "AnimationPlayer")[0]
-	# Some characters ship with a pistol in hand; the ladder weapon replaces it.
-	var built_in_pistol: MeshInstance3D = _skeleton.get_node_or_null("Pistol")
-	if built_in_pistol != null:
-		built_in_pistol.visible = false
+	for part: MeshInstance3D in _skeleton.find_children("*", "MeshInstance3D"):
+		# Some characters ship with a pistol or sword in hand; the ladder weapon replaces it.
+		if part.name in ["Pistol", "Sword"]:
+			part.visible = false
+		elif part.name.ends_with("_Head"):
+			_head = part
 	for clip: String in LOCOMOTION.values():
 		_animation_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	_animation_player.play(AIM_CLIP)
 	_animation_player.advance(0.0)
-	_ik.learn_grip(_skeleton)
+	_ik.learn_grip(_skeleton, model)
 	_ik.animator = animator
 	_skeleton.add_child(_ik)
 	_build_animation_tree(model)
@@ -65,10 +76,32 @@ func flash() -> void:
 		_flash_tween.kill()
 	_flash_material.albedo_color = FLASH_COLOR
 	_flash_tween = create_tween()
-	_flash_tween.tween_property(_flash_material, "albedo_color:a", 0.0, FLASH_TIME)
+	_flash_tween.tween_property(_flash_material, "albedo_color", _status_tint, FLASH_TIME)
+
+
+func set_team_color(color: Color) -> void:
+	_team_tint = Color(color, 0.2)
+	show_status(0)
+
+
+func show_status(flags: int) -> void:
+	_status_tint = _team_tint
+	for flag: int in STATUS_TINTS:
+		if flags & flag:
+			_status_tint = STATUS_TINTS[flag]
+			break
+	_flash_material.albedo_color = _status_tint
+
+
+## Until the next respawn.
+func pop_head() -> void:
+	if _head != null:
+		_head.visible = false
 
 
 func set_alive(alive: bool) -> void:
+	if alive and _head != null:
+		_head.visible = true
 	_tree.active = alive
 	_ik.active = alive
 	if not alive:

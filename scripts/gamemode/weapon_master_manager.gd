@@ -1,66 +1,74 @@
 extends Node
-## Autoload "WeaponMaster": server-authoritative Weapon Master (Gun Game) state.
+## Autoload "WeaponMaster": the armory, the match phases and the rules of Weapon Master (Gun Game).
+## The rules of the other modes are in `teams` and `tournament`.
 ## Only the server decides; clients hold a mirror that arrives through the authority RPCs below.
 
 signal phase_changed
+signal mode_changed
 signal armory_changed
 signal prompt_rejected(reason: String)
 ## Server only: a weapon started or finished being generated.
 signal forging_changed
 signal tier_changed(peer_id: int, tier: int, previous_tier: int)
-signal kill_announced(killer_id: int, victim_id: int, weapon_name: String)
+signal kill_announced(killer_id: int, victim_id: int, weapon_name: String, is_headshot: bool)
 signal countdown_started(seconds: float)
 signal match_won(winner_id: int)
+## Server only: everybody has to be put back on their feet at their team's spawn.
+signal round_starting
+## Server only: the round took too long, so somebody has to decide who won it.
+signal round_timed_out
 ## Server only: the peer has loaded the arena and can receive spawns.
 signal peer_arena_ready(peer_id: int)
 ## Server only: players must leave the tree now, before clients unload the arena.
 signal arena_closing
 
-enum Phase { LOBBY, COUNTDOWN, PLAYING, ENDED }
+enum Mode { WEAPON_MASTER, TEAM_DEATHMATCH, TOURNAMENT }
+## ROUND_OVER is the pause between two rounds or duels.
+enum Phase { LOBBY, COUNTDOWN, PLAYING, ROUND_OVER, ENDED }
 
+## Guns, and then one melee weapon that wins the match.
 const LADDER_SIZE: int = 10
-const MAX_WEAPONS_PER_PLAYER: int = 3
+const MELEE_RACK_SIZE: int = 10
+const MODE_NAMES: Array[String] = ["Weapon Master", "Team Deathmatch", "1v1 Tournament"]
 const RESULTS_TIME: float = 7.0
 const COUNTDOWN_TIME: float = 3.0
 ## The countdown starts without players who take longer than this to load.
 const LOADING_TIMEOUT: float = 10.0
 const ARENA_SCENE: String = "res://scenes/game/match_arena.tscn"
-const STARTER_WEAPONS: Array[String] = [
-	"res://resources/weapons/boomstick.tres",
-	"res://resources/weapons/burst_carbine.tres",
-	"res://resources/weapons/longshot.tres",
-	"res://resources/weapons/pea_shooter.tres",
-	"res://resources/weapons/plasma_thrower.tres",
-	"res://resources/weapons/pocket_smg.tres",
-	"res://resources/weapons/rocket_tube.tres",
-	"res://resources/weapons/rusty_revolver.tres",
-	"res://resources/weapons/service_rifle.tres",
-	"res://resources/weapons/sun_beam.tres",
-]
+const STARTER_FOLDER: String = "res://resources/weapons/"
 
 var phase: Phase = Phase.LOBBY
+var mode: Mode = Mode.WEAPON_MASTER
 ## peer_id -> tier index into weapon_ladder.
 var player_tiers: Dictionary[int, int] = {}
 var weapon_ladder: Array[WeaponData] = []
-## peer_id -> Array of that player's prompted WeaponData. Kept between rounds.
-var armory: Dictionary[int, Array] = {}
+## What players carry next to their ladder weapon; see get_melee_weapon.
+var melee_rack: Array[WeaponData] = []
+## peer_id -> the one weapon that player designed. Kept between matches.
+var armory: Dictionary[int, WeaponData] = {}
 ## Server only: peers whose arena is loaded. Arena RPCs go to these and nobody else.
 var ready_peers: Array[int] = []
-var generator: PromptWeaponGenerator = LlmWeaponGenerator.new()
+var generator: LlmWeaponGenerator = LlmWeaponGenerator.new()
+var teams: TeamMatch = TeamMatch.new()
+var tournament: Tournament = Tournament.new()
 
-## Server only: peer_id -> prompts still being generated.
-var _pending_prompts: Dictionary[int, int] = {}
+## Server only: players whose weapon is still being generated.
+var _pending_prompts: Array[int] = []
 ## Tells an answer that belongs to an earlier session from one that belongs to this one.
 var _session: int = 0
+var _forged_count: int = 0
 ## Server only: ends the loading wait, the countdown and the results screen.
 var _phase_timer: Timer = Timer.new()
 var _countdown_running: bool = false
-var _model_paths: Array[String] = []
 
 
 func _ready() -> void:
 	generator.name = "PromptWeaponGenerator"
 	add_child(generator)
+	teams.name = "TeamMatch"
+	add_child(teams)
+	tournament.name = "Tournament"
+	add_child(tournament)
 	_phase_timer.one_shot = true
 	_phase_timer.timeout.connect(_on_phase_timeout)
 	add_child(_phase_timer)
@@ -75,12 +83,8 @@ func submit_prompt(prompt: String) -> void:
 	_request_weapon.rpc_id(1, PromptWeaponGenerator.clean(prompt))
 
 
-func remove_weapon(weapon_id: String) -> void:
-	_request_removal.rpc_id(1, weapon_id)
-
-
-func get_weapon_count(peer_id: int) -> int:
-	return armory[peer_id].size() if armory.has(peer_id) else 0
+func remove_weapon() -> void:
+	_request_removal.rpc_id(1)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -91,38 +95,36 @@ func _request_weapon(prompt: String) -> void:
 	if phase != Phase.LOBBY:
 		_reject_prompt.rpc_id(peer_id, "The armory is closed during a match.")
 		return
-	var pending: int = _pending_prompts.get(peer_id, 0)
-	if get_weapon_count(peer_id) + pending >= MAX_WEAPONS_PER_PLAYER:
-		_reject_prompt.rpc_id(peer_id, "You already have %d weapons. Remove one first." % MAX_WEAPONS_PER_PLAYER)
+	if peer_id in _pending_prompts:
+		_reject_prompt.rpc_id(peer_id, "Your last idea is still in the forge.")
 		return
 
 	var session: int = _session
-	_pending_prompts[peer_id] = pending + 1
+	_pending_prompts.append(peer_id)
 	forging_changed.emit()
 	var weapon: WeaponData = await generator.generate_weapon(prompt)
 	# The player may have left, or the session ended, while the generator was working.
-	if session != _session or not _pending_prompts.has(peer_id):
+	if session != _session or peer_id not in _pending_prompts:
 		return
-	_pending_prompts[peer_id] -= 1
+	_pending_prompts.erase(peer_id)
 	forging_changed.emit()
 	if weapon == null:
 		_reject_prompt.rpc_id(peer_id, "That prompt did not produce a weapon.")
 		return
-	weapon.id = "p%d_%s" % [peer_id, weapon.id]
-	var weapons: Array = armory.get_or_add(peer_id, [])
-	if weapons.any(func(owned: WeaponData) -> bool: return owned.id == weapon.id):
-		_reject_prompt.rpc_id(peer_id, "You already forged that one.")
-		return
-	weapons.append(weapon)
+	# The same prompt twice still makes a new weapon.
+	_forged_count += 1
+	weapon.id = "p%d_%s_%d" % [peer_id, weapon.id, _forged_count]
+	# One design per player: a new one replaces the old one.
+	armory[peer_id] = weapon
 	_sync_armory.rpc(_serialize_armory())
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _request_removal(weapon_id: String) -> void:
+func _request_removal() -> void:
 	var peer_id: int = multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or phase != Phase.LOBBY or not armory.has(peer_id):
 		return
-	armory[peer_id] = armory[peer_id].filter(func(owned: WeaponData) -> bool: return owned.id != weapon_id)
+	armory.erase(peer_id)
 	_sync_armory.rpc(_serialize_armory())
 
 
@@ -136,28 +138,61 @@ func _sync_armory(data: Dictionary) -> void:
 	if not multiplayer.is_server():
 		armory.clear()
 		for peer_id: int in data:
-			armory[peer_id] = _deserialize_weapons(data[peer_id])
+			armory[peer_id] = WeaponData.from_dict(data[peer_id])
 	armory_changed.emit()
 
 #endregion
 
 #region Match flow
 
-## Reads the models in the background while players are in the lobby, so the match starts without
-## a freeze.
-func preload_models() -> void:
-	for model: String in WeaponData.MODELS:
-		var path: String = WeaponData.MODEL_FOLDER + model + ".fbx"
-		if not _model_paths.has(path):
-			_model_paths.append(path)
-			ResourceLoader.load_threaded_request(path)
-
 func is_forging() -> bool:
-	return _pending_prompts.values().any(func(count: int) -> bool: return count > 0)
+	return not _pending_prompts.is_empty()
 
 
 func can_start_match() -> bool:
-	return multiplayer.is_server() and phase == Phase.LOBBY and not is_forging()
+	if not multiplayer.is_server() or phase != Phase.LOBBY or is_forging():
+		return false
+	return not teams.is_active or NetworkManager.players.size() == 1 or teams.has_both_teams()
+
+
+func get_mode_name() -> String:
+	return MODE_NAMES[mode]
+
+
+## Server only.
+func set_mode(new_mode: Mode) -> void:
+	if phase == Phase.LOBBY:
+		_sync_mode.rpc(new_mode)
+		teams.add_missing_players()
+
+
+@rpc("authority", "call_local", "reliable")
+func _sync_mode(new_mode: Mode) -> void:
+	mode = new_mode
+	mode_changed.emit()
+
+
+## Whether an attack may do anything to this player at all.
+func can_hurt(attacker_id: int, victim_id: int) -> bool:
+	if tournament.is_active:
+		return tournament.is_fighter(victim_id) and tournament.is_fighter(attacker_id)
+	return not teams.are_teammates(attacker_id, victim_id)
+
+
+## Watching from the stands of the tournament, free to walk around and throw things.
+func is_spectator(peer_id: int) -> bool:
+	return tournament.is_active and not tournament.is_fighter(peer_id)
+
+
+## The index into weapon_ladder a player starts the round with.
+func _get_round_weapon(peer_id: int) -> int:
+	match mode:
+		Mode.TEAM_DEATHMATCH:
+			return teams.get_weapon_index(peer_id)
+		Mode.TOURNAMENT:
+			# The same for both, so only skill decides.
+			return tournament.round_index % weapon_ladder.size() if not weapon_ladder.is_empty() else 0
+	return 0
 
 
 ## Server only.
@@ -165,14 +200,32 @@ func start_match() -> void:
 	if not can_start_match():
 		return
 	var tiers: Dictionary[int, int] = {}
+	match mode:
+		Mode.TEAM_DEATHMATCH:
+			teams.begin()
+		Mode.TOURNAMENT:
+			var entrants: Array[int] = NetworkManager.players.keys()
+			if entrants.size() == 1:
+				for index: int in Tournament.SOLO_TARGETS:
+					entrants.append(-1 - index)
+			tournament.begin(entrants)
 	for peer_id: int in NetworkManager.players:
-		tiers[peer_id] = 0
+		tiers[peer_id] = _get_round_weapon(peer_id)
 	ready_peers.clear()
-	var ladder: Array[Dictionary] = _serialize_weapons(_build_ladder())
+	var melee: Array[WeaponData] = _build_melee_rack()
+	var weapons: Array[WeaponData]
+	if mode == Mode.WEAPON_MASTER:
+		weapons = _build_ladder(melee)
+	else:
+		weapons = _pick_guns(TeamMatch.WEAPON_COUNT if teams.is_active else Tournament.WEAPON_COUNT)
+		# Same weapons for everybody includes the one in the second slot.
+		melee = [_pick_best_melee(melee)]
+	var ladder: Array[Dictionary] = _serialize_weapons(weapons)
+	var rack: Array[Dictionary] = _serialize_weapons(melee)
 	_countdown_running = false
 	_phase_timer.start(LOADING_TIMEOUT)
 	for peer_id: int in NetworkManager.players:
-		_begin_match.rpc_id(peer_id, ladder, tiers, Phase.COUNTDOWN)
+		_begin_match.rpc_id(peer_id, ladder, rack, tiers, Phase.COUNTDOWN)
 
 
 ## Every arena calls this once it is loaded.
@@ -180,27 +233,68 @@ func notify_arena_ready() -> void:
 	_report_arena_ready.rpc_id(1)
 
 
-## Round-robin over the players so everybody is represented, topped up with starter weapons.
-func _build_ladder() -> Array[WeaponData]:
-	var ladder: Array[WeaponData] = []
-	for slot: int in MAX_WEAPONS_PER_PLAYER:
-		for peer_id: int in armory:
-			if slot < armory[peer_id].size() and ladder.size() < LADDER_SIZE:
-				ladder.append(armory[peer_id][slot])
-	var starters: Array[String] = STARTER_WEAPONS.duplicate()
-	starters.shuffle()
-	for path: String in starters:
-		if ladder.size() >= LADDER_SIZE:
-			break
-		ladder.append(load(path))
-	# Strongest first: the closer to winning, the harder the kill.
-	ladder.sort_custom(func(a: WeaponData, b: WeaponData) -> bool: return a.power_score() > b.power_score())
+## A prompted melee weapon goes to its maker; the others are dealt out by peer id.
+func get_melee_weapon(peer_id: int) -> WeaponData:
+	for weapon: WeaponData in melee_rack:
+		if weapon.id.begins_with("p%d_" % peer_id):
+			return weapon
+	return melee_rack[posmod(peer_id, melee_rack.size())]
+
+
+## The guns come in random order: this is about surprises, not about a difficulty curve. Only the
+## end is fixed.
+func _build_ladder(melee: Array[WeaponData]) -> Array[WeaponData]:
+	var ladder: Array[WeaponData] = _pick_guns(LADDER_SIZE - 1)
+	ladder.append(_pick_best_melee(melee))
 	return ladder
 
 
+## Something a player designed, if there is any.
+static func _pick_best_melee(melee: Array[WeaponData]) -> WeaponData:
+	var designed: Array[WeaponData] = melee.filter(func(weapon: WeaponData) -> bool: return "_prompt_" in weapon.id)
+	return (designed if not designed.is_empty() else melee).pick_random()
+
+
+## Everybody's design comes first. Free places go to starter weapons and to weapons nobody has ever
+## seen, in turns.
+func _pick_guns(count: int) -> Array[WeaponData]:
+	var picked: Array[WeaponData] = armory.values().filter(func(weapon: WeaponData) -> bool: return not weapon.is_melee())
+	picked.shuffle()
+	picked.resize(mini(picked.size(), count))
+	var starters: Array[WeaponData] = load_starters(false)
+	while picked.size() < count:
+		picked.append(starters.pop_back() if picked.size() % 2 == 0 else PromptWeaponGenerator.create_random())
+	picked.shuffle()
+	return picked
+
+
+func _build_melee_rack() -> Array[WeaponData]:
+	var rack: Array[WeaponData] = []
+	for weapon: WeaponData in armory.values():
+		if weapon.is_melee():
+			rack.append(weapon)
+	for starter: WeaponData in load_starters(true):
+		if rack.size() >= MELEE_RACK_SIZE:
+			break
+		rack.append(starter)
+	return rack
+
+
+## In random order. ResourceLoader lists exported folders correctly, DirAccess does not.
+static func load_starters(melee: bool) -> Array[WeaponData]:
+	var starters: Array[WeaponData] = []
+	for file: String in ResourceLoader.list_directory(STARTER_FOLDER):
+		var weapon: WeaponData = load(STARTER_FOLDER + file) as WeaponData
+		if weapon != null and weapon.is_melee() == melee:
+			starters.append(weapon)
+	starters.shuffle()
+	return starters
+
+
 @rpc("authority", "call_local", "reliable")
-func _begin_match(ladder: Array, tiers: Dictionary, starting_phase: Phase) -> void:
+func _begin_match(ladder: Array, rack: Array, tiers: Dictionary, starting_phase: Phase) -> void:
 	weapon_ladder = _deserialize_weapons(ladder)
+	melee_rack = _deserialize_weapons(rack)
 	player_tiers.assign(tiers)
 	_set_phase(starting_phase)
 	SceneChanger.change_to(ARENA_SCENE)
@@ -233,13 +327,83 @@ func _start_countdown() -> void:
 
 
 func _on_phase_timeout() -> void:
-	if phase == Phase.ENDED:
-		_close_arena()
-	elif not _countdown_running:
-		_start_countdown()
+	match phase:
+		Phase.ENDED:
+			_close_arena()
+		Phase.ROUND_OVER:
+			_start_next_round()
+		Phase.PLAYING:
+			round_timed_out.emit()
+		Phase.COUNTDOWN when not _countdown_running:
+			_start_countdown()
+		Phase.COUNTDOWN:
+			if mode != Mode.WEAPON_MASTER:
+				_phase_timer.start(TeamMatch.ROUND_TIME if teams.is_active else Tournament.DUEL_TIME)
+			_set_phase.rpc(Phase.PLAYING)
+
+
+## Server only. `winner` is a team or TeamMatch.DRAW.
+func finish_round(winner: int) -> void:
+	if not multiplayer.is_server() or phase != Phase.PLAYING:
+		return
+	teams.record_round(winner)
+	if teams.has_winner():
+		_finish_team_match.rpc(winner)
+		_phase_timer.start(RESULTS_TIME)
 	else:
-		for peer_id: int in NetworkManager.players:
-			_set_phase.rpc_id(peer_id, Phase.PLAYING)
+		_end_round.rpc(winner)
+		_phase_timer.start(TeamMatch.PAUSE_TIME)
+
+
+## Server only. `winner_id` is Tournament.NOBODY for a draw.
+func finish_duel(winner_id: int) -> void:
+	if not multiplayer.is_server() or phase != Phase.PLAYING:
+		return
+	var duel: Tournament.Duel = tournament.get_current_duel()
+	tournament.record_round(winner_id)
+	_end_duel.rpc(winner_id, duel.winner != Tournament.NOBODY)
+	_phase_timer.start(Tournament.PAUSE_TIME)
+
+
+@rpc("authority", "call_local", "reliable")
+func _end_duel(winner_id: int, is_decided: bool) -> void:
+	_set_phase(Phase.ROUND_OVER)
+	tournament.duel_ended.emit(winner_id, is_decided)
+
+
+@rpc("authority", "call_local", "reliable")
+func _finish_tournament() -> void:
+	_set_phase(Phase.ENDED)
+	tournament.finished.emit()
+
+
+func _start_next_round() -> void:
+	if tournament.is_active:
+		if not tournament.is_over():
+			tournament.start_round()
+		if tournament.is_over():
+			_finish_tournament.rpc()
+			_phase_timer.start(Tournament.RESULTS_TIME)
+			return
+	else:
+		teams.next_round()
+	for peer_id: int in player_tiers:
+		_set_tier.rpc(peer_id, _get_round_weapon(peer_id))
+	_set_phase.rpc(Phase.COUNTDOWN)
+	round_starting.emit()
+	_start_countdown()
+
+
+@rpc("authority", "call_local", "reliable")
+func _end_round(winner: int) -> void:
+	_set_phase(Phase.ROUND_OVER)
+	teams.round_won.emit(winner)
+
+
+@rpc("authority", "call_local", "reliable")
+func _finish_team_match(winner: int) -> void:
+	_set_phase(Phase.ENDED)
+	teams.match_won.emit(winner)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -254,30 +418,31 @@ func _report_arena_ready() -> void:
 	_start_countdown_if_ready()
 
 
-## Server only. `weapon_tier` is the tier the weapon had when the shot left it.
-func register_kill(killer_id: int, victim_id: int, weapon_tier: int, is_melee: bool) -> void:
+## Server only. `shot` is null when the environment did it.
+func register_kill(killer_id: int, victim_id: int, shot: Shot, is_headshot: bool) -> void:
 	if not multiplayer.is_server() or phase != Phase.PLAYING:
 		return
-	var weapon_name: String = "Knife"
-	if not is_melee:
-		weapon_name = weapon_ladder[weapon_tier].display_name if weapon_tier >= 0 else ""
-	_announce_kill.rpc(killer_id, victim_id, weapon_name)
-	if is_melee and player_tiers.get(victim_id, 0) > 0:
-		_set_tier.rpc(victim_id, player_tiers[victim_id] - 1)
-	# A second kill with the old weapon (another pellet, a projectile still in the air) arrives
-	# after the tier moved on. The victim still dies, but the killer does not advance twice.
-	if not player_tiers.has(killer_id) or player_tiers[killer_id] != weapon_tier:
+	var is_melee: bool = shot != null and shot.weapon.is_melee()
+	_announce_kill.rpc(killer_id, victim_id, shot.weapon.display_name if shot != null else "", is_headshot)
+	if mode != Mode.WEAPON_MASTER:
 		return
-	if weapon_tier + 1 >= weapon_ladder.size():
+	if is_melee and killer_id != victim_id and player_tiers.get(victim_id, 0) > 0:
+		_set_tier.rpc(victim_id, player_tiers[victim_id] - 1)
+	# A second kill with the old weapon (another pellet, a projectile still in the air, a fire
+	# that keeps burning) arrives after the tier moved on. The victim still dies, but the killer
+	# does not advance twice.
+	if shot == null or not player_tiers.has(killer_id) or player_tiers[killer_id] != shot.weapon_tier:
+		return
+	if shot.weapon_tier + 1 >= weapon_ladder.size():
 		_finish_match.rpc(killer_id)
 		_phase_timer.start(RESULTS_TIME)
 	else:
-		_set_tier.rpc(killer_id, weapon_tier + 1)
+		_set_tier.rpc(killer_id, shot.weapon_tier + 1)
 
 
 @rpc("authority", "call_local", "reliable")
-func _announce_kill(killer_id: int, victim_id: int, weapon_name: String) -> void:
-	kill_announced.emit(killer_id, victim_id, weapon_name)
+func _announce_kill(killer_id: int, victim_id: int, weapon_name: String, is_headshot: bool) -> void:
+	kill_announced.emit(killer_id, victim_id, weapon_name, is_headshot)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -299,6 +464,8 @@ func _close_arena() -> void:
 	ready_peers.clear()
 	for peer_id: int in NetworkManager.players:
 		_return_to_lobby.rpc_id(peer_id)
+	if teams.is_active and teams.shuffle_after_match:
+		teams.shuffle()
 
 
 @rpc("authority", "call_local", "reliable")
@@ -308,6 +475,7 @@ func _return_to_lobby() -> void:
 	phase = Phase.LOBBY
 	player_tiers.clear()
 	weapon_ladder.clear()
+	melee_rack.clear()
 	phase_changed.emit()
 	if was_in_match:
 		SceneChanger.change_to(NetworkManager.LOBBY_SCENE)
@@ -315,12 +483,15 @@ func _return_to_lobby() -> void:
 #endregion
 
 func _on_player_registered(peer_id: int) -> void:
+	_sync_mode.rpc_id(peer_id, mode)
 	_sync_armory.rpc_id(peer_id, _serialize_armory())
-	if phase != Phase.PLAYING and phase != Phase.COUNTDOWN:
+	teams.add_missing_players()
+	tournament.send_to_newcomer()
+	if phase == Phase.LOBBY or phase == Phase.ENDED:
 		return
 	# Late joiners start level with whoever is last.
-	_set_tier.rpc(peer_id, player_tiers.values().min())
-	_begin_match.rpc_id(peer_id, _serialize_weapons(weapon_ladder), player_tiers, phase)
+	_set_tier.rpc(peer_id, player_tiers.values().min() if mode == Mode.WEAPON_MASTER else _get_round_weapon(peer_id))
+	_begin_match.rpc_id(peer_id, _serialize_weapons(weapon_ladder), _serialize_weapons(melee_rack), player_tiers, phase)
 
 
 func _on_player_left(peer_id: int) -> void:
@@ -328,6 +499,7 @@ func _on_player_left(peer_id: int) -> void:
 	_pending_prompts.erase(peer_id)
 	forging_changed.emit()
 	armory.erase(peer_id)
+	teams.remove_player(peer_id)
 	_sync_armory.rpc(_serialize_armory())
 	_forget_player.rpc(peer_id)
 	_start_countdown_if_ready()
@@ -343,9 +515,13 @@ func _reset() -> void:
 	phase = Phase.LOBBY
 	player_tiers.clear()
 	weapon_ladder.clear()
+	melee_rack.clear()
 	armory.clear()
 	ready_peers.clear()
 	_pending_prompts.clear()
+	teams.reset()
+	tournament.reset()
+	mode = Mode.WEAPON_MASTER
 	_session += 1
 
 
@@ -353,9 +529,7 @@ func _reset() -> void:
 func _serialize_armory() -> Dictionary:
 	var data: Dictionary = {}
 	for peer_id: int in armory:
-		var weapons: Array[WeaponData] = []
-		weapons.assign(armory[peer_id])
-		data[peer_id] = _serialize_weapons(weapons)
+		data[peer_id] = armory[peer_id].to_dict()
 	return data
 
 

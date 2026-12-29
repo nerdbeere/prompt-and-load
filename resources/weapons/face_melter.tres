@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "face_melter"
+display_name = "Face Melter"
+prompt_text = "burning electric guitar"
+flavor_text = "This one goes to eleven."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "guitar"
+damage = 85.0
+fire_rate = 1.4
+reach = 2.8
+element = "fire"
+finish = "lava"
+color_primary = Color(0.7686, 0.149, 0.1804, 1)
+color_secondary = Color(0.1098, 0.1098, 0.1255, 1)
+color_accent = Color(1.0, 0.8235, 0.2902, 1)

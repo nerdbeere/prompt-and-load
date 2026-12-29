@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "frostbite"
+display_name = "Frostbite"
+prompt_text = "freezing cold smg made of ice"
+flavor_text = "Tongue not included. Please stop asking."
+fire_mode = "auto"
+sound = "smg"
+damage = 14.0
+fire_rate = 13.0
+magazine_size = 32
+reload_time = 1.3
+spread = 2.0
+recoil_kick = 0.6
+headshot_multiplier = 1.6
+model = "scifi_smg"
+element = "ice"
+finish = "ice"
+magazine = "toon_ak"
+color_primary = Color(0.498, 0.7686, 0.8784, 1)
+color_secondary = Color(0.1804, 0.2745, 0.3451, 1)
+color_accent = Color(0.902, 0.9843, 1.0, 1)

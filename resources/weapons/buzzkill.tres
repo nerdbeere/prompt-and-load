@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "buzzkill"
+display_name = "Buzzkill"
+prompt_text = "bat with a saw blade on it"
+flavor_text = "OSHA would like a word."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "saw_bat"
+damage = 82.0
+fire_rate = 1.7
+reach = 2.8
+element = "slag"
+color_primary = Color(0.5412, 0.4157, 0.2667, 1)
+color_secondary = Color(0.2, 0.1882, 0.1725, 1)
+color_accent = Color(0.7216, 0.7373, 0.7608, 1)

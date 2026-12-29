@@ -1,5 +1,8 @@
 [gd_resource type="Theme" format=3]
 
+[ext_resource type="FontFile" path="res://assets/brand/chakra_petch_semibold.ttf" id="font"]
+[ext_resource type="FontFile" path="res://assets/brand/chakra_petch_bold.ttf" id="bold"]
+
 [sub_resource type="StyleBoxFlat" id="panel"]
 content_margin_left = 24.0
 content_margin_top = 22.0
@@ -139,6 +142,11 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [resource]
+default_font = ExtResource("font")
+PrimaryButton/fonts/font = ExtResource("bold")
+HudLabel/fonts/font = ExtResource("bold")
+TitleLabel/base_type = &"Label"
+TitleLabel/fonts/font = ExtResource("bold")
 default_font_size = 17
 Button/colors/font_color = Color(0.9569, 0.9176, 0.8353, 1)
 Button/colors/font_disabled_color = Color(0.5529, 0.5373, 0.498, 1)

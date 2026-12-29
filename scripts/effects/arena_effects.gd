@@ -6,10 +6,12 @@ const DUST: Color = Color("c9bfa6")
 const SPARK: Color = Color("ffd27a")
 const HIT_PUFF: Color = Color("f4ead5")
 const SMOKE: Color = Color("5a5650")
+const GOLD: Color = Color("ffc531")
+const CONFETTI: Array[Color] = [Color("e5383b"), Color("ffd60a"), Color("3a86ff"), Color("38b000"), Color("ff5fa2"), Color("f4ead5")]
 const BRASS: Color = Color("c79a45")
 const BULLET_HOLE: Color = Color("2b2926")
 const MAX_BULLET_HOLES: int = 160
-const EXPLOSION_LIGHTS: int = 3
+const EXPLOSION_LIGHTS: int = 5
 
 var _chunks: ParticleField = ParticleField.new()
 var _puffs: ParticleField = ParticleField.new()
@@ -25,7 +27,7 @@ func _ready() -> void:
 	chunk_material.vertex_color_is_srgb = true
 	chunk_material.emission_enabled = true
 	chunk_material.emission = Color(0.12, 0.11, 0.1)
-	_chunks.setup(BoxMesh.new(), chunk_material, 320, false)
+	_chunks.setup(BoxMesh.new(), chunk_material, 520, false)
 	add_child(_chunks)
 
 	var puff_mesh: SphereMesh = SphereMesh.new()
@@ -36,7 +38,7 @@ func _ready() -> void:
 	puff_material.vertex_color_is_srgb = true
 	puff_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	puff_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_puffs.setup(puff_mesh, puff_material, 200, true)
+	_puffs.setup(puff_mesh, puff_material, 420, true)
 	add_child(_puffs)
 
 	_setup_bullet_holes()
@@ -50,27 +52,89 @@ func _ready() -> void:
 		_lights.append(light)
 
 
-func impact_world(point: Vector3, normal: Vector3) -> void:
-	_puff(point + normal * 0.05, normal * 0.7, Color(DUST, 0.55), 0.09, 0.35, 5.0)
+func impact_world(point: Vector3, normal: Vector3, color: Color) -> void:
+	_puff(point + normal * 0.05, normal * 0.7, Color(DUST.lerp(color, 0.35), 0.55), 0.09, 0.35, 5.0)
 	for index: int in 4:
 		_chunk(point, (normal + _random_direction() * 0.7) * randf_range(1.5, 4.0), DUST.darkened(randf() * 0.35), randf_range(0.02, 0.045), 0.6)
-	_chunk(point, (normal + _random_direction() * 0.5) * 6.0, SPARK, 0.02, 0.18)
+	_chunk(point, (normal + _random_direction() * 0.5) * 6.0, color, 0.025, 0.2)
 	_stamp_hole(point, normal)
 	Sfx.play_at(&"impact_world", point, -8.0)
 
 
-func impact_body(point: Vector3, normal: Vector3) -> void:
+func impact_body(point: Vector3, normal: Vector3, color: Color) -> void:
 	_puff(point, normal * 0.5, Color(HIT_PUFF, 0.8), 0.1, 0.22, 7.0)
 	for index: int in 5:
-		_chunk(point, (normal + _random_direction()) * randf_range(1.5, 3.5), HIT_PUFF, randf_range(0.02, 0.04), 0.45)
+		_chunk(point, (normal + _random_direction()) * randf_range(1.5, 3.5), HIT_PUFF.lerp(color, 0.6), randf_range(0.02, 0.04), 0.45)
 	Sfx.play_at(&"impact_body", point, -4.0)
 
 
-func explosion(point: Vector3, radius: float) -> void:
+## A hit on the head: a gold star burst, brighter and louder than a body hit.
+func impact_head(point: Vector3) -> void:
+	_puff(point, Vector3.ZERO, Color(1.0, 0.92, 0.55, 0.95), 0.16, 0.12, 9.0)
+	for index: int in 14:
+		_chunk(point, _random_direction() * randf_range(3.0, 7.0), GOLD if index % 3 else Color.WHITE, randf_range(0.025, 0.05), 0.5)
+	Sfx.play_at(&"impact_body", point, 0.0, 1.5)
+
+
+## The head is gone and confetti is what is left of it.
+func head_pop(point: Vector3) -> void:
+	_puff(point, Vector3.UP, Color(1.0, 0.95, 0.8, 0.9), 0.3, 0.2, 6.0)
+	for index: int in 40:
+		var direction: Vector3 = (_random_direction() + Vector3.UP * 1.1) * randf_range(2.0, 6.5)
+		_chunk(point, direction, CONFETTI.pick_random(), randf_range(0.03, 0.07), randf_range(0.8, 1.5))
+	Sfx.play_at(&"head_pop", point, 4.0)
+
+
+func bounce(point: Vector3, direction: Vector3) -> void:
+	for index: int in 4:
+		_chunk(point, (direction + _random_direction() * 0.6) * randf_range(2.0, 5.0), SPARK, 0.022, 0.25)
+	Sfx.play_at(&"ricochet", point, -6.0)
+
+
+func lightning(from: Vector3, to: Vector3) -> void:
+	var length: float = from.distance_to(to)
+	var steps: int = clampi(roundi(length * 2.5), 3, 24)
+	for index: int in steps + 1:
+		var jitter: Vector3 = _random_direction() * 0.16 * sin(PI * index / steps)
+		var point: Vector3 = from.lerp(to, float(index) / steps) + jitter
+		_puff(point, Vector3.ZERO, Color(1.0, 0.97, 0.45, 0.95), 0.09, randf_range(0.12, 0.24), 1.0)
+	Sfx.play_at(&"zap", to, -2.0)
+
+
+## Swallows light and dust until it bursts.
+func black_hole(center: Vector3, duration: float) -> void:
+	_puff(center, Vector3.ZERO, Color(0.03, 0.0, 0.07, 1.0), 0.9, duration, 0.5)
+	_puff(center, Vector3.ZERO, Color(0.45, 0.1, 0.8, 0.4), 1.5, duration, 0.3)
+	Sfx.play_at(&"black_hole", center, 4.0)
+	var tween: Tween = create_tween().set_loops(int(duration / 0.05))
+	tween.tween_callback(func() -> void:
+		var offset: Vector3 = _random_direction() * randf_range(2.0, 4.0)
+		var inward: Vector3 = -offset * 2.6 + offset.cross(Vector3.UP) * 1.2
+		_streak(center + offset, inward, Color("b465ff"), 0.05, 0.38))
+	tween.tween_interval(0.05)
+
+
+## Flames, frost and drips on somebody who is under an element.
+func status_particle(point: Vector3, flag: int) -> void:
+	var offset: Vector3 = Vector3(randf_range(-0.3, 0.3), randf_range(0.2, 1.7), randf_range(-0.3, 0.3))
+	match flag:
+		StatusEffects.Flag.BURNING:
+			_puff(point + offset, Vector3.UP * 1.8, Color(1.0, randf_range(0.35, 0.7), 0.1, 0.85), 0.13, 0.4, -1.5)
+		StatusEffects.Flag.CORRODED:
+			_streak(point + offset, Vector3.DOWN * 0.8, Color("8ce63c"), 0.045, 0.5)
+		StatusEffects.Flag.SHOCKED:
+			_puff(point + offset, Vector3.ZERO, Color(1.0, 0.95, 0.4, 0.95), 0.05, 0.1, 2.0)
+		StatusEffects.Flag.SLOWED, StatusEffects.Flag.FROZEN:
+			_streak(point + offset, Vector3.DOWN * 0.3, Color("c8f2ff"), 0.04, 0.6)
+		StatusEffects.Flag.SLAGGED:
+			_puff(point + offset, Vector3.UP * 0.5, Color(0.7, 0.35, 1.0, 0.6), 0.08, 0.5, 0.5)
+
+
+func explosion(point: Vector3, radius: float, tint: Color) -> void:
 	_puff(point, Vector3.ZERO, Color(1.0, 0.93, 0.72, 0.95), radius * 0.55, 0.13, 9.0)
 	for index: int in 9:
 		var direction: Vector3 = _random_direction()
-		_puff(point + direction * radius * 0.2, direction * radius * 2.0, Color(Color("e8743b"), 0.9), radius * randf_range(0.22, 0.36), randf_range(0.2, 0.35), 2.0)
+		_puff(point + direction * radius * 0.2, direction * radius * 2.0, Color(Color("e8743b").lerp(tint, 0.6), 0.9), radius * randf_range(0.22, 0.36), randf_range(0.2, 0.35), 2.0)
 		_puff(point + direction * radius * 0.25, direction * radius * 0.8 + Vector3.UP * 1.2, Color(SMOKE, 0.6), radius * randf_range(0.25, 0.4), randf_range(0.7, 1.2), 0.9)
 	for index: int in 22:
 		_chunk(point, (_random_direction() + Vector3.UP * 0.6) * randf_range(4.0, 10.0), [SMOKE, DUST, SPARK].pick_random(), randf_range(0.04, 0.1), randf_range(0.6, 1.1))
@@ -85,8 +149,8 @@ func explosion(point: Vector3, radius: float) -> void:
 	Sfx.play_at(&"explosion", point, 4.0)
 
 
-func projectile_trail(point: Vector3, color: Color) -> void:
-	_puff(point, _random_direction() * 0.3, Color(color, 0.45), 0.09, 0.45, 2.5)
+func projectile_trail(point: Vector3, color: Color, size: float) -> void:
+	_puff(point, _random_direction() * 0.3, Color(color, 0.45), 0.08 * minf(size, 3.0), 0.4, 2.0)
 
 
 func casing(origin: Vector3, facing: Basis, floor_height: float) -> void:
@@ -103,6 +167,18 @@ func casing(origin: Vector3, facing: Basis, floor_height: float) -> void:
 	particle.spin = _random_direction() * 18.0
 	_chunks.emit(particle)
 	get_tree().create_timer(0.45, false).timeout.connect(Sfx.play_at.bind(&"casing", Vector3(origin.x, floor_height, origin.z), -14.0))
+
+
+## Like a chunk, but weightless.
+func _streak(point: Vector3, velocity: Vector3, color: Color, size: float, lifetime: float) -> void:
+	var particle: ParticleField.Particle = ParticleField.Particle.new()
+	particle.position = point
+	particle.velocity = velocity
+	particle.color = color
+	particle.size = size
+	particle.lifetime = lifetime
+	particle.rotation = _random_direction() * PI
+	_chunks.emit(particle)
 
 
 func _chunk(point: Vector3, velocity: Vector3, color: Color, size: float, lifetime: float) -> void:

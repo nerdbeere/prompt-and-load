@@ -3,7 +3,6 @@ extends Node3D
 
 const EYE_HEIGHT: Vector3 = Vector3(0.0, 1.62, 0.0)
 
-@export var character_scenes: Array[PackedScene] = []
 @export var mount_scene: PackedScene
 
 var _mounts: Array[WeaponAnimator] = []
@@ -13,19 +12,18 @@ var _time: float = 0.0
 
 
 func _ready() -> void:
-	var characters: Array[PackedScene] = character_scenes.duplicate()
-	var weapons: Array[String] = WeaponMaster.STARTER_WEAPONS.duplicate()
+	var characters: Array = range(CharacterCatalog.get_count())
+	var weapons: Array[WeaponData] = WeaponMaster.load_starters(false)
 	characters.shuffle()
-	weapons.shuffle()
 	for spot: Marker3D in %Spots.get_children():
-		var weapon: WeaponData = load(weapons.pop_back())
+		var weapon: WeaponData = weapons.pop_back()
 		var mount: WeaponAnimator = mount_scene.instantiate()
 		var character: CharacterView = CharacterView.new()
 		spot.add_child(character)
 		spot.add_child(mount)
-		character.build(characters.pop_back(), mount)
+		character.build(CharacterCatalog.load_scene(characters.pop_back()), mount)
 		mount.build([weapon], false)
-		mount.equip(0, weapon)
+		mount.equip(0)
 		mount.top_level = false
 		_mounts.append(mount)
 

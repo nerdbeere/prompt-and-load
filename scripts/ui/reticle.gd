@@ -4,6 +4,7 @@ extends Control
 
 const COLOR: Color = Color("f4ead5")
 const SHADOW: Color = Color(0.08, 0.08, 0.09, 0.55)
+const HEADSHOT_COLOR: Color = Color("ffc531")
 const KILL_COLOR: Color = Color("ff7a3d")
 const DAMAGE_COLOR: Color = Color("e5383b")
 const LINE_LENGTH: float = 7.0
@@ -11,6 +12,18 @@ const MIN_GAP: float = 4.0
 const HIT_TIME: float = 0.22
 const DAMAGE_TIME: float = 1.1
 const DAMAGE_RADIUS: float = 120.0
+const AMOUNT_TIME: float = 0.85
+const MAX_AMOUNTS: int = 24
+
+
+## A number floating up from where a shot landed.
+class Amount:
+	var value: float
+	var point: Vector3
+	var drift: Vector2
+	var is_headshot: bool
+	var color: Color
+	var age: float = 0.0
 
 var player: Player
 
@@ -18,15 +31,43 @@ var _gap: float = 12.0
 var _bloom: float = 0.0
 var _hit_left: float = 0.0
 var _hit_was_lethal: bool = false
+var _hit_was_headshot: bool = false
+var _charge: float = 0.0
+var _amounts: Array[Amount] = []
 var _reload_time: float = 0.0
 var _reload_elapsed: float = 0.0
 ## Source position -> seconds left to show it.
 var _damage_sources: Dictionary[Vector3, float] = {}
 
 
-func show_hit(lethal: bool) -> void:
+func show_hit(lethal: bool, is_headshot: bool) -> void:
+	_hit_was_headshot = is_headshot
 	_hit_left = HIT_TIME * (1.8 if lethal else 1.0)
 	_hit_was_lethal = lethal
+
+
+func show_charge(amount: float) -> void:
+	_charge = amount
+
+
+## Quick hits on the same spot add up in one number, so beams and shotguns stay readable.
+func show_amount(value: float, point: Vector3, is_headshot: bool, color: Color) -> void:
+	if not _amounts.is_empty():
+		var last: Amount = _amounts.back()
+		if last.age < 0.12 and last.point.distance_to(point) < 1.5:
+			last.value += value
+			last.is_headshot = last.is_headshot or is_headshot
+			last.age = 0.0
+			return
+	var amount: Amount = Amount.new()
+	amount.value = value
+	amount.point = point
+	amount.drift = Vector2(randf_range(-34.0, 34.0), -62.0)
+	amount.is_headshot = is_headshot
+	amount.color = color
+	_amounts.append(amount)
+	if _amounts.size() > MAX_AMOUNTS:
+		_amounts.pop_front()
 
 
 func show_damage(source: Vector3) -> void:
@@ -55,11 +96,15 @@ func _process(delta: float) -> void:
 		_reload_elapsed += delta
 		if _reload_elapsed >= _reload_time:
 			_reload_time = 0.0
+	for amount: Amount in _amounts.duplicate():
+		amount.age += delta
+		if amount.age > AMOUNT_TIME:
+			_amounts.erase(amount)
 	for source: Vector3 in _damage_sources.keys():
 		_damage_sources[source] -= delta
 		if _damage_sources[source] <= 0.0:
 			_damage_sources.erase(source)
-	var spread: float = player.weapon.get_spread(player.is_aiming())
+	var spread: float = player.predicted_weapon.get_spread(player.is_aiming())
 	var spread_pixels: float = tan(deg_to_rad(spread)) / tan(deg_to_rad(player.get_view_fov()) * 0.5) * size.y * 0.5
 	_gap = lerpf(_gap, maxf(spread_pixels, MIN_GAP), 1.0 - exp(-18.0 * delta))
 	queue_redraw()
@@ -76,6 +121,11 @@ func _draw() -> void:
 		if _reload_time > 0.0:
 			draw_arc(center, 24.0, 0.0, TAU, 40, SHADOW, 5.0, true)
 			draw_arc(center, 24.0, -PI * 0.5, -PI * 0.5 + TAU * _reload_elapsed / _reload_time, 40, COLOR, 3.0, true)
+	if _charge > 0.0:
+		draw_arc(center, 30.0, 0.0, TAU, 40, SHADOW, 6.0, true)
+		draw_arc(center, 30.0, -PI * 0.5, -PI * 0.5 + TAU * _charge, 40, HEADSHOT_COLOR if _charge >= 1.0 else COLOR, 4.0, true)
+	for amount: Amount in _amounts:
+		_draw_amount(amount)
 	if _hit_left > 0.0:
 		_draw_hit_marker(center)
 	for source: Vector3 in _damage_sources:
@@ -86,7 +136,7 @@ func _draw_crosshair(center: Vector2) -> void:
 	draw_circle(center, 2.6, SHADOW)
 	draw_circle(center, 1.5, COLOR)
 	var visibility: float = 1.0 - player.aim_amount
-	if visibility <= 0.0 or _reload_time > 0.0:
+	if visibility <= 0.0 or _reload_time > 0.0 or player.weapon.is_melee():
 		return
 	for direction: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 		var from: Vector2 = center + direction * (_gap + _bloom + 2.0)
@@ -98,10 +148,30 @@ func _draw_hit_marker(center: Vector2) -> void:
 	var progress: float = _hit_left / HIT_TIME
 	var inner: float = 6.0 + minf(progress, 1.0) * 4.0
 	var length: float = 11.0 if _hit_was_lethal else 7.0
-	var color: Color = Color(KILL_COLOR if _hit_was_lethal else Color.WHITE, minf(progress * 1.5, 1.0))
+	var tone: Color = KILL_COLOR if _hit_was_lethal else Color.WHITE
+	if _hit_was_headshot:
+		tone = HEADSHOT_COLOR
+		length += 5.0
+	var color: Color = Color(tone, minf(progress * 1.5, 1.0))
 	for corner: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
 		var direction: Vector2 = corner.normalized()
 		draw_line(center + direction * inner, center + direction * (inner + length), color, 3.0 if _hit_was_lethal else 2.0, true)
+
+
+func _draw_amount(amount: Amount) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera.is_position_behind(amount.point):
+		return
+	var progress: float = amount.age / AMOUNT_TIME
+	var font_size: int = 34 if amount.is_headshot else 22
+	font_size = roundi(font_size * lerpf(1.6, 1.0, minf(amount.age / 0.12, 1.0)))
+	var text: String = str(roundi(amount.value)) + ("!" if amount.is_headshot else "")
+	var font: Font = get_theme_default_font()
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var place: Vector2 = camera.unproject_position(amount.point) + amount.drift * (1.0 - pow(1.0 - progress, 2.0)) + Vector2(18.0 - width * 0.5, 0.0)
+	var opacity: float = minf((1.0 - progress) * 2.5, 1.0)
+	draw_string_outline(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 7, Color(SHADOW, opacity))
+	draw_string(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(HEADSHOT_COLOR if amount.is_headshot else amount.color, opacity))
 
 
 func _draw_damage(center: Vector2, source: Vector3, strength: float) -> void:

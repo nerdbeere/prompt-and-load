@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "disposable_income"
+display_name = "Disposable Income"
+prompt_text = "golden pistol you throw away instead of reloading"
+flavor_text = "Money to burn. Also: burning money."
+fire_mode = "auto"
+sound = "smg"
+damage = 14.0
+fire_rate = 13.0
+magazine_size = 18
+reload_time = 0.9
+spread = 2.0
+recoil_kick = 0.6
+headshot_multiplier = 1.6
+model = "scifi_pistol_3"
+quirk = "throw_reload"
+finish = "gold"
+charm = "crown"
+color_primary = Color(0.8784, 0.6588, 0.1098, 1)
+color_secondary = Color(0.2275, 0.1765, 0.0627, 1)
+color_accent = Color(1.0, 0.9412, 0.6902, 1)

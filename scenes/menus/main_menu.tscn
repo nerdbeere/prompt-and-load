@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/menus/menu_backdrop.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/menus/settings_panel.tscn" id="3"]
 
+[ext_resource type="Texture2D" path="res://assets/brand/logo_full.svg" id="logo"]
+
 [node name="MainMenu" type="Control"]
 script = ExtResource("1")
 layout_mode = 3
@@ -27,10 +29,13 @@ layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Margin/Column"]
+[node name="Logo" type="TextureRect" parent="Margin/Column"]
 layout_mode = 2
-text = "Prompt & Load"
-theme_override_font_sizes/font_size = 60
+custom_minimum_size = Vector2(430, 103)
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
 
 [node name="Subtitle" type="Label" parent="Margin/Column"]
 layout_mode = 2
@@ -113,3 +118,58 @@ text = ""
 custom_minimum_size = Vector2(0, 48)
 autowrap_mode = 2
 theme_override_colors/font_color = Color(0.9098, 0.4549, 0.2314, 1)
+
+[node name="Welcome" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.05, 0.06, 0.88)
+
+[node name="Center" type="CenterContainer" parent="Welcome"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="Welcome/Center"]
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Welcome/Center/Panel"]
+layout_mode = 2
+custom_minimum_size = Vector2(440, 0)
+theme_override_constants/separation = 14
+
+[node name="Logo" type="TextureRect" parent="Welcome/Center/Panel/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(440, 105)
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Question" type="Label" parent="Welcome/Center/Panel/Column"]
+layout_mode = 2
+text = "What should the others call you?"
+theme_override_font_sizes/font_size = 22
+
+[node name="FirstName" type="LineEdit" parent="Welcome/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Your name"
+max_length = 20
+
+[node name="Note" type="Label" parent="Welcome/Center/Panel/Column"]
+layout_mode = 2
+text = "You can change it later in the main menu."
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+
+[node name="ContinueButton" type="Button" parent="Welcome/Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Continue"
+disabled = true
+theme_type_variation = &"PrimaryButton"
+

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "alas"
+display_name = "Alas"
+prompt_text = "giant leg bone that steals life"
+flavor_text = "He was a fellow of infinite jest."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "bone"
+damage = 60.0
+fire_rate = 2.2
+reach = 2.4
+quirk = "life_steal"
+color_primary = Color(0.8471, 0.7961, 0.6431, 1)
+color_secondary = Color(0.5412, 0.4902, 0.3529, 1)
+color_accent = Color(0.9569, 0.9176, 0.8353, 1)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "breakfast"
+display_name = "Breakfast"
+prompt_text = "heavy frying pan"
+flavor_text = "Eggs-ecution."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "frying_pan"
+damage = 80.0
+fire_rate = 1.6
+reach = 2.4
+impact = "knockback"
+color_primary = Color(0.2275, 0.2275, 0.2431, 1)
+color_secondary = Color(0.149, 0.149, 0.1647, 1)
+color_accent = Color(0.4784, 0.3294, 0.2118, 1)

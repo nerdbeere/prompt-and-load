@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "dig_deep"
+display_name = "Dig Deep"
+prompt_text = "garden shovel"
+flavor_text = "I dig you."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "shovel"
+damage = 65.0
+fire_rate = 1.7
+reach = 3.1
+color_primary = Color(0.6039, 0.2902, 0.2039, 1)
+color_secondary = Color(0.1843, 0.1647, 0.149, 1)
+color_accent = Color(0.5608, 0.5765, 0.5961, 1)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "static_cling"
+display_name = "Static Cling"
+prompt_text = "lightning rifle that zaps the whole room"
+flavor_text = "Rub vigorously on carpet before use."
+fire_mode = "auto"
+sound = "plasma"
+damage = 20.0
+fire_rate = 5.0
+magazine_size = 28
+reload_time = 1.7
+spread = 0.9
+recoil_kick = 1.0
+headshot_multiplier = 1.8
+model = "lightning_gun"
+element = "shock"
+impact = "chain"
+color_primary = Color(0.2471, 0.5608, 0.6902, 1)
+color_secondary = Color(0.1255, 0.1608, 0.1804, 1)
+color_accent = Color(1.0, 0.9137, 0.2902, 1)

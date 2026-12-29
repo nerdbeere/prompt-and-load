@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "mjolnirish"
+display_name = "Mjolnir-ish"
+prompt_text = "hammer full of lightning"
+flavor_text = "Worthiness sold separately."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "war_hammer"
+damage = 100.0
+fire_rate = 1.1
+reach = 2.9
+element = "shock"
+impact = "chain"
+color_primary = Color(0.4353, 0.498, 0.5725, 1)
+color_secondary = Color(0.2275, 0.1725, 0.1569, 1)
+color_accent = Color(1.0, 0.9137, 0.2902, 1)

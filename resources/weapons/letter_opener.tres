@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "letter_opener"
+display_name = "Letter Opener"
+prompt_text = "plain sharp knife"
+flavor_text = "Junk mail fears it."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "combat_knife"
+damage = 50.0
+fire_rate = 3.2
+reach = 2.2
+color_primary = Color(0.2902, 0.2902, 0.3059, 1)
+color_secondary = Color(0.1412, 0.1412, 0.1569, 1)
+color_accent = Color(0.7255, 0.7373, 0.7608, 1)

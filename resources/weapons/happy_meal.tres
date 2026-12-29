@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "happy_meal"
+display_name = "Happy Meal"
+prompt_text = "machine that fires cheeseburgers at people"
+flavor_text = "Would you like splash damage with that?"
+fire_mode = "semi"
+sound = "launcher"
+damage = 80.0
+fire_rate = 1.6
+magazine_size = 6
+reload_time = 2.2
+spread = 0.3
+recoil_kick = 5.0
+projectile_speed = 38.0
+blast_radius = 2.6
+impact = "explode"
+headshot_multiplier = 1.2
+model = "grenade_launcher"
+ammo_model = "burger"
+flight = "lobbed"
+finish = "candy"
+color_primary = Color(0.851, 0.2275, 0.1843, 1)
+color_secondary = Color(0.2902, 0.1647, 0.1255, 1)
+color_accent = Color(1.0, 0.7725, 0.1922, 1)

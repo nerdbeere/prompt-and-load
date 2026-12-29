@@ -15,7 +15,8 @@ func build(character_scene: PackedScene, animator: WeaponAnimator) -> void:
 			part.mesh = _cut_arms(part.mesh, part.skin, skeleton)
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			part.extra_cull_margin = 10.0
-			WeaponView.make_viewmodel(part)
+			for surface: int in part.mesh.get_surface_count():
+				WeaponView.make_viewmodel(part, surface)
 		else:
 			part.queue_free()
 	var animation_player: AnimationPlayer = model.find_children("*", "AnimationPlayer")[0]
@@ -23,7 +24,7 @@ func build(character_scene: PackedScene, animator: WeaponAnimator) -> void:
 	animation_player.advance(0.0)
 	animation_player.pause()
 	var ik: ArmIk = ArmIk.new()
-	ik.learn_grip(skeleton)
+	ik.learn_grip(skeleton, model)
 	ik.animator = animator
 	skeleton.add_child(ik)
 

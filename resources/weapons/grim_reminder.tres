@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "grim_reminder"
+display_name = "Grim Reminder"
+prompt_text = "frozen scythe of death"
+flavor_text = "He wants it back."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "scythe"
+damage = 90.0
+fire_rate = 1.2
+reach = 3.6
+element = "ice"
+finish = "ice"
+color_primary = Color(0.2275, 0.1961, 0.251, 1)
+color_secondary = Color(0.1098, 0.102, 0.1255, 1)
+color_accent = Color(0.749, 0.9176, 1.0, 1)

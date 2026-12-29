@@ -2,6 +2,8 @@ extends CanvasLayer
 ## Autoload: swaps scenes behind black and fades the new one in, so loading never shows a raw cut.
 
 const FADE_TIME: float = 0.45
+const LOGO: Texture2D = preload("res://assets/brand/logo_mark.svg")
+const LOGO_SIZE: float = 150.0
 
 var _cover: ColorRect = ColorRect.new()
 var _tween: Tween
@@ -13,6 +15,16 @@ func _ready() -> void:
 	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cover.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_cover)
+	var logo: TextureRect = TextureRect.new()
+	logo.texture = LOGO
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	logo.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	logo.offset_left = -LOGO_SIZE * 0.5
+	logo.offset_top = -LOGO_SIZE * 0.5
+	logo.offset_right = LOGO_SIZE * 0.5
+	logo.offset_bottom = LOGO_SIZE * 0.5
+	_cover.add_child(logo)
 	_fade_in()
 
 

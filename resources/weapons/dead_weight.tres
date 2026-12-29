@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "dead_weight"
+display_name = "Dead Weight"
+prompt_text = "rusty ship anchor"
+flavor_text = "Exactly as practical as it sounds."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "anchor"
+damage = 140.0
+fire_rate = 0.8
+reach = 2.8
+finish = "rust"
+impact = "explode"
+blast_radius = 2.2
+color_primary = Color(0.3529, 0.3725, 0.4, 1)
+color_secondary = Color(0.1686, 0.1765, 0.1882, 1)
+color_accent = Color(0.5412, 0.4157, 0.2902, 1)

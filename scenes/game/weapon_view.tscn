@@ -16,7 +16,10 @@ rings = 2
 [node name="WeaponView" type="Node3D"]
 script = ExtResource("1")
 
-[node name="Gun" type="MeshInstance3D" parent="."]
+[node name="Mesh" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Charm" type="MeshInstance3D" parent="."]
 unique_name_in_owner = true
 
 [node name="MuzzlePoint" type="Marker3D" parent="."]
@@ -24,6 +27,5 @@ unique_name_in_owner = true
 
 [node name="Flash" type="MeshInstance3D" parent="MuzzlePoint"]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.8, 0, 0, -0.05)
 cast_shadow = 0
 mesh = SubResource("SphereMesh_2")

@@ -7,14 +7,36 @@ const PIP_DONE: Color = Color("e8743b")
 const PIP_CURRENT: Color = Color("f4ead5")
 const PIP_AHEAD: Color = Color(0.1, 0.1, 0.11, 0.6)
 const LOW_HEALTH: float = 35.0
+const BLOOD: Color = Color(0.72, 0.09, 0.09)
 const HEALTHY_COLOR: Color = Color("f4ead5")
 const HURT_COLOR: Color = Color("e5383b")
+## By WeaponMaster.Mode.
+const DEATH_TEXTS: Array[String] = ["Respawning", "Back next round", "Join the crowd and grab a tomato"]
+const CARD_TIME: float = 4.5
+const QUIP_PAUSE: Vector2 = Vector2(9.0, 18.0)
+## Worst first: only one is shown.
+const STATUS_TEXTS: Dictionary[int, String] = {
+	StatusEffects.Flag.FROZEN: "FROZEN", StatusEffects.Flag.BURNING: "ON FIRE", StatusEffects.Flag.CORRODED: "MELTING",
+	StatusEffects.Flag.SHOCKED: "SHOCKED", StatusEffects.Flag.SLAGGED: "SLIMED: YOU TAKE MORE DAMAGE", StatusEffects.Flag.SLOWED: "CHILLED",
+}
+const STATUS_COLORS: Dictionary[int, Color] = {
+	StatusEffects.Flag.FROZEN: Color("9fe6ff"), StatusEffects.Flag.BURNING: Color("ff7a24"), StatusEffects.Flag.CORRODED: Color("8ce63c"),
+	StatusEffects.Flag.SHOCKED: Color("fff04a"), StatusEffects.Flag.SLAGGED: Color("b465ff"), StatusEffects.Flag.SLOWED: Color("bfeaff"),
+}
 
 var _player: Player
 var _damage_flash: float = 0.0
 var _banner_tween: Tween
 var _popup_tween: Tween
 var _ammo_tween: Tween
+var _headshot_tween: Tween
+var _card_tween: Tween
+var _quip_tween: Tween
+var _next_quip_in: float = 0.0
+var _status_color: Color = Color.TRANSPARENT
+## Team Deathmatch and tournament: seconds left in the round, or negative when this player did not see it start.
+var _round_left: float = -1.0
+var _next_round_refresh: float = 0.0
 
 @onready var _reticle: Reticle = %Reticle
 @onready var _scope: ColorRect = %Scope
@@ -33,12 +55,30 @@ var _ammo_tween: Tween
 @onready var _banner: Label = %Banner
 @onready var _sub_banner: Label = %SubBanner
 @onready var _popup: Label = %Popup
+@onready var _headshot: Label = %Headshot
+@onready var _status: Label = %Status
+@onready var _quip: Label = %Quip
+@onready var _slot_hint: Label = %SlotHint
+@onready var _ammo_row: Control = %AmmoRow
+@onready var _card: Control = %Card
+@onready var _card_rarity: Label = %CardRarity
+@onready var _card_name: Label = %CardName
+@onready var _card_abilities: Label = %CardAbilities
+@onready var _card_flavor: Label = %CardFlavor
+@onready var _watching: Label = %Watching
+@onready var _score_row: Control = %ScoreRow
+@onready var _scores: Array[Label] = [%FirstScore, %SecondScore]
+@onready var _clock: Label = %ScoreClock
+@onready var _splats: SplatOverlay = %Splats
+@onready var _stamina: ProgressBar = %Stamina
+@onready var _weapon_box: Control = %WeaponBox
 @onready var _pause_panel: Control = %PausePanel
 
 
 func _ready() -> void:
 	_pause_panel.visible = false
-	_popup.modulate.a = 0.0
+	for hidden: CanvasItem in [_popup, _headshot, _quip, _card]:
+		hidden.modulate.a = 0.0
 	_show_banner("Waiting for players", "")
 	for index: int in WeaponMaster.weapon_ladder.size():
 		var pip: ColorRect = ColorRect.new()
@@ -53,9 +93,25 @@ func _ready() -> void:
 	WeaponMaster.kill_announced.connect(_on_kill_announced)
 	WeaponMaster.match_won.connect(_on_match_won)
 	NetworkManager.roster_changed.connect(_refresh_tiers)
+	WeaponMaster.teams.changed.connect(_refresh_tiers)
+	WeaponMaster.teams.round_won.connect(_on_round_won)
+	WeaponMaster.teams.match_won.connect(_on_team_won)
+	WeaponMaster.tournament.changed.connect(_refresh_tiers)
+	WeaponMaster.tournament.duel_ended.connect(_on_duel_ended)
+	WeaponMaster.tournament.finished.connect(_on_tournament_finished)
+	var has_rounds: bool = WeaponMaster.mode != WeaponMaster.Mode.WEAPON_MASTER
+	_score_row.visible = has_rounds
+	_tier.visible = not has_rounds
+	_pips.visible = not has_rounds
 	_refresh_tiers()
 	if WeaponMaster.phase == WeaponMaster.Phase.PLAYING:
 		_show_banner("", "")
+
+
+func bind_spectator(spectator: SpectatorCamera) -> void:
+	spectator.target_changed.connect(func(player_name: String) -> void:
+		_show_banner("", "")
+		_watching.text = "Watching %s. Click for the next player." % player_name)
 
 
 func bind_player(player: Player) -> void:
@@ -68,19 +124,35 @@ func bind_player(player: Player) -> void:
 	_player.life_changed.connect(_on_life_changed)
 	_player.hit_confirmed.connect(_on_hit_confirmed)
 	_player.damage_taken.connect(_on_damage_taken)
+	_player.status_changed.connect(_show_status)
+	_player.charge_changed.connect(_reticle.show_charge)
+	_player.splattered.connect(_splats.add_splat)
 	_player.controls_enabled = not _pause_panel.visible
 	_show_health(player.health)
 	_show_weapon(player.weapon)
 	_show_ammo(player.predicted_weapon.ammo, player.weapon.magazine_size)
+	if not player.is_spectating():
+		_show_card(player.weapon)
 
 
 func _process(delta: float) -> void:
+	if WeaponMaster.mode != WeaponMaster.Mode.WEAPON_MASTER:
+		_update_round(delta)
 	if _player == null:
 		return
+	_stamina.value = _player.stamina
+	_stamina.modulate.a = move_toward(_stamina.modulate.a, 0.0 if _player.stamina >= 1.0 else 1.0, delta * 4.0)
 	_scope.visible = _player.alive and _player.weapon.is_scoped() and _player.is_aiming()
 	_damage_flash = move_toward(_damage_flash, 0.0, delta * 1.6)
 	var low_health: float = clampf(1.0 - _player.health / LOW_HEALTH, 0.0, 1.0) * (0.45 + 0.12 * sin(Time.get_ticks_msec() * 0.006))
-	(_vignette.material as ShaderMaterial).set_shader_parameter("strength", maxf(_damage_flash, low_health))
+	var danger: float = maxf(_damage_flash, low_health)
+	var vignette: ShaderMaterial = _vignette.material
+	vignette.set_shader_parameter("strength", maxf(danger, _status_color.a * 0.55))
+	vignette.set_shader_parameter("tint", BLOOD.lerp(_status_color, _status_color.a) if danger < 0.6 else BLOOD)
+	if _player.alive and _player.weapon.quirk == "talks":
+		_next_quip_in -= delta
+		if _next_quip_in <= 0.0:
+			_say_quip()
 
 
 func _input(event: InputEvent) -> void:
@@ -114,24 +186,88 @@ func _show_ammo(ammo: int, magazine_size: int) -> void:
 
 
 func _show_weapon(weapon: WeaponData) -> void:
+	_weapon_box.visible = not _player.is_spectating()
 	_weapon_name.text = weapon.display_name
+	_weapon_name.add_theme_color_override("font_color", WeaponData.RARITY_COLORS[weapon.get_rarity()])
 	_prompt_text.text = "“%s”" % weapon.prompt_text
+	_ammo_row.visible = not weapon.is_melee()
+	var is_swapped: bool = _player.slot == Player.Slot.MELEE
+	var ladder_weapon: WeaponData = WeaponMaster.weapon_ladder[WeaponMaster.player_tiers.get(_player.peer_id, 0)]
+	_slot_hint.visible = not ladder_weapon.is_melee()
+	_slot_hint.text = "V: %s" % (ladder_weapon if is_swapped else WeaponMaster.get_melee_weapon(_player.peer_id)).display_name
 	_reticle.cancel_reload()
+	_quip.modulate.a = 0.0
+	_next_quip_in = 0.6
+
+
+## Introduces a weapon: what it is, what it does and what it thinks of itself.
+func _show_card(weapon: WeaponData) -> void:
+	var color: Color = WeaponData.RARITY_COLORS[weapon.get_rarity()]
+	_card_rarity.text = WeaponData.RARITIES[weapon.get_rarity()]
+	_card_rarity.add_theme_color_override("font_color", color)
+	_card_name.text = weapon.display_name
+	_card_name.add_theme_color_override("font_color", color)
+	_card_abilities.text = "\n".join(weapon.describe())
+	_card_abilities.visible = not _card_abilities.text.is_empty()
+	_card_flavor.text = weapon.flavor_text
+	_card_flavor.visible = not weapon.flavor_text.is_empty()
+	if _card_tween != null:
+		_card_tween.kill()
+	_card.modulate.a = 0.0
+	_card_tween = create_tween()
+	_card_tween.tween_property(_card, "modulate:a", 1.0, 0.15)
+	_card_tween.tween_interval(CARD_TIME)
+	_card_tween.tween_property(_card, "modulate:a", 0.0, 0.4)
+
+
+func _show_status(flags: int) -> void:
+	_status.text = ""
+	_status_color = Color.TRANSPARENT
+	for flag: int in STATUS_TEXTS:
+		if flags & flag:
+			_status.text = STATUS_TEXTS[flag]
+			_status_color = STATUS_COLORS[flag]
+			_status.add_theme_color_override("font_color", _status_color)
+			return
+
+
+func _say_quip() -> void:
+	_next_quip_in = randf_range(QUIP_PAUSE.x, QUIP_PAUSE.y)
+	if _player.weapon.quips.is_empty():
+		return
+	_quip.text = "“%s”" % _player.weapon.quips[randi() % _player.weapon.quips.size()]
+	_quip.modulate.a = 1.0
+	_quip_tween = _punch(_quip, _quip_tween, 1.15, 0.15)
+	_quip_tween.tween_interval(2.6)
+	_quip_tween.tween_property(_quip, "modulate:a", 0.0, 0.3)
+	Sfx.play_interface(&"talk")
 
 
 func _on_life_changed(alive: bool) -> void:
+	_watching.text = ""
 	_reticle.cancel_reload()
 	if WeaponMaster.phase != WeaponMaster.Phase.PLAYING:
 		return
 	if alive:
 		_show_banner("", "")
 	else:
-		_show_banner("You died", "Respawning")
+		_show_banner("You died", DEATH_TEXTS[WeaponMaster.mode])
+		_splats.clear()
 
 
-func _on_hit_confirmed(lethal: bool) -> void:
-	_reticle.show_hit(lethal)
+func _on_hit_confirmed(lethal: bool, is_headshot: bool, amount: float, point: Vector3, element: String) -> void:
+	_reticle.show_hit(lethal, is_headshot)
+	_reticle.show_amount(amount, point, is_headshot, WeaponData.ELEMENT_COLORS[element])
 	Sfx.play_interface(&"kill" if lethal else &"hit")
+	if is_headshot:
+		Sfx.play_interface(&"headshot")
+		_headshot.text = "HEADSHOT!" if lethal else "HEADSHOT"
+		_headshot.modulate.a = 1.0
+		_headshot_tween = _punch(_headshot, _headshot_tween, 2.0 if lethal else 1.4, 0.2)
+		_headshot_tween.tween_interval(0.7 if lethal else 0.25)
+		_headshot_tween.tween_property(_headshot, "modulate:a", 0.0, 0.2)
+	if lethal and _player.weapon.quirk == "talks":
+		_next_quip_in = minf(_next_quip_in, 0.4)
 
 
 func _on_damage_taken(source: Vector3, amount: float) -> void:
@@ -141,6 +277,7 @@ func _on_damage_taken(source: Vector3, amount: float) -> void:
 
 func _on_phase_changed() -> void:
 	if WeaponMaster.phase == WeaponMaster.Phase.PLAYING:
+		_round_left = Tournament.DUEL_TIME if WeaponMaster.tournament.is_active else TeamMatch.ROUND_TIME
 		_show_banner("Go", "")
 		Sfx.play_interface(&"countdown_go")
 		_banner_tween.tween_interval(0.5)
@@ -148,9 +285,14 @@ func _on_phase_changed() -> void:
 
 
 func _on_countdown_started(seconds: float) -> void:
+	var goal: String = "Win with a kill from the last weapon"
+	if WeaponMaster.teams.is_active:
+		goal = "Round %d. You have one life." % (WeaponMaster.teams.round_index + 1)
+	elif WeaponMaster.tournament.is_active:
+		goal = _describe_duel()
 	var tween: Tween = create_tween()
 	for number: int in range(roundi(seconds), 0, -1):
-		tween.tween_callback(_show_banner.bind(str(number), "Win with a kill from the last weapon"))
+		tween.tween_callback(_show_banner.bind(str(number), goal))
 		tween.tween_callback(Sfx.play_interface.bind(&"countdown"))
 		tween.tween_interval(1.0)
 
@@ -159,9 +301,14 @@ func _on_tier_changed(peer_id: int, tier: int, previous_tier: int) -> void:
 	_refresh_tiers()
 	if peer_id != multiplayer.get_unique_id() or tier == previous_tier:
 		return
-	var weapon_name: String = WeaponMaster.weapon_ladder[tier].display_name
-	_popup.text = weapon_name if tier > previous_tier else "Knifed down to\n%s" % weapon_name
-	_popup.add_theme_color_override("font_color", PIP_DONE if tier > previous_tier else HURT_COLOR)
+	var weapon: WeaponData = WeaponMaster.weapon_ladder[tier]
+	if _player != null and _player.is_spectating():
+		return
+	_show_card(weapon)
+	if WeaponMaster.mode != WeaponMaster.Mode.WEAPON_MASTER:
+		return
+	_popup.text = weapon.display_name if tier > previous_tier else "Beaten down to\n%s" % weapon.display_name
+	_popup.add_theme_color_override("font_color", WeaponData.RARITY_COLORS[weapon.get_rarity()] if tier > previous_tier else HURT_COLOR)
 	_popup.modulate.a = 1.0
 	_popup_tween = _punch(_popup, _popup_tween, 1.45, 0.28)
 	_popup_tween.tween_interval(1.0)
@@ -169,6 +316,15 @@ func _on_tier_changed(peer_id: int, tier: int, previous_tier: int) -> void:
 
 
 func _refresh_tiers() -> void:
+	# The teams are shuffled while the arena is being unloaded.
+	if not is_inside_tree():
+		return
+	if WeaponMaster.teams.is_active:
+		_refresh_teams()
+		return
+	if WeaponMaster.tournament.is_active:
+		_refresh_tournament()
+		return
 	var ladder: Array[WeaponData] = WeaponMaster.weapon_ladder
 	var tiers: Dictionary[int, int] = WeaponMaster.player_tiers
 	var own_id: int = multiplayer.get_unique_id()
@@ -180,7 +336,7 @@ func _refresh_tiers() -> void:
 	if own_tier + 1 < ladder.size():
 		_next_weapon.text = "Next: %s" % ladder[own_tier + 1].display_name
 	else:
-		_next_weapon.text = "Last weapon. One kill wins."
+		_next_weapon.text = "Last weapon. One melee kill wins."
 	var ranking: Array[int] = tiers.keys()
 	ranking.sort_custom(func(a: int, b: int) -> bool: return tiers[a] > tiers[b])
 	var lines: Array[String] = []
@@ -189,14 +345,111 @@ func _refresh_tiers() -> void:
 	_scoreboard.text = "\n".join(lines)
 
 
-func _on_kill_announced(killer_id: int, victim_id: int, weapon_name: String) -> void:
+func _update_round(delta: float) -> void:
+	_next_round_refresh -= delta
+	if _next_round_refresh <= 0.0:
+		_next_round_refresh = 0.25
+		_refresh_tiers()
+	if WeaponMaster.phase != WeaponMaster.Phase.PLAYING:
+		return
+	_round_left = maxf(_round_left - delta, 0.0) if _round_left >= 0.0 else _round_left
+	var seconds: int = ceili(_round_left)
+	_clock.text = "%d:%02d" % [seconds / 60, seconds % 60] if _round_left >= 0.0 else "–"
+	_clock.add_theme_color_override("font_color", HURT_COLOR if _round_left < 15.0 else HEALTHY_COLOR)
+
+
+func _refresh_teams() -> void:
+	var teams: TeamMatch = WeaponMaster.teams
+	var own_id: int = multiplayer.get_unique_id()
+	var arena: MatchArena = get_parent() as MatchArena
+	var lines: Array[String] = []
+	for team: int in TeamMatch.NAMES.size():
+		_scores[team].text = str(teams.wins[team])
+		lines.append(TeamMatch.NAMES[team].to_upper())
+		for player: Player in arena.get_players() if arena.is_node_ready() else []:
+			if teams.get_team(player.peer_id) == team:
+				lines.append("   %s%s%s" % [NetworkManager.get_player_name(player.peer_id), "  (you)" if player.peer_id == own_id else "", "" if player.alive else "  out"])
+	_scoreboard.text = "\n".join(lines)
+	_next_weapon.text = "Round %d. First to %d wins." % [teams.round_index + 1, TeamMatch.WINS_NEEDED]
+
+
+func _refresh_tournament() -> void:
+	var tournament: Tournament = WeaponMaster.tournament
+	if tournament.fighters.size() == 2:
+		for index: int in 2:
+			var fighter_name: String = WeaponMaster.tournament.get_player_name(tournament.fighters[index])
+			_scores[index].text = "%s  %d" % [fighter_name, tournament.wins[index]] if index == 0 else "%d  %s" % [tournament.wins[index], fighter_name]
+	_next_weapon.text = "%s. First to %d." % [tournament.get_title(), tournament.get_wins_needed()] if not tournament.is_over() else ""
+	var lines: Array[String] = []
+	var title: String = ""
+	for duel: Tournament.Duel in tournament.duels:
+		if duel.title != title:
+			title = duel.title
+			lines.append(title.to_upper())
+		var first: String = WeaponMaster.tournament.get_player_name(duel.first)
+		var second: String = WeaponMaster.tournament.get_player_name(duel.second)
+		if duel.winner == Tournament.NOBODY:
+			lines.append("   %s vs %s" % [first, second])
+		else:
+			lines.append("   %s beat %s" % [first, second] if duel.winner == duel.first else "   %s beat %s" % [second, first])
+	_scoreboard.text = "\n".join(lines)
+	if _player != null:
+		_weapon_box.visible = not _player.is_spectating()
+		_watching.text = "You are watching. Click to throw food." if _player.is_spectating() and not tournament.is_over() else ""
+
+
+func _describe_duel() -> String:
+	var fighters: Array[int] = WeaponMaster.tournament.fighters
+	if fighters.size() < 2:
+		return ""
+	var own_id: int = multiplayer.get_unique_id()
+	if own_id in fighters:
+		return "%s: you against %s" % [WeaponMaster.tournament.get_title(), WeaponMaster.tournament.get_player_name(fighters[1 - fighters.find(own_id)])]
+	return "%s: %s against %s" % [WeaponMaster.tournament.get_title(), WeaponMaster.tournament.get_player_name(fighters[0]), WeaponMaster.tournament.get_player_name(fighters[1])]
+
+
+func _on_duel_ended(winner_id: int, is_decided: bool) -> void:
+	var tournament: Tournament = WeaponMaster.tournament
+	if winner_id == Tournament.NOBODY:
+		_show_banner("Draw", "They go again")
+	else:
+		var loser_id: int = tournament.fighters[1 - tournament.fighters.find(winner_id)]
+		var text: String = "%s beats %s" if is_decided else "%s takes a round from %s"
+		_show_banner(text % [WeaponMaster.tournament.get_player_name(winner_id), WeaponMaster.tournament.get_player_name(loser_id)], "")
+	if multiplayer.get_unique_id() in tournament.fighters:
+		Sfx.play_interface(&"tier_up" if winner_id == multiplayer.get_unique_id() else &"tier_down")
+
+
+func _on_tournament_finished() -> void:
+	const PLACES: Array[String] = ["2nd  %s", "3rd  %s"]
+	var podium: Array[int] = WeaponMaster.tournament.podium
+	var others: Array[String] = []
+	for index: int in range(1, podium.size()):
+		others.append(PLACES[index - 1] % WeaponMaster.tournament.get_player_name(podium[index]))
+	_show_banner("%s wins the tournament" % WeaponMaster.tournament.get_player_name(podium[0]), "        ".join(others))
+
+
+func _on_round_won(team: int) -> void:
+	_watching.text = ""
+	_show_banner("Draw" if team == TeamMatch.DRAW else "%s wins the round" % TeamMatch.NAMES[team], "%d : %d" % WeaponMaster.teams.wins)
+	Sfx.play_interface(&"tier_up" if team == WeaponMaster.teams.get_team(multiplayer.get_unique_id()) else &"tier_down")
+
+
+func _on_team_won(team: int) -> void:
+	_watching.text = ""
+	var wins: Array[int] = WeaponMaster.teams.wins
+	_show_banner("%s wins the match" % TeamMatch.NAMES[team], "%d : %d. Back to the lobby in a moment" % wins)
+
+
+func _on_kill_announced(killer_id: int, victim_id: int, weapon_name: String, is_headshot: bool) -> void:
 	var own_id: int = multiplayer.get_unique_id()
 	var killer: String = NetworkManager.get_player_name(killer_id)
 	var victim: String = NetworkManager.get_player_name(victim_id)
 	var line: Label = Label.new()
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	line.theme_type_variation = &"HudLabel"
-	line.text = "%s fell" % victim if killer_id == 0 else "%s  [%s]  %s" % [killer, weapon_name, victim]
+	var method: String = weapon_name + (", headshot" if is_headshot else "")
+	line.text = "%s fell" % victim if killer_id == 0 else "%s  [%s]  %s" % [killer, method, victim]
 	if own_id in [killer_id, victim_id]:
 		line.add_theme_color_override("font_color", PIP_DONE)
 	_kill_feed.add_child(line)

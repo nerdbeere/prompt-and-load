@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "ping_pong"
+display_name = "Ping Pong Pistol"
+prompt_text = "revolver whose bullets bounce until they find someone"
+flavor_text = "The house always wins. The ceiling helps."
+fire_mode = "semi"
+sound = "revolver"
+damage = 55.0
+fire_rate = 2.4
+magazine_size = 6
+reload_time = 1.1
+spread = 0.7
+recoil_kick = 3.0
+headshot_multiplier = 2.5
+model = "revolver_2"
+flight = "ricochet"
+color_primary = Color(0.7686, 0.2314, 0.2314, 1)
+color_secondary = Color(0.1529, 0.1529, 0.1686, 1)
+color_accent = Color(0.9373, 0.902, 0.8157, 1)

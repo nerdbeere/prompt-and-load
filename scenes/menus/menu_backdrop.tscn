@@ -1,16 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/characters/adventurer.gltf" id="1"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/beach.gltf" id="2"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/casual.gltf" id="3"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/farmer.gltf" id="4"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/hoodie.gltf" id="5"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/king.gltf" id="6"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/punk.gltf" id="7"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/spacesuit.gltf" id="8"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/suit.gltf" id="9"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/swat.gltf" id="10"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/worker.gltf" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/game/weapon_mount.tscn" id="12"]
 [ext_resource type="Script" path="res://scripts/ui/menu_backdrop.gd" id="13"]
 
@@ -38,7 +27,6 @@ size = Vector2(40, 40)
 
 [node name="MenuBackdrop" type="Node3D"]
 script = ExtResource("13")
-character_scenes = Array[PackedScene]([ExtResource("1"), ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11")])
 mount_scene = ExtResource("12")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]

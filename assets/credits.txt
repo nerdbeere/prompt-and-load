@@ -1,7 +1,14 @@
-Everything here is CC0 1.0 Universal (public domain).
+Everything here is CC0 1.0 Universal (public domain), except where noted.
 
-models/weapons, models/characters
-  Quaternius (https://quaternius.com): Ultimate Guns Pack, Ultimate Modular Men Pack
+brand
+  Prompt & Load logos: made for this game.
+  Chakra Petch font: Cadson Demak, SIL Open Font License 1.1, see brand/chakra_petch_license.txt
+
+models/characters, models/town, resources/weapon_library.res
+  Quaternius (https://quaternius.com, https://poly.pizza/u/Quaternius): Ultimate Guns Pack,
+  Sci-Fi Guns, Toon Shooter and Zombie Kit weapons, melee weapons, Ultimate Modular Men and
+  Women Packs, town, nature, farm, food and animal models.
+  Poly Pizza lists a few of the women's models as CC BY 3.0, the artist's own site as CC0.
 
 audio
   Gunshots, pump and bolt: The Free Firearm Sound Library, Ben Jaszczak et al.

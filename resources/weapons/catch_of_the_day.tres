@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "catch_of_the_day"
+display_name = "Catch of the Day"
+prompt_text = "slapping people with a swordfish"
+flavor_text = "Fresh. Mostly."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "swordfish"
+damage = 70.0
+fire_rate = 1.8
+reach = 3.0
+impact = "knockback"
+color_primary = Color(0.2902, 0.5255, 0.6588, 1)
+color_secondary = Color(0.1529, 0.2588, 0.3098, 1)
+color_accent = Color(0.8118, 0.902, 0.9333, 1)

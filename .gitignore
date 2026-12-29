@@ -3,3 +3,5 @@
 /android/
 /build/
 .env
+# Editor checkpoints; they can contain a copy of .env
+.godot_mcp/

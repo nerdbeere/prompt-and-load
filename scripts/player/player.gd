@@ -8,9 +8,15 @@ signal health_changed(health: float)
 signal ammo_changed(ammo: int, magazine_size: int)
 signal reload_started(duration: float)
 signal weapon_changed(weapon: WeaponData)
+## Thrown food hit this player in the face.
+signal splattered(color: Color)
 signal life_changed(alive: bool)
-signal hit_confirmed(lethal: bool)
+signal charge_changed(amount: float)
+signal hit_confirmed(lethal: bool, is_headshot: bool, amount: float, point: Vector3, element: String)
+signal status_changed(flags: int)
 signal damage_taken(source: Vector3, amount: float)
+
+enum Slot { GUN, MELEE }
 
 const EYE_HEIGHT: Vector3 = Vector3(0.0, 1.62, 0.0)
 const MAX_HEALTH: float = 100.0
@@ -33,22 +39,36 @@ const FIRE_BUFFER_TIME: float = 0.16
 const MOUSE_SENSITIVITY: float = 0.0022
 const MAX_PITCH: float = 1.54
 const AIM_TIME: float = 0.13
+## Seconds of sprinting in a full meter, and seconds to fill it again.
+const STAMINA_TIME: float = 5.0
+const STAMINA_REFILL_TIME: float = 4.0
+## An empty meter only means walking; holding the key resumes the sprint from here.
+const STAMINA_TO_RESUME: float = 0.2
+const THROW_INTERVAL: float = 0.7
 const SPRINT_BLEND_TIME: float = 0.16
 const AIMED_THRESHOLD: float = 0.7
 const SPRINT_FOV_BONUS: float = 7.0
 const STEP_LENGTH: float = 2.3
 
 const SWAP_LOCK_TIME: float = 0.35
+const SLOT_SWAP_TIME: float = 0.22
 const FIRE_JITTER_TOLERANCE: float = 0.08
-const MELEE_RANGE: float = 2.4
-const MELEE_COOLDOWN: float = 0.75
-const MELEE_DAMAGE: float = 100.0
-const MELEE_MIN_DOT: float = 0.6
+const CHARGE_TIME: float = 0.85
+## A swing connects this far into its duration, when the blade crosses the view.
+const SWING_CONTACT: float = 0.34
+const MELEE_MIN_DOT: float = 0.55
+const MAX_CLEAVE: int = 3
+const ROCKET_JUMP_PUSH: float = 11.0
 
 ## The server's speed check: distance refills at this rate, up to the burst that lag may cause.
 const MAX_TRAVEL_SPEED: float = 18.0
 const MAX_TRAVEL_BURST: float = 6.0
 ## Physics runs at 120 Hz for responsiveness; the network does not need every tick.
+## Somebody who was just blown up may move faster than their legs allow.
+const PUSH_GRACE: float = 2.0
+const PUSHED_TRAVEL_SPEED: float = 50.0
+const PUSHED_TRAVEL_BURST: float = 16.0
+const STATUS_PARTICLES_PER_SECOND: float = 16.0
 const POSE_INTERVAL: int = 2
 const REMOTE_SMOOTHING: float = 25.0
 const TELEPORT_DISTANCE: float = 4.0
@@ -71,10 +91,24 @@ var health: float = MAX_HEALTH:
 		health_changed.emit(health)
 		if was_hit and is_node_ready() and not _is_local:
 			_character.flash()
+## Which weapon is in the hands. The owner swaps at once; everybody else hears it from the server.
+var slot: int = Slot.GUN:
+	set(value):
+		slot = value
+		if is_node_ready() and not _is_local:
+			_hold(slot)
+## StatusEffects.Flag bits.
+var status_flags: int = 0:
+	set(value):
+		status_flags = value
+		status_changed.emit(status_flags)
+		if is_node_ready() and not _is_local:
+			_character.show_status(status_flags)
 ## Sent once with the spawn; later changes arrive through _die and _respawn.
 var alive: bool = true
 
 var weapon: WeaponData
+## The state of `weapon` on the owning client.
 var predicted_weapon: WeaponState
 ## 0 from the hip, 1 down the sights.
 var aim_amount: float = 0.0
@@ -86,6 +120,10 @@ var _look_pitch: float = 0.0
 var _recoil: Vector2 = Vector2.ZERO
 var _recoil_target: Vector2 = Vector2.ZERO
 var _shake: float = 0.0
+## 0 to 1. Only the owning client knows it.
+var stamina: float = 1.0
+var _is_winded: bool = false
+var _next_throw_at: float = 0.0
 var _landing_dip: float = 0.0
 var _landing_velocity: float = 0.0
 var _view_roll: float = 0.0
@@ -93,8 +131,11 @@ var _death_fall: float = 0.0
 var _sprint_amount: float = 0.0
 var _step_distance: float = 0.0
 var _last_view: Vector2 = Vector2.ZERO
+var _tier: int = 0
+## Predicted states by Slot.
+var _predicted: Array[WeaponState] = [null, null]
 var _burst_left: int = 0
-var _next_melee_at: float = 0.0
+var _charge: float = 0.0
 var _fire_wanted_until: float = 0.0
 var _jump_wanted_until: float = 0.0
 var _grounded_until: float = 0.0
@@ -103,9 +144,13 @@ var _fall_speed: float = 0.0
 var _pose_countdown: int = 0
 
 # Server only.
-var _server_weapon: WeaponState
-var _server_swap_locked_until: float = 0.0
-var _server_next_melee_at: float = 0.0
+## States by Slot.
+var _server_weapons: Array[WeaponState] = [null, null]
+var _status: StatusEffects = StatusEffects.new()
+var _swing_at: float = INF
+var _last_shot_at: float = 0.0
+var _pushed_until: float = 0.0
+var _target_push: Vector3 = Vector3.ZERO
 var _respawn_at: float = 0.0
 var _travel_budget: float = MAX_TRAVEL_BURST
 var _last_pose_at: float = 0.0
@@ -127,19 +172,34 @@ func _ready() -> void:
 	_look_yaw = net_yaw
 	_last_view = Vector2(net_yaw, net_pitch)
 	_name_label.text = NetworkManager.get_player_name(peer_id)
-	_camera.current = _is_local
+	_camera.current = _is_local and alive
 	set_process_unhandled_input(_is_local)
 
-	_weapon_mount.build(WeaponMaster.weapon_ladder, _is_local)
+	var carried: Array[WeaponData] = WeaponMaster.weapon_ladder.duplicate()
+	carried.append(WeaponMaster.get_melee_weapon(peer_id))
+	_weapon_mount.build(carried, _is_local)
 	if _is_local:
 		_arms.build(character_scene, _weapon_mount)
 	else:
 		_character.build(character_scene, _weapon_mount)
 	_weapon_mount.cue_reached.connect(_play_sound.bind(-6.0))
 	WeaponMaster.tier_changed.connect(_on_tier_changed)
-	_equip(WeaponMaster.player_tiers.get(peer_id, 0))
+	WeaponMaster.tournament.changed.connect(_show_role)
+	_equip_tier(WeaponMaster.player_tiers.get(peer_id, 0))
+	_hold(slot)
+	_show_team()
 	_set_alive(alive)
 	reset_physics_interpolation()
+
+
+## Team colours on the body and the name; teammates can be found through walls.
+func _show_team() -> void:
+	var team: int = WeaponMaster.teams.get_team(peer_id)
+	if not WeaponMaster.teams.is_active or team == TeamMatch.NO_TEAM or _is_local:
+		return
+	_name_label.modulate = TeamMatch.COLORS[team]
+	_name_label.no_depth_test = WeaponMaster.teams.are_teammates(peer_id, multiplayer.get_unique_id())
+	_character.set_team_color(TeamMatch.COLORS[team])
 
 
 ## Server only.
@@ -174,6 +234,15 @@ func is_aiming() -> bool:
 	return aim_amount > AIMED_THRESHOLD
 
 
+func has_status(flag: int) -> bool:
+	return status_flags & flag != 0
+
+
+## Watching a duel from the stands.
+func is_spectating() -> bool:
+	return WeaponMaster.is_spectator(peer_id)
+
+
 ## Vertical field of view in degrees, for drawing the spread on the HUD.
 func get_view_fov() -> float:
 	return _camera.fov
@@ -187,6 +256,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		var motion: Vector2 = (event as InputEventMouseMotion).screen_relative * MOUSE_SENSITIVITY * Settings.mouse_sensitivity * minf(zoom, 1.0)
 		_look_yaw = wrapf(_look_yaw - motion.x, -PI, PI)
 		_look_pitch = clampf(_look_pitch - motion.y, -MAX_PITCH, MAX_PITCH)
+
+
+func _show_status_particles(delta: float, feet: Vector3) -> void:
+	for flag: int in StatusEffects.Flag.values():
+		if status_flags & flag and randf() < delta * STATUS_PARTICLES_PER_SECOND:
+			arena.effects.status_particle(feet, flag)
 
 
 func _process(delta: float) -> void:
@@ -211,6 +286,7 @@ func _process(delta: float) -> void:
 		if alive:
 			_character.rotation.y = view.x
 			_character.update_pose(delta, local_velocity)
+			_show_status_particles(delta, feet)
 	_weapon_mount.animate(delta, look_delta, local_velocity, grounded, aim_amount, _sprint_amount)
 	_muzzle_light.light_energy = move_toward(_muzzle_light.light_energy, 0.0, delta * 45.0)
 	_muzzle_light.visible = _muzzle_light.light_energy > 0.0
@@ -225,7 +301,7 @@ func _update_local_view(delta: float) -> void:
 	_landing_dip += _landing_velocity * step
 	_death_fall = move_toward(_death_fall, 0.0 if alive else 1.0, delta * (8.0 if alive else 2.8))
 
-	var wants_aim: bool = Input.is_action_pressed("aim") and _can_act() and not predicted_weapon.reloading
+	var wants_aim: bool = Input.is_action_pressed("aim") and _can_act() and not predicted_weapon.reloading and not weapon.is_melee()
 	aim_amount = move_toward(aim_amount, 1.0 if wants_aim else 0.0, delta / AIM_TIME)
 	_sprint_amount = move_toward(_sprint_amount, 1.0 if _is_sprinting() else 0.0, delta / SPRINT_BLEND_TIME)
 	var strafe: float = velocity.dot(Basis(Vector3.UP, _look_yaw).x)
@@ -236,10 +312,10 @@ func _update_local_view(delta: float) -> void:
 	_camera.fov = lerpf(hip_fov, Settings.field_of_view / weapon.get_zoom(), eased_aim)
 	# Through a scope there is only the scope.
 	var through_scope: bool = weapon.is_scoped() and is_aiming()
-	_weapon_mount.visible = alive and not through_scope
+	_weapon_mount.visible = alive and not through_scope and not is_spectating()
 	_arms.visible = _weapon_mount.visible
 
-	_shake = move_toward(_shake, 0.0, delta * 2.2)
+	_shake = maxf(move_toward(_shake, 0.0, delta * 2.2), 0.55 if has_status(StatusEffects.Flag.SHOCKED) else 0.0)
 	var time: float = _now() * 38.0
 	var shake: float = _shake * _shake * 0.045
 	_camera.rotation = Vector3(sin(time * 1.1), sin(time * 0.93 + 1.7), sin(time * 1.31 + 4.2)) * shake
@@ -270,20 +346,35 @@ func _server_tick(delta: float) -> void:
 		return
 	if alive:
 		if net_position.y < KILL_HEIGHT:
-			apply_damage(MAX_HEALTH, 0, -1, false, net_position)
-		elif peer_id < 0:
+			apply_damage(MAX_HEALTH, null, net_position, net_position, false)
+			return
+		_tick_status()
+		if _now() >= _swing_at:
+			_swing_at = INF
+			_land_swing()
+		if peer_id < 0:
 			_walk_target(delta)
-	elif _now() >= _respawn_at:
-		var point: Transform3D = arena.pick_spawn_point()
-		health = MAX_HEALTH
-		_travel_budget = MAX_TRAVEL_BURST
-		_last_pose_at = _now()
-		for peer: int in WeaponMaster.ready_peers:
-			_respawn.rpc_id(peer, point.origin, point.basis.get_euler().y)
+	elif WeaponMaster.mode == WeaponMaster.Mode.WEAPON_MASTER and _now() >= _respawn_at:
+		respawn()
+
+
+## Server only. Also puts survivors back at the start of the next round.
+func respawn() -> void:
+	var point: Transform3D = arena.pick_spawn_point(peer_id)
+	health = MAX_HEALTH
+	_status.clear()
+	status_flags = 0
+	_swing_at = INF
+	_travel_budget = MAX_TRAVEL_BURST
+	_last_pose_at = _now()
+	for peer: int in WeaponMaster.ready_peers:
+		_respawn.rpc_id(peer, point.origin, point.basis.get_euler().y)
 
 
 ## Solo targets pace about, facing the host, and turn round at walls.
 func _walk_target(delta: float) -> void:
+	if is_spectating():
+		return
 	if _now() >= _target_turn_at:
 		_target_turn_at = _now() + randf_range(0.8, 2.4)
 		_target_walk = Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * TARGET_WALK_SPEED
@@ -294,7 +385,8 @@ func _walk_target(delta: float) -> void:
 	if not _target_walk.is_zero_approx() and not get_world_3d().direct_space_state.intersect_ray(query).is_empty():
 		_target_walk = -_target_walk
 		return
-	net_position += _target_walk * delta
+	net_position += _target_walk * delta * (0.0 if has_status(StatusEffects.Flag.FROZEN) else 1.0)
+	_fly_target(delta)
 	var host: Player = arena.get_player(1)
 	if host != null:
 		var to_host: Vector3 = host.net_position - net_position
@@ -305,12 +397,15 @@ func _local_tick(delta: float) -> void:
 	if not alive:
 		return
 	_move(delta)
-	if WeaponMaster.phase != WeaponMaster.Phase.PLAYING:
+	if not _is_released():
 		return
 	_pose_countdown -= 1
 	if _pose_countdown <= 0:
 		_send_pose()
-	_handle_weapon()
+	if is_spectating():
+		_handle_throwing()
+	else:
+		_handle_weapon(delta)
 
 
 func _send_pose() -> void:
@@ -333,7 +428,15 @@ func _move(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 		_play_sound(&"jump", -14.0)
 
+	var is_running: bool = _is_sprinting() and not input.is_zero_approx()
+	stamina = clampf(stamina + (-delta / STAMINA_TIME if is_running else delta / STAMINA_REFILL_TIME), 0.0, 1.0)
+	if stamina <= 0.0:
+		_is_winded = true
+	elif stamina >= STAMINA_TO_RESUME or not Input.is_action_pressed("sprint"):
+		_is_winded = false
 	var speed: float = lerpf(SPRINT_SPEED if _is_sprinting() else WALK_SPEED, AIM_SPEED, aim_amount)
+	if has_status(StatusEffects.Flag.SLOWED):
+		speed *= StatusEffects.SLOW_FACTOR
 	var direction: Vector3 = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, _look_yaw)
 	var acceleration: float = GROUND_ACCELERATION if is_on_floor() else AIR_ACCELERATION
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z).move_toward(direction * speed, acceleration * delta)
@@ -348,7 +451,7 @@ func _move(delta: float) -> void:
 
 
 func _is_sprinting() -> bool:
-	return _can_act() and Input.is_action_pressed("sprint") and Input.is_action_pressed("move_forward") \
+	return _can_act() and not _is_winded and not has_status(StatusEffects.Flag.SHOCKED) and Input.is_action_pressed("sprint") and Input.is_action_pressed("move_forward") \
 			and not Input.is_action_pressed("aim") and not Input.is_action_pressed("fire") and not predicted_weapon.reloading
 
 
@@ -366,20 +469,21 @@ func _remote_tick(delta: float) -> void:
 
 #region Weapon handling on the owning client
 
-func _handle_weapon() -> void:
+func _handle_weapon(delta: float) -> void:
 	var now: float = _now()
 	if predicted_weapon.update(now):
 		_emit_ammo()
 	if not _can_act():
 		_burst_left = 0
 		_fire_wanted_until = 0.0
+		_set_charge(0.0)
 		return
-	if Input.is_action_just_pressed("melee") and now >= _next_melee_at:
-		_next_melee_at = now + MELEE_COOLDOWN
-		_weapon_mount.melee()
-		_play_sound(&"knife_swing", -6.0)
-		_send_pose()
-		_request_melee.rpc_id(1, _aim_direction())
+	if Input.is_action_just_pressed("melee"):
+		_select_slot(Slot.GUN if slot == Slot.MELEE else Slot.MELEE)
+	elif Input.is_action_just_pressed("select_gun"):
+		_select_slot(Slot.GUN)
+	elif Input.is_action_just_pressed("select_melee"):
+		_select_slot(Slot.MELEE)
 	if Input.is_action_just_pressed("reload"):
 		_reload()
 
@@ -387,18 +491,36 @@ func _handle_weapon() -> void:
 		_fire_wanted_until = now + FIRE_BUFFER_TIME
 		if predicted_weapon.reloading:
 			_play_sound(&"dry_fire", -12.0)
-	var trigger: bool = now < _fire_wanted_until
-	if weapon.fire_mode == "auto":
-		trigger = trigger or Input.is_action_pressed("fire")
-	elif weapon.fire_mode == "burst":
+	var trigger: bool = now < _fire_wanted_until or (Input.is_action_pressed("fire") and (weapon.is_automatic() or weapon.is_melee()))
+	if weapon.fire_mode == "burst":
 		if trigger and _burst_left == 0 and not predicted_weapon.reloading:
 			_burst_left = WeaponState.BURST_SIZE
 			_fire_wanted_until = 0.0
 		trigger = _burst_left > 0
+	elif weapon.fire_mode == "charge":
+		trigger = _update_charge(now, delta)
 	if trigger and predicted_weapon.try_fire(now):
 		_fire()
 	if predicted_weapon.ammo == 0:
 		_reload()
+
+
+## Returns true on the tick in which the charged shot is let go.
+func _update_charge(now: float, delta: float) -> bool:
+	if Input.is_action_pressed("fire") and predicted_weapon.is_ready(now):
+		if _charge == 0.0:
+			_play_sound(&"charge", -8.0)
+		_set_charge(minf(_charge + delta / CHARGE_TIME, 1.0))
+		return false
+	return _charge > 0.0
+
+
+func _set_charge(amount: float) -> void:
+	if amount == _charge:
+		return
+	_charge = amount
+	_weapon_mount.set_charge(amount)
+	charge_changed.emit(amount)
 
 
 func _fire() -> void:
@@ -406,20 +528,39 @@ func _fire() -> void:
 	_burst_left = maxi(_burst_left - 1, 0)
 	# Sent before the shot, so the server aims from where this client stands.
 	_send_pose()
-	_request_fire.rpc_id(1, WeaponMaster.player_tiers[peer_id], _aim_direction(), is_aiming())
+	_request_fire.rpc_id(1, _tier, slot, _aim_direction(), is_aiming(), _charge)
+	_set_charge(0.0)
+	if weapon.is_melee():
+		_weapon_mount.swing()
+		return
 	_show_shot()
 	var climb: float = deg_to_rad(weapon.recoil_kick) * lerpf(1.0, 0.7, aim_amount)
 	_recoil_target += Vector2(climb, climb * randf_range(-0.35, 0.35))
-	add_shake(0.12 + weapon.recoil_kick * 0.05)
+	add_shake(0.03 if weapon.fire_mode == "beam" else 0.12 + weapon.recoil_kick * 0.05)
 	_emit_ammo()
+
+
+func _select_slot(wanted: Slot) -> void:
+	# The last weapon is a melee weapon itself, so there is nothing to swap to.
+	if wanted == slot or WeaponMaster.weapon_ladder[_tier].is_melee():
+		return
+	predicted_weapon.cancel_reload()
+	slot = wanted
+	_hold(slot)
+	predicted_weapon.hold_fire_until(_now() + SLOT_SWAP_TIME)
+	_request_slot.rpc_id(1, slot)
 
 
 ## Everything one shot looks and sounds like, on any peer.
 func _show_shot() -> void:
 	_weapon_mount.kick(aim_amount)
 	var bigness: float = (weapon.scale_modifier.x + weapon.scale_modifier.y + weapon.scale_modifier.z) / 3.0
-	_play_sound(StringName("fire_" + weapon.sound), 0.0 if _is_local else 6.0, clampf(1.0 / sqrt(bigness), 0.75, 1.35))
+	var loudness: float = -9.0 if weapon.fire_mode == "beam" else 0.0
+	_play_sound(StringName("fire_" + weapon.sound), loudness + (0.0 if _is_local else 6.0), clampf(1.0 / sqrt(bigness), 0.75, 1.35))
+	if not weapon.ammo_model.is_empty():
+		_play_sound(&"boing", -9.0)
 	_muzzle_light.global_position = get_muzzle_position()
+	_muzzle_light.light_color = WeaponData.ELEMENT_COLORS[weapon.element]
 	_muzzle_light.light_energy = 2.4
 	if weapon.is_hitscan() and weapon.sound != "laser":
 		var facing: Basis = Basis.from_euler(Vector3(_last_view.y, _last_view.x, 0.0))
@@ -431,8 +572,10 @@ func _reload() -> void:
 		return
 	_burst_left = 0
 	_fire_wanted_until = 0.0
+	_set_charge(0.0)
 	_weapon_mount.reload(weapon.reload_time)
-	_request_reload.rpc_id(1)
+	_send_pose()
+	_request_reload.rpc_id(1, _aim_direction())
 	reload_started.emit(weapon.reload_time)
 
 
@@ -456,8 +599,43 @@ func _aim_direction() -> Vector3:
 	return Basis.from_euler(Vector3(_view_pitch(), _look_yaw + _recoil.y, 0.0)) * Vector3.FORWARD
 
 
+## Fighters stand still until the round starts; the audience only once it is all over.
+func _is_released() -> bool:
+	return WeaponMaster.phase == WeaponMaster.Phase.PLAYING or (is_spectating() and WeaponMaster.phase in [WeaponMaster.Phase.COUNTDOWN, WeaponMaster.Phase.ROUND_OVER])
+
+
+func _handle_throwing() -> void:
+	if not _can_act() or not Input.is_action_pressed("fire") or _now() < _next_throw_at:
+		return
+	_next_throw_at = _now() + THROW_INTERVAL
+	_send_pose()
+	_request_throw.rpc_id(1, _aim_direction())
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_throw(direction: Vector3) -> void:
+	if not _is_valid_request() or not is_spectating() or not direction.is_finite() or direction.is_zero_approx():
+		return
+	if _now() < _next_throw_at - FIRE_JITTER_TOLERANCE and peer_id != 1:
+		return
+	_next_throw_at = _now() + THROW_INTERVAL
+	arena.crowd.throw_food(net_position + EYE_HEIGHT, direction.normalized())
+
+
+## Server only.
+func splatter(color: Color) -> void:
+	if peer_id in WeaponMaster.ready_peers:
+		_get_splattered.rpc_id(peer_id, color)
+
+
+@rpc("authority", "call_local", "reliable")
+func _get_splattered(color: Color) -> void:
+	add_shake(0.2)
+	splattered.emit(color)
+
+
 func _can_act() -> bool:
-	return controls_enabled and alive and WeaponMaster.phase == WeaponMaster.Phase.PLAYING
+	return controls_enabled and alive and _is_released() and not has_status(StatusEffects.Flag.FROZEN)
 
 #endregion
 
@@ -465,7 +643,7 @@ func _can_act() -> bool:
 
 func _is_valid_request() -> bool:
 	return multiplayer.is_server() and multiplayer.get_remote_sender_id() == peer_id \
-			and alive and WeaponMaster.phase == WeaponMaster.Phase.PLAYING
+			and alive and _is_released()
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered")
@@ -473,7 +651,9 @@ func _submit_pose(new_position: Vector3, yaw: float, pitch: float) -> void:
 	if not _is_valid_request() or not new_position.is_finite() or not is_finite(yaw) or not is_finite(pitch):
 		return
 	var now: float = _now()
-	_travel_budget = minf(_travel_budget + (now - _last_pose_at) * MAX_TRAVEL_SPEED, MAX_TRAVEL_BURST)
+	var is_pushed: bool = now < _pushed_until
+	var speed_limit: float = PUSHED_TRAVEL_SPEED if is_pushed else MAX_TRAVEL_SPEED
+	_travel_budget = minf(_travel_budget + (now - _last_pose_at) * speed_limit, PUSHED_TRAVEL_BURST if is_pushed else MAX_TRAVEL_BURST)
 	_last_pose_at = now
 	var distance: float = net_position.distance_to(new_position)
 	if distance > _travel_budget:
@@ -486,83 +666,188 @@ func _submit_pose(new_position: Vector3, yaw: float, pitch: float) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _request_fire(weapon_tier: int, direction: Vector3, aiming: bool) -> void:
-	if not _is_valid_request() or not direction.is_finite() or direction.is_zero_approx():
+func _request_fire(weapon_tier: int, from_slot: int, direction: Vector3, aiming: bool, charge: float) -> void:
+	if not _is_valid_request() or not direction.is_finite() or direction.is_zero_approx() or not is_finite(charge):
 		return
 	# Sent before the client learned about a tier change: that weapon is no longer in its hands.
-	if weapon_tier != WeaponMaster.player_tiers.get(peer_id, -1):
-		return
-	if not _server_weapon.try_fire(_now(), FIRE_JITTER_TOLERANCE):
-		_correct_ammo.rpc_id(peer_id, weapon_tier, _server_weapon.ammo)
-		return
-	arena.shots.fire(self, weapon, weapon_tier, net_position + EYE_HEIGHT, direction.normalized(), aiming)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func _request_reload() -> void:
-	if _is_valid_request() and _server_weapon.start_reload(_now()):
-		for peer: int in WeaponMaster.ready_peers:
-			_show_reload.rpc_id(peer)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func _request_melee(direction: Vector3) -> void:
-	if not _is_valid_request() or not direction.is_finite() or direction.is_zero_approx():
+	if is_spectating() or weapon_tier != WeaponMaster.player_tiers.get(peer_id, -1) or from_slot != slot or _status.has(StatusEffects.Flag.FROZEN, _now()):
 		return
 	var now: float = _now()
-	if now < _server_swap_locked_until or now + FIRE_JITTER_TOLERANCE < _server_next_melee_at:
+	var state: WeaponState = _server_weapons[slot]
+	var spread: float = state.get_spread(aiming)
+	var is_last_shot: bool = state.ammo == 1
+	if not state.try_fire(now, FIRE_JITTER_TOLERANCE):
+		_correct_ammo.rpc_id(peer_id, weapon_tier, from_slot, state.ammo)
 		return
-	_server_next_melee_at = maxf(_server_next_melee_at, now) + MELEE_COOLDOWN
-	var victim: Player = _find_melee_victim(direction.normalized())
+	direction = direction.normalized()
+	if state.weapon.is_melee():
+		_swing_at = now + SWING_CONTACT * minf(1.0 / state.weapon.fire_rate, 0.75)
+		for peer: int in WeaponMaster.ready_peers:
+			_show_swing.rpc_id(peer)
+	else:
+		# Nobody charges faster than time passes.
+		var full_charge: float = clampf((now - _last_shot_at) / CHARGE_TIME + FIRE_JITTER_TOLERANCE, 0.0, 1.0)
+		arena.shots.fire(self, state.weapon, weapon_tier, net_position + EYE_HEIGHT, direction, spread, clampf(charge, 0.0, full_charge), is_last_shot)
+	_last_shot_at = now
+	if state.weapon.quirk == "rocket_jump":
+		push(-direction * clampf(ROCKET_JUMP_PUSH / sqrt(state.weapon.fire_rate), 2.0, ROCKET_JUMP_PUSH))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_slot(wanted: int) -> void:
+	if not _is_valid_request() or is_spectating() or wanted not in [Slot.GUN, Slot.MELEE] or WeaponMaster.weapon_ladder[_tier].is_melee():
+		return
+	_server_weapons[slot].cancel_reload()
+	slot = wanted
+	_swing_at = INF
+	_server_weapons[slot].hold_fire_until(_now() + SLOT_SWAP_TIME)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_reload(direction: Vector3) -> void:
+	if not _is_valid_request() or is_spectating() or not direction.is_finite() or direction.is_zero_approx():
+		return
+	var state: WeaponState = _server_weapons[slot]
+	var ammo_share: float = float(state.ammo) / state.weapon.magazine_size
+	if not state.start_reload(_now()):
+		return
+	if state.weapon.quirk == "throw_reload":
+		arena.shots.throw_gun(self, state.weapon, _tier, net_position + EYE_HEIGHT, direction.normalized(), ammo_share)
 	for peer: int in WeaponMaster.ready_peers:
-		_show_melee.rpc_id(peer, victim != null)
-	if victim != null:
-		victim.apply_damage(MELEE_DAMAGE, peer_id, WeaponMaster.player_tiers[peer_id], true, net_position)
+		_show_reload.rpc_id(peer)
 
 
-func _find_melee_victim(direction: Vector3) -> Player:
+## Server only: the blade has arrived, so hurt whoever is in front of it now.
+func _land_swing() -> void:
+	var blade: WeaponData = _server_weapons[slot].weapon
+	if not blade.is_melee():
+		return
+	var shot: Shot = Shot.create(blade, _tier, peer_id)
+	var direction: Vector3 = Basis.from_euler(Vector3(net_pitch, net_yaw, 0.0)) * Vector3.FORWARD
+	var victims: Array[Player] = _find_melee_victims(direction, blade.reach)
+	if victims.is_empty():
+		return
+	var point: Vector3 = victims[0].global_position + Vector3.UP * 1.2
+	for peer: int in WeaponMaster.ready_peers:
+		_show_melee_hit.rpc_id(peer, point)
+	for victim: Player in victims:
+		arena.hits.hit_player(victim, shot, shot.damage, victim.global_position + Vector3.UP * 1.2, direction, false)
+	arena.hits.resolve_impact(shot, point, -direction, victims[0])
+
+
+## Nearest first.
+func _find_melee_victims(direction: Vector3, reach: float) -> Array[Player]:
 	var eye: Vector3 = net_position + EYE_HEIGHT
-	var victim: Player = null
-	var nearest: float = MELEE_RANGE
+	var distances: Dictionary[Player, float] = {}
 	for other: Player in arena.get_players():
-		if other == self or not other.alive:
+		if other == self or not other.alive or not WeaponMaster.can_hurt(peer_id, other.peer_id):
 			continue
 		# Measured to the closest point of the body's axis, so height differences do not matter.
 		var target: Vector3 = other.global_position + Vector3.UP * clampf(eye.y - other.global_position.y, 0.4, 1.4)
 		var distance: float = eye.distance_to(target)
-		if distance > nearest or direction.dot(eye.direction_to(target)) < MELEE_MIN_DOT:
-			continue
-		if arena.shots.has_clear_path(eye, target):
-			victim = other
-			nearest = distance
-	return victim
+		if distance <= reach and direction.dot(eye.direction_to(target)) >= MELEE_MIN_DOT and arena.shots.has_clear_path(eye, target):
+			distances[other] = distance
+	var victims: Array[Player] = distances.keys()
+	victims.sort_custom(func(a: Player, b: Player) -> bool: return distances[a] < distances[b])
+	return victims.slice(0, MAX_CLEAVE)
 
 #endregion
 
 #region Damage and life
 
-## Server only. `attacker_id` 0 is the environment; `source` is where the damage came from.
-func apply_damage(amount: float, attacker_id: int, weapon_tier: int, is_melee: bool, source: Vector3) -> void:
-	if not alive or WeaponMaster.phase != WeaponMaster.Phase.PLAYING:
+## Server only. `shot` is null for the environment; `source` is where the damage came from.
+func apply_damage(amount: float, shot: Shot, source: Vector3, point: Vector3, is_headshot: bool) -> void:
+	if not alive or is_spectating() or WeaponMaster.phase != WeaponMaster.Phase.PLAYING:
 		return
+	if _status.has(StatusEffects.Flag.SLAGGED, _now()):
+		amount *= StatusEffects.SLAG_FACTOR
 	health = maxf(health - amount, 0.0)
 	var lethal: bool = health <= 0.0
-	if attacker_id in WeaponMaster.ready_peers:
-		arena.get_player(attacker_id)._confirm_hit.rpc_id(attacker_id, lethal)
+	var attacker_id: int = shot.shooter_id if shot != null else 0
+	if attacker_id in WeaponMaster.ready_peers and arena.get_player(attacker_id) != null:
+		arena.get_player(attacker_id)._confirm_hit.rpc_id(attacker_id, lethal, is_headshot, amount, point, shot.element)
 	if peer_id in WeaponMaster.ready_peers:
 		_feel_damage.rpc_id(peer_id, source, amount)
 	if not lethal:
 		return
 	_respawn_at = _now() + RESPAWN_TIME
+	_swing_at = INF
+	_status.clear()
+	status_flags = 0
 	for peer: int in WeaponMaster.ready_peers:
-		_die.rpc_id(peer)
-	WeaponMaster.register_kill(attacker_id, peer_id, weapon_tier, is_melee)
+		_die.rpc_id(peer, is_headshot)
+	WeaponMaster.register_kill(attacker_id, peer_id, shot, is_headshot)
+
+
+## Server only.
+func afflict(shot: Shot) -> void:
+	_status.apply(shot, _now())
+	status_flags = _status.get_flags(_now())
+
+
+func _tick_status() -> void:
+	var now: float = _now()
+	var flags: int = _status.get_flags(now)
+	if flags != status_flags:
+		status_flags = flags
+	var due: Dictionary[int, Shot] = _status.take_due_ticks(now)
+	for flag: int in due:
+		apply_damage(StatusEffects.TICK_DAMAGE[flag], due[flag], global_position, global_position + Vector3.UP * 1.3, false)
+
+
+## Server only.
+func heal(amount: float) -> void:
+	health = minf(health + amount, MAX_HEALTH)
+
+
+## Server only. Ignored when the weapon that hit is no longer in the hands.
+func refund_ammo(shot: Shot, shots: int) -> void:
+	var state: WeaponState = _server_weapons[Slot.GUN]
+	if shot.weapon_tier != _tier or state.weapon != shot.weapon:
+		return
+	state.refund(shots)
+	_correct_ammo.rpc_id(peer_id, _tier, Slot.GUN, state.ammo)
+
+
+## Server only.
+func push(impulse: Vector3) -> void:
+	if peer_id < 0:
+		_target_push += impulse
+		return
+	_pushed_until = _now() + PUSH_GRACE
+	_get_pushed.rpc_id(peer_id, impulse)
 
 
 @rpc("authority", "call_local", "reliable")
-func _die() -> void:
+func _get_pushed(impulse: Vector3) -> void:
+	velocity += impulse
+	_grounded_until = 0.0
+
+
+## Solo targets have no owner to move them, so the server flies them.
+func _fly_target(delta: float) -> void:
+	if _target_push.is_zero_approx() and net_position.y <= 0.02:
+		return
+	_target_push.y -= GRAVITY * delta
+	var step: Vector3 = _target_push * delta
+	var chest: Vector3 = net_position + Vector3.UP * 0.9
+	if not arena.shots.has_clear_path(chest, chest + Vector3(step.x, 0.0, step.z) + Vector3(step.x, 0.0, step.z).normalized() * 0.5):
+		_target_push.x = 0.0
+		_target_push.z = 0.0
+		step = Vector3(0.0, step.y, 0.0)
+	net_position += step
+	if net_position.y <= 0.0:
+		net_position.y = 0.0
+		_target_push = Vector3.ZERO
+
+
+@rpc("authority", "call_local", "reliable")
+func _die(is_headshot: bool) -> void:
 	_play_sound(&"death", -2.0)
 	_set_alive(false)
+	if is_headshot and not _is_local:
+		_character.pop_head()
+		arena.effects.head_pop(global_position + ShotSimulator.HEAD_CENTER)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -578,29 +863,41 @@ func _respawn(new_position: Vector3, yaw: float) -> void:
 	_recoil_target = Vector2.ZERO
 	_death_fall = 0.0
 	_last_view = Vector2(yaw, 0.0)
+	_target_push = Vector3.ZERO
 	reset_physics_interpolation()
-	_equip(WeaponMaster.player_tiers.get(peer_id, 0))
+	_equip_tier(WeaponMaster.player_tiers.get(peer_id, 0))
 	_set_alive(true)
 	if _is_local:
 		Sfx.play_interface(&"respawn", -4.0)
 
 
+func _show_role() -> void:
+	_weapon_mount.visible = alive and not is_spectating()
+	_arms.visible = _weapon_mount.visible
+	if _is_local and is_spectating():
+		weapon_changed.emit(weapon)
+
+
 func _set_alive(value: bool) -> void:
 	alive = value
-	_weapon_mount.visible = alive
-	_arms.visible = alive
+	stamina = 1.0
+	_show_role()
 	_name_label.visible = alive and not _is_local
+	if _is_local and alive:
+		_camera.current = true
 	if not _is_local:
 		_character.set_alive(alive)
 	collision_layer = ShotSimulator.PLAYER_LAYER if alive else 0
 	_burst_left = 0
 	_fire_wanted_until = 0.0
+	if _is_local:
+		_set_charge(0.0)
 	life_changed.emit(alive)
 
 
 @rpc("authority", "call_local", "reliable")
-func _confirm_hit(lethal: bool) -> void:
-	hit_confirmed.emit(lethal)
+func _confirm_hit(lethal: bool, is_headshot: bool, amount: float, point: Vector3, element: String) -> void:
+	hit_confirmed.emit(lethal, is_headshot, amount, point, element)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -618,9 +915,12 @@ func _correct_position(server_position: Vector3) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _correct_ammo(weapon_tier: int, server_ammo: int) -> void:
-	if weapon_tier == WeaponMaster.player_tiers.get(peer_id, -1) and not predicted_weapon.reloading:
-		predicted_weapon.ammo = server_ammo
+func _correct_ammo(weapon_tier: int, for_slot: int, server_ammo: int) -> void:
+	var state: WeaponState = _predicted[for_slot]
+	if weapon_tier != _tier or state == null or state.reloading:
+		return
+	state.ammo = server_ammo
+	if state == predicted_weapon:
 		_emit_ammo()
 
 
@@ -631,35 +931,54 @@ func _show_reload() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _show_melee(has_hit: bool) -> void:
+func _show_swing() -> void:
 	if not _is_local:
-		_weapon_mount.melee()
-		_play_sound(&"knife_swing", -2.0)
-	if has_hit:
-		_play_sound(&"knife_hit", 0.0)
+		_weapon_mount.swing()
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_melee_hit(point: Vector3) -> void:
+	arena.effects.impact_body(point, Vector3.UP, WeaponData.ELEMENT_COLORS[weapon.element])
+	Sfx.play_at(&"knife_hit" if weapon.damage < 70.0 else &"heavy_hit", point, 2.0)
+	if _is_local:
+		_weapon_mount.jolt()
+		add_shake(0.35)
 
 #endregion
 
 func _on_tier_changed(changed_peer: int, tier: int, _previous_tier: int) -> void:
 	if changed_peer == peer_id:
-		_equip(tier)
+		_equip_tier(tier)
 
 
-## Fresh magazine, and no firing until the swap lock runs out.
-func _equip(tier: int) -> void:
+## Fresh weapons in both slots, the ladder weapon in hand, and no firing until the swap is over.
+func _equip_tier(tier: int) -> void:
+	_tier = tier
 	var ready_at: float = _now() + SWAP_LOCK_TIME
-	weapon = WeaponMaster.weapon_ladder[tier]
+	var carried: Array[WeaponData] = [WeaponMaster.weapon_ladder[tier], WeaponMaster.get_melee_weapon(peer_id)]
+	for index: int in carried.size():
+		if _is_local:
+			_predicted[index] = WeaponState.new(carried[index], ready_at)
+		if multiplayer.is_server():
+			_server_weapons[index] = WeaponState.new(carried[index], ready_at)
+	_swing_at = INF
+	if multiplayer.is_server() or _is_local:
+		slot = Slot.GUN
+	_hold(slot)
+
+
+## Puts the weapon of a slot into the hands.
+func _hold(held_slot: int) -> void:
+	var is_gun: bool = held_slot == Slot.GUN
+	weapon = WeaponMaster.weapon_ladder[_tier] if is_gun else WeaponMaster.get_melee_weapon(peer_id)
+	_weapon_mount.equip(_tier if is_gun else WeaponMaster.weapon_ladder.size())
 	_burst_left = 0
-	_weapon_mount.equip(tier, weapon)
 	if _is_local:
-		predicted_weapon = WeaponState.new(weapon, ready_at)
-		_next_melee_at = maxf(_next_melee_at, ready_at)
+		_set_charge(0.0)
+		predicted_weapon = _predicted[held_slot]
 		aim_amount = 0.0
 		weapon_changed.emit(weapon)
 		_emit_ammo()
-	if multiplayer.is_server():
-		_server_weapon = WeaponState.new(weapon, ready_at)
-		_server_swap_locked_until = ready_at
 
 
 static func _now() -> float:

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "the_warm_up"
+display_name = "The Warm-Up"
+prompt_text = "minigun that takes forever to spin up"
+flavor_text = "Stretch first."
+fire_mode = "spinup"
+sound = "smg"
+damage = 13.0
+fire_rate = 19.0
+magazine_size = 120
+reload_time = 3.0
+spread = 2.0
+recoil_kick = 0.6
+headshot_multiplier = 1.6
+model = "z_smg"
+quirk = "steadies"
+barrel = "scifi_launcher"
+scale_modifier = Vector3(1.4, 1.25, 1.1)
+color_primary = Color(0.6902, 0.2549, 0.1804, 1)
+color_secondary = Color(0.1647, 0.1647, 0.1765, 1)
+color_accent = Color(0.8471, 0.7059, 0.3529, 1)

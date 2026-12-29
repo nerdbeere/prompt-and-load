@@ -2,6 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/ui/host_lobby.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/menus/prompt_armory.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/menus/character_picker.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/menus/forge_panel.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/menus/ideas_panel.tscn" id="5"]
+
+[ext_resource type="Texture2D" path="res://assets/brand/logo_mark.svg" id="logo"]
+[ext_resource type="Texture2D" path="res://assets/brand/logo_wordmark.svg" id="word"]
 
 [node name="HostLobby" type="Control"]
 script = ExtResource("1")
@@ -18,66 +24,179 @@ anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.1059, 0.1098, 0.1137, 1)
 
-[node name="Center" type="CenterContainer" parent="."]
-layout_mode = 1
+[node name="Margin" type="MarginContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+layout_mode = 1
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_bottom = 20
 
-[node name="Column" type="VBoxContainer" parent="Center"]
+[node name="Column" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-custom_minimum_size = Vector2(1120, 0)
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Center/Column"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Lobby"
-theme_override_font_sizes/font_size = 36
-
-[node name="Address" type="Label" parent="Center/Column"]
-unique_name_in_owner = true
-layout_mode = 2
-text = ""
-theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
-
-[node name="Columns" type="HBoxContainer" parent="Center/Column"]
+[node name="Header" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Players" type="PanelContainer" parent="Center/Column/Columns"]
+[node name="Logo" type="TextureRect" parent="Margin/Column/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 64)
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Names" type="VBoxContainer" parent="Margin/Column/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 0
 
-[node name="Column" type="VBoxContainer" parent="Center/Column/Columns/Players"]
+[node name="Title" type="Label" parent="Margin/Column/Header/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Lobby"
+theme_override_font_sizes/font_size = 30
+theme_type_variation = &"TitleLabel"
+
+[node name="Address" type="Label" parent="Margin/Column/Header/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+
+[node name="Wordmark" type="TextureRect" parent="Margin/Column/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(300, 44)
+texture = ExtResource("word")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+size_flags_vertical = 4
+
+[node name="ModeRow" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title2" type="Label" parent="Center/Column/Columns/Players/Column"]
+[node name="ModeLabel" type="Label" parent="Margin/Column/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 20
+
+[node name="ModeOption" type="OptionButton" parent="Margin/Column/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ModeSpace" type="Control" parent="Margin/Column/ModeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AutoShuffle" type="CheckButton" parent="Margin/Column/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Shuffle after each match"
+
+[node name="ShuffleButton" type="Button" parent="Margin/Column/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Shuffle teams"
+
+[node name="SwitchButton" type="Button" parent="Margin/Column/ModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Switch team"
+
+[node name="ModeHint" type="Label" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+
+[node name="Columns" type="HBoxContainer" parent="Margin/Column"]
+size_flags_vertical = 3
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Players" type="PanelContainer" parent="Margin/Column/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Column" type="VBoxContainer" parent="Margin/Column/Columns/Players"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title2" type="Label" parent="Margin/Column/Columns/Players/Column"]
 layout_mode = 2
 text = "Players"
 theme_override_font_sizes/font_size = 26
 
-[node name="PlayerList" type="Label" parent="Center/Column/Columns/Players/Column"]
+[node name="Row" type="HBoxContainer" parent="Margin/Column/Columns/Players/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="ListScroll" type="ScrollContainer" parent="Margin/Column/Columns/Players/Column/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="Lists" type="VBoxContainer" parent="Margin/Column/Columns/Players/Column/Row/ListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="FirstTeam" type="Label" parent="Margin/Column/Columns/Players/Column/Row/ListScroll/Lists"]
 unique_name_in_owner = true
 layout_mode = 2
 text = ""
-size_flags_vertical = 3
-vertical_alignment = 0
+theme_override_font_sizes/font_size = 17
 
-[node name="PromptArmory" parent="Center/Column/Columns" instance=ExtResource("2")]
+[node name="PlayerList" type="Label" parent="Margin/Column/Columns/Players/Column/Row/ListScroll/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+
+[node name="SecondTeam" type="Label" parent="Margin/Column/Columns/Players/Column/Row/ListScroll/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 17
+
+[node name="SecondList" type="Label" parent="Margin/Column/Columns/Players/Column/Row/ListScroll/Lists"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+
+[node name="CharacterPicker" parent="Margin/Column/Columns/Players/Column/Row" instance=ExtResource("3")]
 layout_mode = 2
 
-[node name="Actions" type="HBoxContainer" parent="Center/Column"]
+[node name="PromptArmory" parent="Margin/Column/Columns" instance=ExtResource("2")]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.7
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LeaveButton" type="Button" parent="Center/Column/Actions"]
+[node name="LeaveButton" type="Button" parent="Margin/Column/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Leave"
 
-[node name="Hint" type="Label" parent="Center/Column/Actions"]
+[node name="AiButton" type="Button" parent="Margin/Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "AI settings"
+
+[node name="Hint" type="Label" parent="Margin/Column/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
 text = ""
@@ -85,8 +204,17 @@ size_flags_horizontal = 3
 horizontal_alignment = 2
 theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
 
-[node name="StartButton" type="Button" parent="Center/Column/Actions"]
+[node name="StartButton" type="Button" parent="Margin/Column/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Start match"
 theme_type_variation = &"PrimaryButton"
+
+[node name="ForgePanel" parent="." instance=ExtResource("4")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="IdeasPanel" parent="." instance=ExtResource("5")]
+unique_name_in_owner = true
+layout_mode = 1
+

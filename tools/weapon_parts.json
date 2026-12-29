@@ -1,0 +1,1121 @@
+{
+ "guns": {
+  "assault_rifle_1": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.01
+   ],
+   "unit": 0.17,
+   "file": "assault_rifle_1.fbx",
+   "support": 0.27,
+   "barrel_from": 0.23500000000000001,
+   "magazine": [
+    [
+     0.1696,
+     0.0023,
+     92
+    ]
+   ]
+  },
+  "assault_rifle_3": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.01
+   ],
+   "unit": 0.17,
+   "file": "assault_rifle_3.fbx",
+   "support": 0.27999999999999997,
+   "barrel_from": 0.23500000000000001,
+   "magazine": [
+    [
+     0.1987,
+     -0.0256,
+     316
+    ]
+   ]
+  },
+  "assault_rifle_4": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.01
+   ],
+   "unit": 0.17,
+   "file": "assault_rifle_4.fbx",
+   "support": 0.26,
+   "barrel_from": 0.2,
+   "stock_until": -0.025,
+   "magazine": [
+    [
+     0.1568,
+     -0.0302,
+     124
+    ]
+   ]
+  },
+  "assault_rifle_5": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.01
+   ],
+   "unit": 0.17,
+   "file": "assault_rifle_5.fbx",
+   "support": 0.21000000000000002,
+   "barrel_from": 0.195,
+   "stock_until": -0.034999999999999996,
+   "magazine": [
+    [
+     0.1512,
+     -0.0177,
+     92
+    ]
+   ]
+  },
+  "bullpup_1": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.015
+   ],
+   "unit": 0.17,
+   "file": "bullpup_1.fbx",
+   "support": 0.22000000000000003,
+   "barrel_from": 0.39,
+   "magazine": [
+    [
+     -0.1689,
+     0.002,
+     60
+    ]
+   ]
+  },
+  "bullpup_2": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.015
+   ],
+   "unit": 0.17,
+   "file": "bullpup_2.fbx",
+   "support": 0.22000000000000003,
+   "barrel_from": 0.4,
+   "magazine": [
+    [
+     -0.1077,
+     -0.0026,
+     60
+    ]
+   ]
+  },
+  "bullpup_3": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.015
+   ],
+   "unit": 0.17,
+   "file": "bullpup_3.fbx",
+   "support": 0.24,
+   "barrel_from": 0.40499999999999997,
+   "magazine": [
+    [
+     -0.1818,
+     -0.0025,
+     316
+    ]
+   ]
+  },
+  "pistol_1": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.005
+   ],
+   "unit": 0.17,
+   "file": "pistol_1.fbx"
+  },
+  "pistol_3": {
+   "forward": "+x",
+   "grip": [
+    -0.005,
+    -0.005
+   ],
+   "unit": 0.17,
+   "file": "pistol_3.fbx"
+  },
+  "pistol_5": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.01
+   ],
+   "unit": 0.17,
+   "file": "pistol_5.fbx"
+  },
+  "revolver_1": {
+   "forward": "+x",
+   "grip": [
+    -0.005,
+    -0.01
+   ],
+   "unit": 0.17,
+   "file": "revolver_1.fbx",
+   "barrel_from": 0.15
+  },
+  "revolver_2": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.005
+   ],
+   "unit": 0.17,
+   "file": "revolver_2.fbx",
+   "barrel_from": 0.15
+  },
+  "shotgun_1": {
+   "forward": "+x",
+   "grip": [
+    -0.02,
+    -0.005
+   ],
+   "unit": 0.17,
+   "file": "shotgun_1.fbx",
+   "support": 0.29,
+   "barrel_from": 0.22999999999999998
+  },
+  "shotgun_2": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.005
+   ],
+   "unit": 0.17,
+   "file": "shotgun_2.fbx",
+   "support": 0.27999999999999997,
+   "barrel_from": 0.24500000000000002
+  },
+  "shotgun_sawed_off": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.03
+   ],
+   "unit": 0.17,
+   "file": "shotgun_sawed_off.fbx",
+   "support": 0.22000000000000003,
+   "barrel_from": 0.26
+  },
+  "shotgun_short_stock": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.025
+   ],
+   "unit": 0.17,
+   "file": "shotgun_short_stock.fbx",
+   "support": 0.29,
+   "barrel_from": 0.3
+  },
+  "sniper_rifle_1": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.015
+   ],
+   "unit": 0.17,
+   "file": "sniper_rifle_1.fbx",
+   "support": 0.26,
+   "sight": [
+    [
+     0.1505,
+     0.0857,
+     412
+    ]
+   ]
+  },
+  "sniper_rifle_2": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.015
+   ],
+   "unit": 0.17,
+   "file": "sniper_rifle_2.fbx",
+   "support": 0.27,
+   "magazine": [
+    [
+     0.2681,
+     -0.0033,
+     204
+    ]
+   ],
+   "sight": [
+    [
+     0.1535,
+     0.0947,
+     412
+    ]
+   ]
+  },
+  "sniper_rifle_4": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.02
+   ],
+   "unit": 0.17,
+   "file": "sniper_rifle_4.fbx",
+   "support": 0.25,
+   "sight": [
+    [
+     0.1761,
+     0.0752,
+     412
+    ]
+   ]
+  },
+  "submachine_gun_1": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.01
+   ],
+   "unit": 0.17,
+   "file": "submachine_gun_1.fbx",
+   "support": 0.24,
+   "barrel_from": 0.2,
+   "magazine": [
+    [
+     0.1537,
+     -0.0367,
+     60
+    ]
+   ]
+  },
+  "submachine_gun_3": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.01
+   ],
+   "unit": 0.17,
+   "file": "submachine_gun_3.fbx",
+   "support": 0.25,
+   "vertical_support": true,
+   "barrel_from": 0.32999999999999996,
+   "stock_until": -0.06999999999999999,
+   "magazine": [
+    [
+     0.131,
+     -0.0408,
+     60
+    ]
+   ]
+  },
+  "submachine_gun_4": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.01
+   ],
+   "unit": 0.17,
+   "file": "submachine_gun_4.fbx",
+   "support": 0.24,
+   "barrel_from": 0.21000000000000002,
+   "magazine": [
+    [
+     0.1517,
+     -0.0411,
+     140
+    ]
+   ]
+  },
+  "rifle_folding": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.01
+   ],
+   "length": 0.94,
+   "file": "rifle_folding.glb",
+   "support": 0.27999999999999997,
+   "barrel_from": 0.24,
+   "stock_until": -0.04,
+   "magazine": [
+    [
+     0.2012,
+     -0.0272,
+     316
+    ]
+   ]
+  },
+  "smg_long": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.01
+   ],
+   "length": 0.69,
+   "file": "smg_long.glb",
+   "support": 0.24,
+   "barrel_from": 0.32999999999999996,
+   "stock_until": -0.08,
+   "magazine": [
+    [
+     0.1444,
+     -0.0578,
+     60
+    ]
+   ]
+  },
+  "axe_rifle": {
+   "forward": "+x",
+   "grip": [
+    0.01,
+    0.005
+   ],
+   "length": 0.8,
+   "file": "axe_rifle.glb",
+   "support": 0.26
+  },
+  "blunderbuss": {
+   "forward": "+x",
+   "grip": [
+    -0.04,
+    -0.02
+   ],
+   "length": 0.5,
+   "file": "blunderbuss.glb"
+  },
+  "flintlock": {
+   "forward": "+x",
+   "grip": [
+    -0.02,
+    -0.02
+   ],
+   "length": 0.38,
+   "file": "flintlock.glb"
+  },
+  "musket": {
+   "forward": "+x",
+   "grip": [
+    -0.02,
+    0.0
+   ],
+   "length": 1.05,
+   "file": "musket.glb",
+   "support": 0.27999999999999997
+  },
+  "flare_gun": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.01
+   ],
+   "length": 0.34,
+   "file": "flare_gun.glb"
+  },
+  "scifi_pistol_1": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.02
+   ],
+   "length": 0.36,
+   "file": "scifi_pistol_1.glb"
+  },
+  "scifi_pistol_2": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    0.0
+   ],
+   "length": 0.36,
+   "file": "scifi_pistol_2.glb"
+  },
+  "scifi_pistol_3": {
+   "forward": "+x",
+   "grip": [
+    -0.01,
+    -0.005
+   ],
+   "length": 0.36,
+   "file": "scifi_pistol_3.glb"
+  },
+  "scifi_smg": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.015
+   ],
+   "length": 0.8,
+   "file": "scifi_smg.glb",
+   "support": 0.3,
+   "barrel_from": 0.41,
+   "stock_until": -0.08,
+   "magazine": [
+    [
+     0.2258,
+     -0.0174,
+     188
+    ],
+    [
+     0.2248,
+     -0.0132,
+     44
+    ]
+   ]
+  },
+  "scifi_sniper_1": {
+   "forward": "+x",
+   "grip": [
+    0.005,
+    0.005
+   ],
+   "length": 1.15,
+   "file": "scifi_sniper_1.glb",
+   "support": 0.26,
+   "barrel_from": 0.49000000000000005,
+   "stock_until": -0.13
+  },
+  "scifi_sniper_2": {
+   "forward": "+x",
+   "grip": [
+    0.005,
+    0.005
+   ],
+   "length": 1.05,
+   "file": "scifi_sniper_2.glb",
+   "support": 0.21000000000000002,
+   "barrel_from": 0.52,
+   "magazine": [
+    [
+     0.1035,
+     -0.0404,
+     188
+    ],
+    [
+     0.1027,
+     -0.0373,
+     44
+    ]
+   ]
+  },
+  "scifi_rifle_1": {
+   "forward": "+x",
+   "grip": [
+    -0.03,
+    -0.02
+   ],
+   "length": 0.85,
+   "file": "scifi_rifle_1.glb",
+   "support": 0.24,
+   "barrel_from": 0.41,
+   "stock_until": -0.12
+  },
+  "scifi_rifle_2": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    0.02
+   ],
+   "length": 0.75,
+   "file": "scifi_rifle_2.glb",
+   "support": 0.13999999999999999,
+   "barrel_from": 0.215
+  },
+  "scifi_rifle_3": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    0.01
+   ],
+   "length": 0.75,
+   "file": "scifi_rifle_3.glb",
+   "support": 0.27999999999999997,
+   "barrel_from": 0.37,
+   "stock_until": -0.12,
+   "magazine": [
+    [
+     0.2116,
+     -0.0543,
+     212
+    ],
+    [
+     0.2107,
+     -0.0511,
+     52
+    ],
+    [
+     0.2248,
+     -0.1368,
+     20
+    ]
+   ]
+  },
+  "scifi_rifle_4": {
+   "forward": "+x",
+   "grip": [
+    0.015,
+    0.005
+   ],
+   "length": 0.85,
+   "file": "scifi_rifle_4.glb",
+   "support": 0.27,
+   "barrel_from": 0.395,
+   "magazine": [
+    [
+     0.1599,
+     -0.0502,
+     188
+    ],
+    [
+     0.1588,
+     -0.0459,
+     44
+    ]
+   ]
+  },
+  "scifi_rifle_5": {
+   "forward": "+x",
+   "grip": [
+    0.01,
+    0.01
+   ],
+   "length": 0.8,
+   "file": "scifi_rifle_5.glb",
+   "support": 0.19,
+   "barrel_from": 0.3
+  },
+  "scifi_launcher": {
+   "forward": "+x",
+   "grip": [
+    0.0,
+    -0.01
+   ],
+   "length": 0.85,
+   "file": "scifi_launcher.glb",
+   "support": 0.19,
+   "barrel_from": 0.1,
+   "stock_until": -0.22000000000000003
+  },
+  "toon_ak": {
+   "forward": "-x",
+   "grip": [
+    0.0,
+    0.0
+   ],
+   "length": 0.75,
+   "file": "toon_ak.glb",
+   "support": 0.29500000000000004,
+   "barrel_from": 0.34500000000000003,
+   "stock_until": -0.06,
+   "magazine": [
+    [
+     0.2119,
+     -0.0574,
+     324
+    ],
+    [
+     0.2498,
+     -0.1284,
+     24
+    ]
+   ]
+  },
+  "toon_pistol": {
+   "forward": "-x",
+   "grip": [
+    0.0,
+    0.005
+   ],
+   "length": 0.33,
+   "file": "toon_pistol.glb"
+  },
+  "toon_revolver": {
+   "forward": "-x",
+   "grip": [
+    -0.015,
+    -0.015
+   ],
+   "length": 0.38,
+   "file": "toon_revolver.glb"
+  },
+  "toon_shotgun": {
+   "forward": "-x",
+   "grip": [
+    0.01,
+    -0.005
+   ],
+   "length": 0.8,
+   "file": "toon_shotgun.glb",
+   "support": 0.29,
+   "barrel_from": 0.35
+  },
+  "toon_smg": {
+   "forward": "-x",
+   "grip": [
+    0.01,
+    0.005
+   ],
+   "length": 0.55,
+   "file": "toon_smg.glb",
+   "support": 0.3,
+   "barrel_from": 0.27,
+   "magazine": [
+    [
+     0.2214,
+     -0.0454,
+     300
+    ]
+   ]
+  },
+  "toon_sniper": {
+   "forward": "-x",
+   "grip": [
+    -0.015,
+    -0.005
+   ],
+   "length": 0.95,
+   "file": "toon_sniper.glb",
+   "support": 0.27,
+   "barrel_from": 0.33999999999999997,
+   "stock_until": -0.06,
+   "magazine": [
+    [
+     0.1987,
+     -0.0538,
+     324
+    ],
+    [
+     0.2405,
+     -0.1306,
+     24
+    ]
+   ],
+   "sight": [
+    [
+     0.1521,
+     0.2031,
+     284
+    ],
+    [
+     0.1003,
+     0.202,
+     56
+    ]
+   ]
+  },
+  "grenade_launcher": {
+   "forward": "-x",
+   "grip": [
+    -0.195,
+    -0.075
+   ],
+   "length": 0.62,
+   "file": "grenade_launcher.glb",
+   "support": 0.08
+  },
+  "rocket_launcher": {
+   "forward": "-x",
+   "grip": [
+    0.0,
+    0.0
+   ],
+   "length": 0.75,
+   "file": "rocket_launcher.glb",
+   "support": 0.24
+  },
+  "short_cannon": {
+   "forward": "-x",
+   "grip": [
+    0.01,
+    -0.005
+   ],
+   "length": 0.6,
+   "file": "short_cannon.glb",
+   "support": 0.26,
+   "barrel_from": 0.32999999999999996
+  },
+  "big_sniper": {
+   "forward": "-z",
+   "grip": [
+    0.01,
+    -0.015
+   ],
+   "length": 1.25,
+   "file": "big_sniper.glb",
+   "support": 0.29
+  },
+  "long_pistol": {
+   "forward": "-z",
+   "grip": [
+    -0.15,
+    -0.005
+   ],
+   "length": 0.55,
+   "file": "long_pistol.glb"
+  },
+  "retro_pistol": {
+   "forward": "-z",
+   "grip": [
+    -0.01,
+    -0.03
+   ],
+   "length": 0.34,
+   "file": "retro_pistol.glb"
+  },
+  "scoped_rifle": {
+   "forward": "-z",
+   "grip": [
+    -0.005,
+    -0.015
+   ],
+   "length": 1.0,
+   "file": "scoped_rifle.glb",
+   "support": 0.29,
+   "sight": [
+    [
+     0.1535,
+     0.1739,
+     372
+    ]
+   ]
+  },
+  "lightning_gun": {
+   "forward": "-z",
+   "grip": [
+    0.01,
+    -0.03
+   ],
+   "length": 0.6,
+   "file": "lightning_gun.glb",
+   "support": 0.24
+  },
+  "z_pistol": {
+   "forward": "+z",
+   "grip": [
+    -0.01,
+    -0.01
+   ],
+   "length": 0.38,
+   "file": "z_pistol.glb"
+  },
+  "z_rifle": {
+   "forward": "+z",
+   "grip": [
+    -0.01,
+    -0.01
+   ],
+   "length": 0.85,
+   "file": "z_rifle.glb",
+   "support": 0.25,
+   "barrel_from": 0.2,
+   "stock_until": -0.09,
+   "magazine": [
+    [
+     0.1482,
+     -0.031,
+     236
+    ]
+   ]
+  },
+  "z_shotgun": {
+   "forward": "+z",
+   "grip": [
+    -0.02,
+    -0.01
+   ],
+   "length": 0.7,
+   "file": "z_shotgun.glb",
+   "support": 0.29
+  },
+  "z_smg": {
+   "forward": "+z",
+   "grip": [
+    -0.01,
+    -0.015
+   ],
+   "length": 0.6,
+   "file": "z_smg.glb",
+   "support": 0.26,
+   "barrel_from": 0.22999999999999998,
+   "magazine": [
+    [
+     0.1723,
+     -0.036,
+     236
+    ]
+   ]
+  }
+ },
+ "melee": {
+  "anchor": {
+   "file": "anchor.glb",
+   "tip": "+z",
+   "edge": "+x",
+   "grip": -0.085,
+   "length": 0.85
+  },
+  "barbed_bat": {
+   "file": "barbed_bat.glb",
+   "tip": "+z",
+   "edge": "+x",
+   "grip": -0.153,
+   "length": 0.85,
+   "second_hand": -0.05949999999999999
+  },
+  "battle_axe": {
+   "file": "battle_axe.glb",
+   "tip": "+y",
+   "edge": "+z",
+   "grip": -0.072,
+   "length": 0.8,
+   "second_hand": 0.048
+  },
+  "bone": {
+   "file": "bone.glb",
+   "tip": "+x",
+   "edge": "+z",
+   "grip": -0.18,
+   "length": 0.6
+  },
+  "bone_knife": {
+   "file": "bone_knife.glb",
+   "tip": "+y",
+   "edge": "+x",
+   "grip": 0.0135,
+   "length": 0.45
+  },
+  "claymore": {
+   "file": "claymore.glb",
+   "tip": "+y",
+   "edge": "+x",
+   "grip": 0.1,
+   "length": 1.25,
+   "second_hand": 0.21249999999999997
+  },
+  "cleaver": {
+   "file": "cleaver.glb",
+   "tip": "+y",
+   "edge": "-x",
+   "grip": 0.0,
+   "length": 0.75
+  },
+  "combat_knife": {
+   "file": "combat_knife.glb",
+   "tip": "+z",
+   "edge": "+y",
+   "grip": 0.008,
+   "length": 0.4
+  },
+  "cutlass": {
+   "file": "cutlass.glb",
+   "tip": "+xy",
+   "edge": "+x",
+   "grip": 0.055999999999999994,
+   "length": 0.8
+  },
+  "diamond_axe": {
+   "file": "diamond_axe.glb",
+   "tip": "+y",
+   "edge": "-x",
+   "grip": -0.0225,
+   "length": 0.75,
+   "second_hand": 0.0975
+  },
+  "double_axe": {
+   "file": "double_axe.glb",
+   "tip": "+y",
+   "edge": "+x",
+   "grip": -0.11399999999999999,
+   "length": 0.95,
+   "second_hand": 0.076
+  },
+  "fire_axe": {
+   "file": "fire_axe.glb",
+   "tip": "+y",
+   "edge": "-x",
+   "grip": -0.153,
+   "length": 0.9,
+   "second_hand": 0.054
+  },
+  "fish_bone": {
+   "file": "fish_bone.glb",
+   "tip": "-x",
+   "edge": "+z",
+   "grip": -0.27999999999999997,
+   "length": 0.7
+  },
+  "fishing_rod": {
+   "file": "fishing_rod.glb",
+   "tip": "+y",
+   "edge": "+x",
+   "grip": 0.048,
+   "length": 1.6
+  },
+  "flashlight": {
+   "file": "flashlight.glb",
+   "tip": "+y",
+   "edge": "+x",
+   "grip": -0.1,
+   "length": 0.4
+  },
+  "frying_pan": {
+   "file": "frying_pan.glb",
+   "tip": "+z",
+   "edge": "-y",
+   "grip": -0.0165,
+   "length": 0.55
+  },
+  "gold_sword": {
+   "file": "gold_sword.glb",
+   "tip": "+y",
+   "edge": "+x",
+   "grip": -0.0085,
+   "length": 0.85
+  },
+  "guitar": {
+   "file": "guitar.glb",
+   "tip": "+z",
+   "edge": "+x",
+   "grip": 0.056999999999999995,
+   "length": 0.95,
+   "second_hand": 0.19
+  },
+  "lute": {
+   "file": "lute.glb",
+   "tip": "+y",
+   "edge": "+x",
+   "grip": 0.016,
+   "length": 0.8
+  },
+  "paddle": {
+   "file": "paddle.glb",
+   "tip": "+z",
+   "edge": "+x",
+   "grip": -0.375,
+   "length": 1.5,
+   "second_hand": -0.09
+  },
+  "saw_bat": {
+   "file": "saw_bat.glb",
+   "tip": "+z",
+   "edge": "+x",
+   "grip": -0.1445,
+   "length": 0.85,
+   "second_hand": -0.0425
+  },
+  "scrap_axe": {
+   "file": "scrap_axe.glb",
+   "tip": "+z",
+   "edge": "+x",
+   "grip": -0.085,
+   "length": 0.85,
+   "second_hand": 0.068
+  },
+  "scythe": {
+   "file": "scythe.glb",
+   "tip": "+y",
+   "edge": "+x",
+   "grip": -0.20299999999999999,
+   "length": 1.45,
+   "second_hand": 0.174
+  },
+  "shovel": {
+   "file": "shovel.glb",
+   "tip": "-y",
+   "edge": "+x",
+   "grip": -0.264,
+   "length": 1.1,
+   "second_hand": -0.044000000000000004
+  },
+  "spear": {
+   "file": "spear.glb",
+   "tip": "+z",
+   "edge": "+x",
+   "grip": 0.12,
+   "length": 1.5,
+   "second_hand": 0.36
+  },
+  "staff": {
+   "file": "staff.glb",
+   "tip": "+y",
+   "edge": "+z",
+   "grip": 0.0,
+   "length": 1.35,
+   "second_hand": 0.189
+  },
+  "sword": {
+   "file": "sword.glb",
+   "tip": "+y",
+   "edge": "+x",
+   "grip": 0.027,
+   "length": 0.9
+  },
+  "swordfish": {
+   "file": "swordfish.glb",
+   "tip": "+z",
+   "edge": "-y",
+   "grip": -0.33249999999999996,
+   "length": 0.95
+  },
+  "war_hammer": {
+   "file": "war_hammer.glb",
+   "tip": "+y",
+   "edge": "+x",
+   "grip": -0.1235,
+   "length": 0.95,
+   "second_hand": 0.06649999999999999
+  }
+ },
+ "attachments": {
+  "sight": {
+   "classic_scope": {
+    "file": "scope.glb",
+    "forward": "+x",
+    "unit": 0.16
+   },
+   "long_scope": {
+    "from": "sniper_rifle_1"
+   },
+   "toy_scope": {
+    "from": "toon_sniper"
+   },
+   "digital_scope": {
+    "from": "scoped_rifle"
+   }
+  },
+  "underbarrel": {
+   "foregrip": {
+    "from": "submachine_gun_3",
+    "piece": [
+     0.257,
+     0.0024,
+     172
+    ]
+   },
+   "axe_blade": {
+    "from": "axe_rifle",
+    "piece": [
+     0.4011,
+     -0.0364,
+     152
+    ]
+   },
+   "bayonet": {
+    "file": "bayonet.fbx",
+    "forward": "+x",
+    "unit": 0.26
+   },
+   "bipod": {
+    "file": "bipod.glb",
+    "forward": "+z",
+    "unit": 0.15
+   }
+  }
+ }
+}

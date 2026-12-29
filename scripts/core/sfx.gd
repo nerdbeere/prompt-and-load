@@ -7,6 +7,8 @@ const CUES: Dictionary[StringName, int] = {
 	&"fire_pistol": 3, &"fire_revolver": 3, &"fire_smg": 3, &"fire_rifle": 3, &"fire_shotgun": 3,
 	&"fire_sniper": 3, &"fire_laser": 3, &"fire_plasma": 3, &"fire_launcher": 3, &"explosion": 3,
 	&"cycle_pump": 1, &"cycle_bolt": 1, &"reload_out": 1, &"reload_in": 1, &"reload_rack": 1,
+	&"charge": 1, &"stick": 1, &"splat": 3, &"ricochet": 3, &"boing": 3, &"zap": 2, &"black_hole": 1,
+	&"heavy_hit": 2, &"head_pop": 1, &"headshot": 1, &"talk": 4,
 	&"equip": 1, &"dry_fire": 1, &"casing": 3, &"knife_swing": 2, &"knife_hit": 1,
 	&"impact_world": 3, &"impact_body": 3, &"step": 6, &"jump": 1, &"land": 1,
 	&"hit": 1, &"kill": 1, &"hurt": 1, &"death": 1, &"respawn": 1,
@@ -14,7 +16,7 @@ const CUES: Dictionary[StringName, int] = {
 	&"ui_hover": 1, &"ui_click": 1, &"ui_forge": 1, &"ui_error": 1,
 }
 const PITCH_VARIATION: float = 0.05
-const WORLD_VOICES: int = 40
+const WORLD_VOICES: int = 56
 const FLAT_VOICES: int = 20
 const HEARING_DISTANCE: float = 90.0
 

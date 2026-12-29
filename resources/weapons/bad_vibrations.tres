@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "bad_vibrations"
+display_name = "Bad Vibrations"
+prompt_text = "toxic lute"
+flavor_text = "Freebird!"
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "lute"
+damage = 72.0
+fire_rate = 1.6
+reach = 2.6
+element = "acid"
+finish = "slime"
+color_primary = Color(0.4784, 0.2902, 0.549, 1)
+color_secondary = Color(0.1647, 0.1255, 0.1882, 1)
+color_accent = Color(0.549, 0.902, 0.2353, 1)

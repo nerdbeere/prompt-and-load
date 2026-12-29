@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "overkill"
+display_name = "Overkill"
+prompt_text = "enormous golden claymore"
+flavor_text = "Compensating? Never heard of it."
+fire_mode = "melee"
+sound = "melee"
+headshot_multiplier = 1.0
+model = "claymore"
+damage = 95.0
+fire_rate = 1.2
+reach = 3.6
+finish = "gold"
+color_primary = Color(0.8784, 0.6588, 0.1098, 1)
+color_secondary = Color(0.2275, 0.1255, 0.0627, 1)
+color_accent = Color(1.0, 0.9137, 0.6588, 1)

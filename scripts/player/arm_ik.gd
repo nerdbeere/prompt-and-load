@@ -3,11 +3,13 @@ extends SkeletonModifier3D
 ## Puts both hands of a Quaternius character onto the weapon it holds.
 ## The hand poses come from the pack's own pistol grip; the left one is its mirror image.
 
+## Which way the elbows point, as seen by the character.
 const RIGHT_ELBOW: Vector3 = Vector3(-0.55, -1.0, -0.25)
 const LEFT_ELBOW: Vector3 = Vector3(0.45, -1.0, -0.1)
 const FINGERS: Array[String] = ["Index", "Middle", "Ring", "Pinky", "Thumb"]
-## Turns the mirrored left hand from "holding a pistol" to "palm under the handguard".
-const SUPPORT_ROLL: float = -1.05
+## Turns the mirrored left hand from "holding a pistol" to "palm up under the handguard".
+const SUPPORT_ROLL: float = 1.2
+const PALM_BELOW: Vector3 = Vector3(-0.012, -0.012, 0.0)
 
 var animator: WeaponAnimator
 
@@ -16,13 +18,17 @@ var _right_wrist: Basis
 var _left_wrist: Basis
 var _right_palm: Vector3
 var _left_palm: Vector3
+## Turns directions as the character sees them into skeleton space, which differs between the packs,
+## as does the unit: metres for the men, centimetres for the women.
+var _to_skeleton: Basis
 var _left_fingers: Dictionary[int, Quaternion] = {}
 
 
-## The skeleton must be in the pack's aiming pose at this moment.
-func learn_grip(skeleton: Skeleton3D) -> void:
+## The skeleton must be in the pack's aiming pose at this moment. `model` is the character's root.
+func learn_grip(skeleton: Skeleton3D, model: Node3D) -> void:
+	_to_skeleton = (skeleton.global_basis.inverse() * model.global_basis).orthonormalized()
 	# The pack's characters aim along +Z, guns point along -Z.
-	var gun: Basis = Basis(Vector3.UP, PI)
+	var gun: Basis = _to_skeleton * Basis(Vector3.UP, PI)
 	var wrist: Transform3D = skeleton.get_bone_global_pose(skeleton.find_bone("Wrist.R"))
 	_right_wrist = (gun.inverse() * wrist.basis).orthonormalized()
 	var palm: Vector3 = Vector3.ZERO
@@ -49,9 +55,13 @@ func _process_modification_with_delta(_delta: float) -> void:
 	var grip: Transform3D = to_skeleton * animator.get_grip_transform()
 	var support: Transform3D = to_skeleton * animator.get_support_transform()
 	_place_hand(skeleton, ".R", grip, _right_wrist, _right_palm, RIGHT_ELBOW)
+	if not animator.uses_left_hand():
+		return
 	var left_wrist: Basis = _left_wrist
-	if not animator.is_support_on_grip():
+	if animator.is_support_below():
 		left_wrist = Basis(Vector3.BACK, SUPPORT_ROLL) * _left_wrist
+		# The gun rests on the palm instead of running through the fist.
+		support = support.translated_local(PALM_BELOW)
 	_place_hand(skeleton, ".L", support, left_wrist, _left_palm, LEFT_ELBOW)
 	for bone: int in _left_fingers:
 		skeleton.set_bone_pose_rotation(bone, _left_fingers[bone])
@@ -69,9 +79,10 @@ func _place_hand(skeleton: Skeleton3D, side: String, target: Transform3D, wrist_
 	var upper_length: float = skeleton.get_bone_rest(lower).origin.length()
 	var lower_length: float = skeleton.get_bone_rest(wrist).origin.length()
 	var reach: Vector3 = wrist_position - shoulder
-	var distance: float = clampf(reach.length(), absf(upper_length - lower_length) + 0.01, upper_length + lower_length - 0.002)
+	var distance: float = clampf(reach.length(), absf(upper_length - lower_length) * 1.05, (upper_length + lower_length) * 0.995)
 	var direction: Vector3 = reach.normalized()
-	var bend: Vector3 = (elbow_hint - direction * direction.dot(elbow_hint)).normalized()
+	var hint: Vector3 = _to_skeleton * elbow_hint
+	var bend: Vector3 = (hint - direction * direction.dot(hint)).normalized()
 	var along: float = (upper_length * upper_length + distance * distance - lower_length * lower_length) / (2.0 * distance)
 	var elbow: Vector3 = shoulder + direction * along + bend * sqrt(maxf(upper_length * upper_length - along * along, 0.0))
 

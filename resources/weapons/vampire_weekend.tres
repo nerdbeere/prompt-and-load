@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "vampire_weekend"
+display_name = "Vampire Weekend"
+prompt_text = "blood red burst rifle that drinks"
+flavor_text = "Exsanguination, but make it fashion."
+fire_mode = "burst"
+sound = "revolver"
+damage = 26.0
+fire_rate = 10.0
+magazine_size = 18
+reload_time = 1.7
+spread = 0.9
+recoil_kick = 1.0
+headshot_multiplier = 1.8
+model = "long_pistol"
+quirk = "life_steal"
+element = "slag"
+color_primary = Color(0.549, 0.1098, 0.1725, 1)
+color_secondary = Color(0.1176, 0.0706, 0.0824, 1)
+color_accent = Color(0.851, 0.7059, 0.3529, 1)

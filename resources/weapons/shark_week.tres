@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "shark_week"
+display_name = "Shark Week"
+prompt_text = "launcher that shoots homing sharks"
+flavor_text = "They can smell fear. And lag."
+fire_mode = "semi"
+sound = "launcher"
+damage = 75.0
+fire_rate = 1.1
+magazine_size = 4
+reload_time = 2.2
+spread = 0.3
+recoil_kick = 5.0
+projectile_speed = 38.0
+blast_radius = 3.2
+impact = "none"
+headshot_multiplier = 1.2
+model = "scifi_launcher"
+ammo_model = "shark"
+flight = "homing"
+projectile_size = 1.8
+color_primary = Color(0.3098, 0.498, 0.5804, 1)
+color_secondary = Color(0.1412, 0.1922, 0.2275, 1)
+color_accent = Color(0.8745, 0.9137, 0.9255, 1)

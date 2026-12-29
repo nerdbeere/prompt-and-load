@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/forge_panel.gd" id="1"]
+
+[node name="ForgePanel" type="ColorRect"]
+script = ExtResource("1")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.05, 0.06, 0.8)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+layout_mode = 1
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+
+[node name="Column" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+custom_minimum_size = Vector2(620, 0)
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Center/Panel/Column"]
+layout_mode = 2
+text = "AI forge"
+theme_override_font_sizes/font_size = 26
+
+[node name="Status" type="Label" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+autowrap_mode = 2
+
+[node name="EndpointLabel" type="Label" parent="Center/Panel/Column"]
+layout_mode = 2
+text = "Endpoint (OpenAI compatible)"
+theme_override_font_sizes/font_size = 15
+
+[node name="Endpoint" type="LineEdit" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "https://api.openai.com/v1 or http://localhost:11434/v1"
+max_length = 400
+
+[node name="TokenLabel" type="Label" parent="Center/Panel/Column"]
+layout_mode = 2
+text = "Access token"
+theme_override_font_sizes/font_size = 15
+
+[node name="Token" type="LineEdit" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Leave empty if the server needs none"
+max_length = 400
+secret = true
+
+[node name="ModelLabel" type="Label" parent="Center/Panel/Column"]
+layout_mode = 2
+text = "Model"
+theme_override_font_sizes/font_size = 15
+
+[node name="Model" type="LineEdit" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Name of the model, as the provider writes it"
+max_length = 400
+
+[node name="Note" type="Label" parent="Center/Panel/Column"]
+layout_mode = 2
+text = "Only this computer talks to the AI. The token is stored in your own settings file and never sent to other players. Their prompts are sent to this endpoint."
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+autowrap_mode = 2
+
+[node name="Result" type="Label" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="Center/Panel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CloseButton" type="Button" parent="Center/Panel/Column/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Cancel"
+
+[node name="DefaultButton" type="Button" parent="Center/Panel/Column/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Use built-in"
+
+[node name="Space" type="Control" parent="Center/Panel/Column/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TestButton" type="Button" parent="Center/Panel/Column/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Test"
+
+[node name="SaveButton" type="Button" parent="Center/Panel/Column/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save"
+theme_type_variation = &"PrimaryButton"
+

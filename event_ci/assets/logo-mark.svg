@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="PATCH &amp; PLAY Logo Mark">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111829"/>
+      <stop offset="100%" stop-color="#090d16"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#142038"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6bffa8"/>
+      <stop offset="100%" stop-color="#22d970"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd15c"/>
+      <stop offset="100%" stop-color="#ff9900"/>
+    </linearGradient>
+    <pattern id="scanlines" width="4" height="10" patternUnits="userSpaceOnUse">
+      <rect width="4" height="3" fill="#000000" fill-opacity="0.22"/>
+    </pattern>
+  </defs>
+
+  <!-- Outer dark navy backdrop (safe for circular WhatsApp crop) -->
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+
+  <!-- Subtle outer CRT ring -->
+  <rect x="28" y="28" width="456" height="456" rx="76" fill="none" stroke="#23304d" stroke-width="6"/>
+
+  <!-- Retro CRT monitor bezel -->
+  <rect x="76" y="102" width="360" height="272" rx="34" fill="#1b2640" stroke="#31446b" stroke-width="6"/>
+
+  <!-- CRT inner screen -->
+  <rect x="100" y="126" width="312" height="210" rx="20" fill="url(#screen)" stroke="#080c14" stroke-width="5"/>
+
+  <!-- Subtle scanlines overlay -->
+  <rect x="100" y="126" width="312" height="210" rx="20" fill="url(#scanlines)"/>
+
+  <!-- Phosphor glow halo -->
+  <ellipse cx="206" cy="231" rx="76" ry="56" fill="#39ff88" fill-opacity="0.09"/>
+  <ellipse cx="326" cy="231" rx="64" ry="52" fill="#ffb020" fill-opacity="0.10"/>
+
+  <!-- Prompt chevron '>' (phosphor green) -->
+  <polygon points="134,178 164,178 218,231 164,284 134,284 188,231" fill="url(#green)"/>
+
+  <!-- Underscore cursor '_' (phosphor green) -->
+  <rect x="208" y="264" width="54" height="20" rx="3" fill="url(#green)"/>
+
+  <!-- Arcade Play triangle '▶' (warm amber) -->
+  <polygon points="292,176 376,231 292,286" fill="url(#amber)"/>
+  <!-- Pixel highlight notch on play icon -->
+  <polygon points="304,196 346,223 304,223" fill="#fff3c4" fill-opacity="0.28"/>
+
+  <!-- CRT bottom power LED + vent slots -->
+  <circle cx="386" cy="355" r="7" fill="#39ff88"/>
+  <rect x="122" y="351" width="28" height="8" rx="4" fill="#0d1424"/>
+  <rect x="158" y="351" width="28" height="8" rx="4" fill="#0d1424"/>
+  <rect x="194" y="351" width="28" height="8" rx="4" fill="#0d1424"/>
+
+  <!-- Monitor stand / LAN base -->
+  <rect x="218" y="374" width="76" height="22" fill="#172138"/>
+  <rect x="164" y="394" width="184" height="18" rx="8" fill="#23304d"/>
+</svg>

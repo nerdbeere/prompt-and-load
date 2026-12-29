@@ -14,6 +14,11 @@ const BODY_RADIUS: float = 0.38
 
 const TRACER_SPEED: float = 320.0
 const TRACER_LENGTH: float = 9.0
+## A beam is a white core in a coloured glow that burns out in place.
+const BEAM_TIME: float = 0.13
+const BEAM_CORE: float = 0.035
+const BEAM_GLOW: float = 0.1
+const BEAM_GLOW_OPACITY: float = 0.5
 const TRACER_POOL_SIZE: int = 128
 const PROJECTILE_POOL_SIZE: int = 96
 const TRAIL_INTERVAL: float = 0.03
@@ -79,6 +84,8 @@ class Tracer:
 	var travelled: float
 	var delay: float
 	var width: float
+	## Seconds a beam has left; 0 for tracers that fly.
+	var beam_left: float = 0.0
 
 
 var arena: MatchArena
@@ -489,17 +496,25 @@ func _show_hitscan(shooter_id: int, element: String, size: float, is_beam: bool,
 	if shooter == null:
 		return
 	var color: Color = _get_color(shooter.weapon, element)
-	var width: float = 0.022 * size * (2.6 if is_beam else 1.0)
+	if is_beam and element == "none":
+		color = Color.from_hsv(shooter.weapon.color_accent.h, 0.85, 1.0)
+	var width: float = 0.028 * size
 	for index: int in paths.size():
 		var path: PackedVector3Array = paths[index]
 		path[0] = shooter.get_muzzle_position()
 		var delay: float = 0.0
 		for corner: int in range(1, path.size()):
-			_show_tracer(path[corner - 1], path[corner], color, width, delay, is_beam)
+			if is_beam:
+				_show_beam(path[corner - 1], path[corner], Color.WHITE, BEAM_CORE * size, 1.0)
+				_show_beam(path[corner - 1], path[corner], color, BEAM_GLOW * size, BEAM_GLOW_OPACITY)
+			else:
+				_show_tracer(path[corner - 1], path[corner], color, width, delay)
 			delay += path[corner - 1].distance_to(path[corner]) / TRACER_SPEED
 			if corner < path.size() - 1:
 				arena.effects.bounce(path[corner], path[corner].direction_to(path[corner + 1]))
 		_show_surface_hit(surfaces[index], path[-1], normals[index], color)
+		if is_beam and surfaces[index] != Surface.NONE:
+			arena.effects.beam_end(path[-1], color)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -600,7 +615,7 @@ static func _get_color(weapon: WeaponData, element: String) -> Color:
 	return WeaponData.ELEMENT_COLORS[element] if element != "none" else weapon.color_accent.lerp(WeaponData.ELEMENT_COLORS["none"], 0.6)
 
 
-func _show_tracer(from: Vector3, to: Vector3, color: Color, width: float, delay: float, is_beam: bool) -> void:
+func _show_tracer(from: Vector3, to: Vector3, color: Color, width: float, delay: float) -> void:
 	var length: float = from.distance_to(to)
 	if length < 0.3:
 		return
@@ -609,22 +624,53 @@ func _show_tracer(from: Vector3, to: Vector3, color: Color, width: float, delay:
 	tracer.from = from
 	tracer.direction = (to - from) / length
 	tracer.length = length
-	# A beam is there at once, over its whole length.
-	tracer.travelled = length if is_beam else 0.0
+	tracer.travelled = 0.0
+	tracer.beam_left = 0.0
 	tracer.delay = delay
 	tracer.width = width
-	(tracer.mesh.material_override as StandardMaterial3D).albedo_color = color
-	(tracer.mesh.material_override as StandardMaterial3D).emission = color
+	_paint_tracer(tracer, color, 1.0)
 	tracer.mesh.visible = false
-	if is_beam:
-		tracer.mesh.visible = true
-		tracer.mesh.global_transform = Transform3D(_basis_facing(tracer.direction).scaled_local(Vector3(width, width, length)), (from + to) * 0.5)
-	else:
-		_step_tracer(tracer, 0.012)
+	_step_tracer(tracer, 0.012)
+
+
+func _show_beam(from: Vector3, to: Vector3, color: Color, width: float, opacity: float) -> void:
+	var length: float = from.distance_to(to)
+	if length < 0.1:
+		return
+	var tracer: Tracer = _tracers[_next_tracer]
+	_next_tracer = (_next_tracer + 1) % TRACER_POOL_SIZE
+	tracer.from = from
+	tracer.direction = (to - from) / length
+	tracer.length = length
+	tracer.delay = 0.0
+	tracer.width = width
+	tracer.beam_left = BEAM_TIME
+	_paint_tracer(tracer, color, opacity)
+	tracer.mesh.visible = true
+	_step_beam(tracer, 0.0)
+
+
+func _step_beam(tracer: Tracer, delta: float) -> void:
+	tracer.beam_left -= delta
+	if tracer.beam_left <= 0.0:
+		tracer.mesh.visible = false
+		return
+	var width: float = tracer.width * sqrt(tracer.beam_left / BEAM_TIME)
+	tracer.mesh.global_transform = Transform3D(_basis_facing(tracer.direction).scaled_local(Vector3(width, width, tracer.length)), tracer.from + tracer.direction * tracer.length * 0.5)
+
+
+static func _paint_tracer(tracer: Tracer, color: Color, opacity: float) -> void:
+	var material: StandardMaterial3D = tracer.mesh.material_override
+	material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED if opacity >= 1.0 else BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(color, opacity)
+	material.emission = color
 
 
 ## A streak that leaves the muzzle, travels, and shrinks into the point it hits.
 func _step_tracer(tracer: Tracer, delta: float) -> void:
+	if tracer.beam_left > 0.0:
+		_step_beam(tracer, delta)
+		return
 	if tracer.delay > 0.0:
 		tracer.delay -= delta
 		return

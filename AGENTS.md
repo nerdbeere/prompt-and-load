@@ -57,6 +57,8 @@
 - `art_source/` and `tools/` are not exported.
 
 - **Order matters on the host:** RPCs to yourself run at once, so a kill can swap the weapon in the middle of firing. Show and play a shot before telling the server about it.
+- **Death:** a dead character is a `Ragdoll`, simulated by every peer for itself. It works in metres and skeleton space, because the men's and women's rigs use different units.
+- **Close combat first:** `BLOOM`, `HIP_SPREAD` and `RANGES` keep long bursts and distant fights unrewarding. In the town, tall cover (`town_cover.tscn`) keeps the average free view around 14 m; check that no street can be seen from end to end after changing it.
 - **Sudden death:** `DeathCircle` closes in on the middle of the map in Team Deathmatch. Every peer runs it from its own round clock; only the server deals its damage.
 
 ### Brand

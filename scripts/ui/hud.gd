@@ -6,7 +6,7 @@ const MAX_FEED_LINES: int = 5
 const PIP_DONE: Color = Color("e8743b")
 const PIP_CURRENT: Color = Color("f4ead5")
 const PIP_AHEAD: Color = Color(0.1, 0.1, 0.11, 0.6)
-const LOW_HEALTH: float = 35.0
+const LOW_HEALTH: float = 50.0
 const BLOOD: Color = Color(0.72, 0.09, 0.09)
 const HEALTHY_COLOR: Color = Color("f4ead5")
 const HURT_COLOR: Color = Color("e5383b")
@@ -193,6 +193,7 @@ func _set_paused(paused: bool) -> void:
 
 func _show_health(health: float) -> void:
 	_health.text = str(ceili(health))
+	_health_bar.max_value = Player.MAX_HEALTH
 	_health_bar.value = health
 	var color: Color = HURT_COLOR if health <= LOW_HEALTH else HEALTHY_COLOR
 	_health.add_theme_color_override("font_color", color)
@@ -212,7 +213,7 @@ func _show_weapon(weapon: WeaponData) -> void:
 	_weapon_box.visible = not _player.is_spectating()
 	_weapon_name.text = weapon.display_name
 	_weapon_name.add_theme_color_override("font_color", WeaponData.RARITY_COLORS[weapon.get_rarity()])
-	_prompt_text.text = "“%s”" % weapon.prompt_text
+	_prompt_text.text = "by %s  ·  “%s”" % [weapon.maker, weapon.prompt_text]
 	_ammo_row.visible = not weapon.is_melee()
 	var is_swapped: bool = _player.slot == Player.Slot.MELEE
 	var ladder_weapon: WeaponData = WeaponMaster.weapon_ladder[WeaponMaster.player_tiers.get(_player.peer_id, 0)]
@@ -226,7 +227,7 @@ func _show_weapon(weapon: WeaponData) -> void:
 ## Introduces a weapon: what it is, what it does, what it costs and what it thinks of itself.
 func _show_card(weapon: WeaponData, duration: float = CARD_TIME) -> void:
 	var color: Color = WeaponData.RARITY_COLORS[weapon.get_rarity()]
-	_card_rarity.text = WeaponData.RARITIES[weapon.get_rarity()]
+	_card_rarity.text = "%s, made by %s" % [WeaponData.RARITIES[weapon.get_rarity()], weapon.maker]
 	_card_rarity.add_theme_color_override("font_color", color)
 	_card_name.text = weapon.display_name
 	_card_name.add_theme_color_override("font_color", color)

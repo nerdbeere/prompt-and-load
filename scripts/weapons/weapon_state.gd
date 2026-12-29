@@ -89,4 +89,6 @@ func refund(shots: int) -> void:
 ## Cone half-angle in degrees for the next shot.
 func get_spread(aiming: bool) -> float:
 	var spread: float = weapon.get_spread(aiming)
-	return spread * lerpf(1.6, 0.1, heat) if weapon.quirk == "steadies" else spread
+	if weapon.quirk == "steadies":
+		return spread * lerpf(1.6, 0.1, heat)
+	return spread + WeaponData.BLOOM[weapon.fire_mode] * heat * (WeaponData.AIMED_SPREAD if aiming else 1.0)

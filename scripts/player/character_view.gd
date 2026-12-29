@@ -3,7 +3,6 @@ extends Node3D
 ## Third-person body: a Quaternius character that runs with its legs while its arms keep aiming.
 
 const AIM_CLIP: String = "Idle_Gun_Pointing"
-const DEATH_CLIP: String = "Death"
 const STATUS_TINTS: Dictionary[int, Color] = {
 	StatusEffects.Flag.FROZEN: Color(0.6, 0.92, 1.0, 0.75), StatusEffects.Flag.BURNING: Color(1.0, 0.4, 0.1, 0.35),
 	StatusEffects.Flag.SLAGGED: Color(0.65, 0.3, 1.0, 0.4), StatusEffects.Flag.CORRODED: Color(0.5, 0.95, 0.2, 0.32),
@@ -26,6 +25,7 @@ var _skeleton: Skeleton3D
 var _animation_player: AnimationPlayer
 var _tree: AnimationTree
 var _ik: ArmIk = ArmIk.new()
+var _ragdoll: Ragdoll = Ragdoll.new()
 var _flash_material: StandardMaterial3D = StandardMaterial3D.new()
 var _flash_tween: Tween
 var _status_tint: Color = Color.TRANSPARENT
@@ -55,6 +55,7 @@ func build(character_scene: PackedScene, animator: WeaponAnimator) -> void:
 	_ik.learn_grip(_skeleton, model)
 	_ik.animator = animator
 	_skeleton.add_child(_ik)
+	_skeleton.add_child(_ragdoll)
 	_build_animation_tree(model)
 
 	_flash_material.albedo_color = Color.TRANSPARENT
@@ -62,6 +63,8 @@ func build(character_scene: PackedScene, animator: WeaponAnimator) -> void:
 	_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	for part: MeshInstance3D in _skeleton.find_children("*", "MeshInstance3D"):
 		part.material_overlay = _flash_material
+		# A falling body leaves the bounds of its standing self.
+		part.extra_cull_margin = 4.0
 
 
 func update_pose(delta: float, local_velocity: Vector3) -> void:
@@ -100,12 +103,17 @@ func pop_head() -> void:
 
 
 func set_alive(alive: bool) -> void:
-	if alive and _head != null:
-		_head.visible = true
+	if alive:
+		_ragdoll.stop()
+		if _head != null:
+			_head.visible = true
 	_tree.active = alive
 	_ik.active = alive
-	if not alive:
-		_animation_player.play(DEATH_CLIP)
+
+
+## Drops the body where it stands. See Ragdoll.start.
+func collapse(velocity: Vector3, push: Vector3) -> void:
+	_ragdoll.start(velocity, push)
 
 
 func _build_animation_tree(model: Node3D) -> void:

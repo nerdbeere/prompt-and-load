@@ -36,7 +36,7 @@ func show_weapon(weapon: WeaponData) -> void:
 	_name.text = weapon.display_name
 	_name.add_theme_color_override("font_color", WeaponData.RARITY_COLORS[rarity])
 	var amount: String = "melee" if weapon.is_melee() else "%d rounds" % weapon.magazine_size
-	_summary.text = "\n".join(["%s, %s" % [WeaponData.RARITIES[rarity], amount]] + weapon.describe() + weapon.get_drawbacks())
+	_summary.text = "\n".join(["%s, %s" % [WeaponData.RARITIES[rarity], amount], "Made by %s" % weapon.maker] + weapon.describe() + weapon.get_drawbacks())
 	_flavor.text = weapon.flavor_text
 	var tween: Tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_damage, "value", weapon.damage * weapon.pellets / FULL_DAMAGE, 0.4)

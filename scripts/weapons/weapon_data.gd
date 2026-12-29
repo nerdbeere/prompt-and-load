@@ -36,10 +36,10 @@ const LIMITS: Dictionary[String, Vector2] = {
 const MAX_PELLETS: int = 14
 ## Metres until a weapon starts to lose its punch, by sound because that tells the kind of weapon.
 const RANGES: Dictionary[String, float] = {
-	"pistol": 32.0, "revolver": 45.0, "smg": 26.0, "rifle": 55.0, "shotgun": 13.0, "sniper": 200.0,
-	"laser": 45.0, "plasma": 42.0, "launcher": 55.0, "melee": 4.0,
+	"pistol": 22.0, "revolver": 30.0, "smg": 17.0, "rifle": 34.0, "shotgun": 12.0, "sniper": 95.0,
+	"laser": 28.0, "plasma": 28.0, "launcher": 40.0, "melee": 4.0,
 }
-const MAX_PELLET_RANGE: float = 15.0
+const MAX_PELLET_RANGE: float = 13.0
 ## Shots that find their own way have to be fired from closer.
 const HOMING_RANGE_FACTOR: float = 0.6
 ## Damage left at twice the range and beyond.
@@ -57,6 +57,15 @@ const FAIR_MELEE_POWER: float = 190.0
 ## Beyond this many times the fair power, damage itself is squeezed as well.
 const SQUEEZE_FROM: float = 2.0
 const SLOWEST: float = 0.68
+## Enough for somebody at full health.
+const ONE_HIT_KILL: float = 150.0
+## Degrees added by firing without a pause. Letting go for a moment brings the aim back, so long
+## bursts belong at close range.
+const BLOOM: Dictionary[String, float] = {
+	"semi": 1.4, "auto": 2.6, "burst": 1.6, "shotgun": 1.0, "charge": 0.0, "spinup": 2.2, "beam": 1.1, "melee": 0.0,
+}
+## Degrees added when a weapon is not aimed down its sights.
+const HIP_SPREAD: float = 0.7
 ## Slower than this and a weapon is a chore, however funny.
 const MIN_DPS: float = 45.0
 const MIN_MELEE_DAMAGE: float = 34.0
@@ -77,6 +86,8 @@ const MAX_QUIPS: int = 4
 @export var id: String = ""
 @export var display_name: String = "Weapon"
 @export var prompt_text: String = ""
+## Who came up with it.
+@export var maker: String = "Prompt & Load"
 ## The red line on the weapon card.
 @export var flavor_text: String = ""
 ## What a talking weapon says.
@@ -163,7 +174,7 @@ func get_zoom() -> float:
 func get_spread(aiming: bool) -> float:
 	if is_scoped():
 		return spread if aiming else spread + UNSCOPED_SPREAD
-	return spread * AIMED_SPREAD if aiming else spread
+	return spread * AIMED_SPREAD if aiming else spread + HIP_SPREAD
 
 
 ## Damage factor for a shot that travelled this far.
@@ -176,7 +187,7 @@ func get_summary() -> String:
 	var hit: String = "%d×%d" % [pellets, roundi(damage)] if pellets > 1 else str(roundi(damage))
 	if is_melee():
 		return "%s damage · %.1f swings a second" % [hit, fire_rate]
-	var reach_text: String = "any range" if effective_range > 100.0 else "%d m range" % roundi(effective_range)
+	var reach_text: String = "%d m range" % roundi(effective_range)
 	return "%s damage · %.1f a second · %d rounds · %s" % [hit, fire_rate, magazine_size, reach_text]
 
 
@@ -243,6 +254,7 @@ func sanitize() -> void:
 	if display_name.is_empty():
 		display_name = "Unnamed Weapon"
 	prompt_text = prompt_text.left(MAX_PROMPT_LENGTH)
+	maker = maker.strip_escapes().strip_edges().left(MAX_NAME_LENGTH)
 	flavor_text = flavor_text.strip_escapes().strip_edges().left(MAX_FLAVOR_LENGTH)
 	fire_mode = _pick(fire_mode, FIRE_MODES, "semi")
 	flight = _pick(flight, FLIGHTS, "straight")
@@ -325,12 +337,12 @@ func get_power() -> float:
 	if fire_mode == "burst":
 		# Half of the time is the pause between two bursts.
 		power *= 0.6
-	if hit >= 100.0 and not is_melee():
+	if hit >= ONE_HIT_KILL and not is_melee():
 		# One hit, one kill.
 		power *= 1.5
 	for pick: String in [flight, impact, element, quirk]:
 		power *= POWER_FACTORS.get(pick, 1.0)
-	return power if is_melee() else power * clampf(effective_range / 45.0, 0.6, 1.1)
+	return power if is_melee() else power * clampf(effective_range / 28.0, 0.6, 1.15)
 
 
 func _sanitize_melee(library: WeaponLibrary) -> void:

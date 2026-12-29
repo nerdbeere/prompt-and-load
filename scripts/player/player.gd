@@ -19,7 +19,7 @@ signal damage_taken(source: Vector3, amount: float)
 enum Slot { GUN, MELEE }
 
 const EYE_HEIGHT: Vector3 = Vector3(0.0, 1.62, 0.0)
-const MAX_HEALTH: float = 100.0
+const MAX_HEALTH: float = 150.0
 const RESPAWN_TIME: float = 2.0
 const KILL_HEIGHT: float = -15.0
 
@@ -281,12 +281,11 @@ func _process(delta: float) -> void:
 
 	var local_velocity: Vector3 = velocity.rotated(Vector3.UP, -view.x)
 	var grounded: bool = _was_grounded if _is_local else absf(velocity.y) < 2.5
-	if not _is_local:
+	if not _is_local and alive:
 		_character.global_position = feet
-		if alive:
-			_character.rotation.y = view.x
-			_character.update_pose(delta, local_velocity)
-			_show_status_particles(delta, feet)
+		_character.rotation.y = view.x
+		_character.update_pose(delta, local_velocity)
+		_show_status_particles(delta, feet)
 	_weapon_mount.animate(delta, look_delta, local_velocity, grounded, aim_amount, _sprint_amount)
 	_muzzle_light.light_energy = move_toward(_muzzle_light.light_energy, 0.0, delta * 45.0)
 	_muzzle_light.visible = _muzzle_light.light_energy > 0.0
@@ -394,9 +393,10 @@ func _walk_target(delta: float) -> void:
 
 
 func _local_tick(delta: float) -> void:
+	# The dead still fall, or their view would hang in the air.
+	_move(delta)
 	if not alive:
 		return
-	_move(delta)
 	if not _is_released():
 		return
 	_pose_countdown -= 1
@@ -780,8 +780,17 @@ func apply_damage(amount: float, shot: Shot, source: Vector3, point: Vector3, is
 	_status.clear()
 	status_flags = 0
 	for peer: int in WeaponMaster.ready_peers:
-		_die.rpc_id(peer, is_headshot)
+		_die.rpc_id(peer, is_headshot, _get_fall_push(amount, shot, source, point))
 	WeaponMaster.register_kill(attacker_id, peer_id, shot, is_headshot)
+
+
+## Away from where the damage came from; hard hits throw further.
+static func _get_fall_push(amount: float, shot: Shot, source: Vector3, point: Vector3) -> Vector3:
+	if shot == null:
+		return Vector3.ZERO
+	var direction: Vector3 = source.direction_to(point)
+	var lift: float = 0.7 if shot.blast_radius > 0.0 else 0.2
+	return (direction + Vector3.UP * lift).normalized() * Ragdoll.FORCE * clampf(amount / 60.0, 0.7, 2.2)
 
 
 ## Server only.
@@ -847,9 +856,11 @@ func _fly_target(delta: float) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _die(is_headshot: bool) -> void:
+func _die(is_headshot: bool, push_: Vector3) -> void:
 	_play_sound(&"death", -2.0)
 	_set_alive(false)
+	if not _is_local:
+		_character.collapse(velocity, push_)
 	if is_headshot and not _is_local:
 		_character.pop_head()
 		arena.effects.head_pop(global_position + ShotSimulator.HEAD_CENTER)

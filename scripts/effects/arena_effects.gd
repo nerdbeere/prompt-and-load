@@ -85,6 +85,12 @@ func head_pop(point: Vector3) -> void:
 	Sfx.play_at(&"head_pop", point, 4.0)
 
 
+## Where a beam burns into something.
+func beam_end(point: Vector3, color: Color) -> void:
+	_puff(point, Vector3.ZERO, Color(color, 0.8), 0.14, 0.1, 1.0)
+	_puff(point, Vector3.ZERO, Color(1.0, 1.0, 1.0, 0.95), 0.07, 0.08, 1.0)
+
+
 func bounce(point: Vector3, direction: Vector3) -> void:
 	for index: int in 4:
 		_chunk(point, (direction + _random_direction() * 0.6) * randf_range(2.0, 5.0), SPARK, 0.022, 0.25)

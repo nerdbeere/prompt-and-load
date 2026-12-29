@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/game/town_cover.tscn" id="town_cover"]
 [ext_resource type="PackedScene" path="res://scenes/game/town_hall.tscn" id="town_hall"]
 [ext_resource type="PackedScene" path="res://assets/models/town/barn.scn" id="p_barn"]
 [ext_resource type="PackedScene" path="res://assets/models/town/birch.scn" id="p_birch"]
@@ -27,15 +28,12 @@
 [ext_resource type="PackedScene" path="res://assets/models/town/rock_red_1.scn" id="p_rock_red_1"]
 [ext_resource type="PackedScene" path="res://assets/models/town/rock_red_2.scn" id="p_rock_red_2"]
 [ext_resource type="PackedScene" path="res://assets/models/town/rock_red_3.scn" id="p_rock_red_3"]
-[ext_resource type="PackedScene" path="res://assets/models/town/sandbags.scn" id="p_sandbags"]
 [ext_resource type="PackedScene" path="res://assets/models/town/silo.scn" id="p_silo"]
-[ext_resource type="PackedScene" path="res://assets/models/town/sports_car.scn" id="p_sports_car"]
 [ext_resource type="PackedScene" path="res://assets/models/town/street_light.scn" id="p_street_light"]
 [ext_resource type="PackedScene" path="res://assets/models/town/structure_1.scn" id="p_structure_1"]
 [ext_resource type="PackedScene" path="res://assets/models/town/structure_2.scn" id="p_structure_2"]
 [ext_resource type="PackedScene" path="res://assets/models/town/structure_3.scn" id="p_structure_3"]
 [ext_resource type="PackedScene" path="res://assets/models/town/suv.scn" id="p_suv"]
-[ext_resource type="PackedScene" path="res://assets/models/town/taxi.scn" id="p_taxi"]
 [ext_resource type="PackedScene" path="res://assets/models/town/tent.scn" id="p_tent"]
 [ext_resource type="PackedScene" path="res://assets/models/town/town_house_brick.scn" id="p_town_house_brick"]
 [ext_resource type="PackedScene" path="res://assets/models/town/town_house_large.scn" id="p_town_house_large"]
@@ -981,30 +979,6 @@ transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 17.4
 [node name="StreetLight6" parent="Streets" instance=ExtResource("p_street_light")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, 17.400, 0.035, 36.000)
 
-[node name="Suv1" parent="Streets" instance=ExtResource("p_suv")]
-transform = Transform3D(0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, 0.99863, -14.600, 0.035, -28.000)
-
-[node name="Taxi1" parent="Streets" instance=ExtResource("p_taxi")]
-transform = Transform3D(0.00000, 0, 1.00000, 0, 1, 0, -1.00000, 0, 0.00000, -3.500, 0.035, 14.600)
-
-[node name="PoliceCar1" parent="Streets" instance=ExtResource("p_police_car")]
-transform = Transform3D(-0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, -0.08716, 29.000, 0.035, -15.400)
-
-[node name="SportsCar1" parent="Streets" instance=ExtResource("p_sports_car")]
-transform = Transform3D(-0.03490, 0, -0.99939, 0, 1, 0, 0.99939, 0, -0.03490, -30.000, 0.035, 15.600)
-
-[node name="Pickup1" parent="Streets" instance=ExtResource("p_pickup")]
-transform = Transform3D(0.99939, 0, 0.03490, 0, 1, 0, -0.03490, 0, 0.99939, 13.400, 0.035, 27.000)
-
-[node name="Sandbags1" parent="Streets" instance=ExtResource("p_sandbags")]
-transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, 24.000, 0.035, 14.600)
-
-[node name="Sandbags2" parent="Streets" instance=ExtResource("p_sandbags")]
-transform = Transform3D(0.99619, 0, 0.08716, 0, 1, 0, -0.08716, 0, 0.99619, -14.400, 0.035, 34.000)
-
-[node name="Sandbags3" parent="Streets" instance=ExtResource("p_sandbags")]
-transform = Transform3D(1.00000, 0, 0.00000, 0, 1, 0, -0.00000, 0, 1.00000, 14.600, 0.035, -33.000)
-
 [node name="Skyline" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.035, 0)
 
@@ -1526,6 +1500,8 @@ transform = Transform3D(-0.00000, 0, -1.00000, 0, 1, 0, 1.00000, 0, -0.00000, 43
 
 [node name="TownHall" parent="." instance=ExtResource("town_hall")]
 
+[node name="TownCover" parent="." instance=ExtResource("town_cover")]
+
 [node name="SpawnPoints" type="Node3D" parent="."]
 
 [node name="Spawn1" type="Marker3D" parent="SpawnPoints"]
@@ -1559,7 +1535,7 @@ transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.05
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.05, 10.8)
 
 [node name="Spawn11" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(-0.20294, 0, 0.97919, 0, 1, 0, -0.97919, 0, -0.20294, 19.3, 0.05, -4)
+transform = Transform3D(0.01042, 0.0, 0.99995, 0.0, 1.0, 0.0, -0.99995, 0.0, 0.01042, 19.2, 0.05, 0.2)
 
 [node name="Spawn12" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(-0.25997, 0, 0.96562, 0, 1, 0, -0.96562, 0, -0.25997, 39, 0.05, -10.5)
@@ -1571,7 +1547,7 @@ transform = Transform3D(0.71177, 0, -0.70241, 0, 1, 0, 0.70241, 0, 0.71177, -37.
 transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, -20, 0.05, 20)
 
 [node name="Spawn15" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(0.98257, 0, -0.18589, 0, 1, 0, 0.18589, 0, 0.98257, -7, 0.05, 37)
+transform = Transform3D(0.99873, 0.0, -0.05044, 0.0, 1.0, 0.0, 0.05044, 0.0, 0.99873, -2.0, 0.05, 39.6)
 
 [node name="Spawn16" type="Marker3D" parent="SpawnPoints"]
 transform = Transform3D(0.92848, 0, 0.37139, 0, 1, 0, -0.37139, 0, 0.92848, 8, 0.05, 20)
@@ -1580,10 +1556,7 @@ transform = Transform3D(0.92848, 0, 0.37139, 0, 1, 0, -0.37139, 0, 0.92848, 8, 0
 transform = Transform3D(0.88235, 0, 0.47059, 0, 1, 0, -0.47059, 0, 0.88235, 20, 0.05, 37.5)
 
 [node name="Spawn18" type="Marker3D" parent="SpawnPoints"]
-transform = Transform3D(0.46575, 0, 0.88492, 0, 1, 0, -0.88492, 0, 0.46575, 38, 0.05, 20)
-
-[node name="SandbagsWest" parent="Streets" instance=ExtResource("p_sandbags")]
-transform = Transform3D(0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, 0.17365, -24, 0.035, -14.6)
+transform = Transform3D(0.56963, 0.0, 0.8219, 0.0, 1.0, 0.0, -0.8219, 0.0, 0.56963, 40.4, 0.05, 28.0)
 
 [node name="TeamSpawns" type="Node3D" parent="."]
 

@@ -199,6 +199,7 @@ static func create_random() -> WeaponData:
 	var prompt: String = create_random_prompt()
 	var weapon: WeaponData = parse_locally(prompt)
 	weapon.id = "random_%08x" % prompt.hash()
+	weapon.maker = "pure chance"
 	weapon.prompt_text = prompt
 	weapon.display_name = "%s %s" % [prompt.get_slice(" ", 0).capitalize(), NOUNS.pick_random()]
 	weapon.sanitize()

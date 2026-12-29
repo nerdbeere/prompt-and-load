@@ -58,77 +58,77 @@ albedo_texture = ExtResource("tex_logo_wordmark")
 roughness = 1.0
 metallic_specular = 0.1
 
-[sub_resource type="BoxMesh" id="mesh_24p000_0p500_15p000"]
-size = Vector3(24.0, 0.5, 15.0)
+[sub_resource type="BoxMesh" id="mesh_30p000_0p500_19p000"]
+size = Vector3(30.0, 0.5, 19.0)
 
-[sub_resource type="BoxShape3D" id="shape_24p000_0p500_15p000"]
-size = Vector3(24.0, 0.5, 15.0)
+[sub_resource type="BoxShape3D" id="shape_30p000_0p500_19p000"]
+size = Vector3(30.0, 0.5, 19.0)
 
-[sub_resource type="BoxMesh" id="mesh_25p200_4p300_0p600"]
-size = Vector3(25.2, 4.300000000000001, 0.6)
+[sub_resource type="BoxMesh" id="mesh_31p200_4p300_0p600"]
+size = Vector3(31.2, 4.300000000000001, 0.6)
 
-[sub_resource type="BoxShape3D" id="shape_25p200_4p300_0p600"]
-size = Vector3(25.2, 4.300000000000001, 0.6)
+[sub_resource type="BoxShape3D" id="shape_31p200_4p300_0p600"]
+size = Vector3(31.2, 4.300000000000001, 0.6)
 
-[sub_resource type="BoxMesh" id="mesh_0p600_4p300_15p000"]
-size = Vector3(0.6, 4.300000000000001, 15.0)
+[sub_resource type="BoxMesh" id="mesh_0p600_4p300_19p000"]
+size = Vector3(0.6, 4.300000000000001, 19.0)
 
-[sub_resource type="BoxShape3D" id="shape_0p600_4p300_15p000"]
-size = Vector3(0.6, 4.300000000000001, 15.0)
+[sub_resource type="BoxShape3D" id="shape_0p600_4p300_19p000"]
+size = Vector3(0.6, 4.300000000000001, 19.0)
 
-[sub_resource type="BoxMesh" id="mesh_34p400_0p400_5p200"]
-size = Vector3(34.400000000000006, 0.4, 5.199999999999999)
+[sub_resource type="BoxMesh" id="mesh_40p400_0p400_5p200"]
+size = Vector3(40.400000000000006, 0.4, 5.199999999999999)
 
-[sub_resource type="BoxShape3D" id="shape_34p400_0p400_5p200"]
-size = Vector3(34.400000000000006, 0.4, 5.199999999999999)
+[sub_resource type="BoxShape3D" id="shape_40p400_0p400_5p200"]
+size = Vector3(40.400000000000006, 0.4, 5.199999999999999)
 
-[sub_resource type="BoxMesh" id="mesh_5p200_0p400_15p000"]
-size = Vector3(5.200000000000003, 0.4, 15.0)
+[sub_resource type="BoxMesh" id="mesh_5p200_0p400_19p000"]
+size = Vector3(5.200000000000003, 0.4, 19.0)
 
-[sub_resource type="BoxShape3D" id="shape_5p200_0p400_15p000"]
-size = Vector3(5.200000000000003, 0.4, 15.0)
+[sub_resource type="BoxShape3D" id="shape_5p200_0p400_19p000"]
+size = Vector3(5.200000000000003, 0.4, 19.0)
 
-[sub_resource type="BoxMesh" id="mesh_24p700_0p500_0p300"]
-size = Vector3(24.7, 0.5, 0.3)
+[sub_resource type="BoxMesh" id="mesh_30p700_0p500_0p300"]
+size = Vector3(30.7, 0.5, 0.3)
 
-[sub_resource type="BoxShape3D" id="shape_24p700_0p500_0p300"]
-size = Vector3(24.7, 0.5, 0.3)
+[sub_resource type="BoxShape3D" id="shape_30p700_0p500_0p300"]
+size = Vector3(30.7, 0.5, 0.3)
 
-[sub_resource type="BoxMesh" id="mesh_0p300_0p500_15p100"]
-size = Vector3(0.3, 0.5, 15.1)
+[sub_resource type="BoxMesh" id="mesh_0p300_0p500_19p100"]
+size = Vector3(0.3, 0.5, 19.1)
 
-[sub_resource type="BoxShape3D" id="shape_0p300_0p500_15p100"]
-size = Vector3(0.3, 0.5, 15.1)
+[sub_resource type="BoxShape3D" id="shape_0p300_0p500_19p100"]
+size = Vector3(0.3, 0.5, 19.1)
 
-[sub_resource type="BoxMesh" id="mesh_24p700_10p000_0p300"]
-size = Vector3(24.7, 10, 0.3)
+[sub_resource type="BoxMesh" id="mesh_30p700_10p000_0p300"]
+size = Vector3(30.7, 10, 0.3)
 
-[sub_resource type="BoxShape3D" id="shape_24p700_10p000_0p300"]
-size = Vector3(24.7, 10, 0.3)
+[sub_resource type="BoxShape3D" id="shape_30p700_10p000_0p300"]
+size = Vector3(30.7, 10, 0.3)
 
-[sub_resource type="BoxMesh" id="mesh_0p300_10p000_15p100"]
-size = Vector3(0.3, 10, 15.1)
+[sub_resource type="BoxMesh" id="mesh_0p300_10p000_19p100"]
+size = Vector3(0.3, 10, 19.1)
 
-[sub_resource type="BoxShape3D" id="shape_0p300_10p000_15p100"]
-size = Vector3(0.3, 10, 15.1)
+[sub_resource type="BoxShape3D" id="shape_0p300_10p000_19p100"]
+size = Vector3(0.3, 10, 19.1)
 
-[sub_resource type="BoxMesh" id="mesh_35p600_9p600_0p600"]
-size = Vector3(35.60000000000001, 9.6, 0.6)
+[sub_resource type="BoxMesh" id="mesh_41p600_9p600_0p600"]
+size = Vector3(41.60000000000001, 9.6, 0.6)
 
-[sub_resource type="BoxShape3D" id="shape_35p600_9p600_0p600"]
-size = Vector3(35.60000000000001, 9.6, 0.6)
+[sub_resource type="BoxShape3D" id="shape_41p600_9p600_0p600"]
+size = Vector3(41.60000000000001, 9.6, 0.6)
 
-[sub_resource type="BoxMesh" id="mesh_0p600_9p600_25p400"]
-size = Vector3(0.6, 9.6, 25.4)
+[sub_resource type="BoxMesh" id="mesh_0p600_9p600_29p400"]
+size = Vector3(0.6, 9.6, 29.4)
 
-[sub_resource type="BoxShape3D" id="shape_0p600_9p600_25p400"]
-size = Vector3(0.6, 9.6, 25.4)
+[sub_resource type="BoxShape3D" id="shape_0p600_9p600_29p400"]
+size = Vector3(0.6, 9.6, 29.4)
 
-[sub_resource type="BoxMesh" id="mesh_0p250_0p020_14p980"]
-size = Vector3(0.25, 0.02, 14.98)
+[sub_resource type="BoxMesh" id="mesh_0p250_0p020_18p980"]
+size = Vector3(0.25, 0.02, 18.98)
 
-[sub_resource type="BoxShape3D" id="shape_0p250_0p020_14p980"]
-size = Vector3(0.25, 0.02, 14.98)
+[sub_resource type="BoxShape3D" id="shape_0p250_0p020_18p980"]
+size = Vector3(0.25, 0.02, 18.98)
 
 [sub_resource type="BoxMesh" id="mesh_2p400_0p500_0p600"]
 size = Vector3(2.4, 0.5, 0.6)
@@ -148,11 +148,11 @@ size = Vector3(2.9, 0.4, 2.9)
 [sub_resource type="BoxShape3D" id="shape_2p900_0p400_2p900"]
 size = Vector3(2.9, 0.4, 2.9)
 
-[sub_resource type="BoxMesh" id="mesh_1p000_2p500_4p600"]
-size = Vector3(1.0, 2.5, 4.6)
+[sub_resource type="BoxMesh" id="mesh_1p000_2p500_5p600"]
+size = Vector3(1.0, 2.5, 5.6)
 
-[sub_resource type="BoxShape3D" id="shape_1p000_2p500_4p600"]
-size = Vector3(1.0, 2.5, 4.6)
+[sub_resource type="BoxShape3D" id="shape_1p000_2p500_5p600"]
+size = Vector3(1.0, 2.5, 5.6)
 
 [sub_resource type="BoxMesh" id="mesh_1p500_1p200_1p500"]
 size = Vector3(1.5, 1.2, 1.5)
@@ -166,11 +166,17 @@ size = Vector3(1.0, 3.0, 1.0)
 [sub_resource type="BoxShape3D" id="shape_1p000_3p000_1p000"]
 size = Vector3(1.0, 3.0, 1.0)
 
-[sub_resource type="BoxMesh" id="mesh_0p700_1p100_2p600"]
-size = Vector3(0.7, 1.1, 2.6)
+[sub_resource type="BoxMesh" id="mesh_0p700_1p100_2p800"]
+size = Vector3(0.7, 1.1, 2.8)
 
-[sub_resource type="BoxShape3D" id="shape_0p700_1p100_2p600"]
-size = Vector3(0.7, 1.1, 2.6)
+[sub_resource type="BoxShape3D" id="shape_0p700_1p100_2p800"]
+size = Vector3(0.7, 1.1, 2.8)
+
+[sub_resource type="BoxMesh" id="mesh_2p600_1p100_0p700"]
+size = Vector3(2.6, 1.1, 0.7)
+
+[sub_resource type="BoxShape3D" id="shape_2p600_1p100_0p700"]
+size = Vector3(2.6, 1.1, 0.7)
 
 [sub_resource type="QuadMesh" id="quad_9p0_1p313"]
 size = Vector2(9.0, 1.313)
@@ -185,131 +191,131 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Floor"]
-mesh = SubResource("mesh_24p000_0p500_15p000")
+mesh = SubResource("mesh_30p000_0p500_19p000")
 surface_material_override/0 = SubResource("mat_8d8a82")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Floor"]
-shape = SubResource("shape_24p000_0p500_15p000")
+shape = SubResource("shape_30p000_0p500_19p000")
 
 [node name="Block2" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.65, -7.8)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.65, -9.8)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block2"]
-mesh = SubResource("mesh_25p200_4p300_0p600")
+mesh = SubResource("mesh_31p200_4p300_0p600")
 surface_material_override/0 = SubResource("mat_6f7378")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block2"]
-shape = SubResource("shape_25p200_4p300_0p600")
+shape = SubResource("shape_31p200_4p300_0p600")
 
 [node name="Block3" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -12.3, 1.65, 0.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -15.3, 1.65, 0.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block3"]
-mesh = SubResource("mesh_0p600_4p300_15p000")
+mesh = SubResource("mesh_0p600_4p300_19p000")
 surface_material_override/0 = SubResource("mat_6f7378")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block3"]
-shape = SubResource("shape_0p600_4p300_15p000")
+shape = SubResource("shape_0p600_4p300_19p000")
 
 [node name="Block4" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.0, -10.1)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.0, -12.1)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block4"]
-mesh = SubResource("mesh_34p400_0p400_5p200")
+mesh = SubResource("mesh_40p400_0p400_5p200")
 surface_material_override/0 = SubResource("mat_45484d")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block4"]
-shape = SubResource("shape_34p400_0p400_5p200")
+shape = SubResource("shape_40p400_0p400_5p200")
 
 [node name="Block5" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -14.6, 4.0, 0.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -17.6, 4.0, 0.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block5"]
-mesh = SubResource("mesh_5p200_0p400_15p000")
+mesh = SubResource("mesh_5p200_0p400_19p000")
 surface_material_override/0 = SubResource("mat_45484d")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block5"]
-shape = SubResource("shape_5p200_0p400_15p000")
+shape = SubResource("shape_5p200_0p400_19p000")
 
 [node name="Block6" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.45, -7.7)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.45, -9.7)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block6"]
-mesh = SubResource("mesh_24p700_0p500_0p300")
+mesh = SubResource("mesh_30p700_0p500_0p300")
 surface_material_override/0 = SubResource("mat_d9652f")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block6"]
-shape = SubResource("shape_24p700_0p500_0p300")
+shape = SubResource("shape_30p700_0p500_0p300")
 
 [node name="Block7" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -12.2, 4.45, 0.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -15.2, 4.45, 0.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block7"]
-mesh = SubResource("mesh_0p300_0p500_15p100")
+mesh = SubResource("mesh_0p300_0p500_19p100")
 surface_material_override/0 = SubResource("mat_d9652f")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block7"]
-shape = SubResource("shape_0p300_0p500_15p100")
+shape = SubResource("shape_0p300_0p500_19p100")
 
 [node name="Block8" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 9.2, -7.7)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 9.2, -9.7)
 collision_layer = 4
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block8"]
-shape = SubResource("shape_24p700_10p000_0p300")
+shape = SubResource("shape_30p700_10p000_0p300")
 
 [node name="Block9" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -12.2, 9.2, 0.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -15.2, 9.2, 0.0)
 collision_layer = 4
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block9"]
-shape = SubResource("shape_0p300_10p000_15p100")
+shape = SubResource("shape_0p300_10p000_19p100")
 
 [node name="Block10" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.8, -13.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.8, -15.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block10"]
-mesh = SubResource("mesh_35p600_9p600_0p600")
+mesh = SubResource("mesh_41p600_9p600_0p600")
 surface_material_override/0 = SubResource("mat_6f7378")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block10"]
-shape = SubResource("shape_35p600_9p600_0p600")
+shape = SubResource("shape_41p600_9p600_0p600")
 
 [node name="Block11" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -17.5, 4.8, 0.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -20.5, 4.8, 0.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block11"]
-mesh = SubResource("mesh_0p600_9p600_25p400")
+mesh = SubResource("mesh_0p600_9p600_29p400")
 surface_material_override/0 = SubResource("mat_6f7378")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block11"]
-shape = SubResource("shape_0p600_9p600_25p400")
+shape = SubResource("shape_0p600_9p600_29p400")
 
 [node name="Block12" type="MeshInstance3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -9.4, 0.01, 0.0)
-mesh = SubResource("mesh_0p250_0p020_14p980")
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -12.2, 0.01, 0.0)
+mesh = SubResource("mesh_0p250_0p020_18p980")
 surface_material_override/0 = SubResource("mat_ff8a3c")
 
 [node name="Block13" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -15.7, 4.45, -12.35)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -18.7, 4.45, -14.35)
 collision_layer = 1
 collision_mask = 0
 
@@ -321,7 +327,7 @@ surface_material_override/0 = SubResource("mat_5a5e63")
 shape = SubResource("shape_2p400_0p500_0p600")
 
 [node name="Block14" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -17.5, 10.75, -13.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -20.5, 10.75, -15.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -333,7 +339,7 @@ surface_material_override/0 = SubResource("mat_45484d")
 shape = SubResource("shape_2p400_2p300_2p400")
 
 [node name="Block15" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -17.5, 12.1, -13.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -20.5, 12.1, -15.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -345,7 +351,7 @@ surface_material_override/0 = SubResource("mat_d9652f")
 shape = SubResource("shape_2p900_0p400_2p900")
 
 [node name="Block16" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -15.7, 4.45, 12.35)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -18.7, 4.45, 14.35)
 collision_layer = 1
 collision_mask = 0
 
@@ -357,7 +363,7 @@ surface_material_override/0 = SubResource("mat_5a5e63")
 shape = SubResource("shape_2p400_0p500_0p600")
 
 [node name="Block17" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -17.5, 10.75, 13.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -20.5, 10.75, 15.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -369,7 +375,7 @@ surface_material_override/0 = SubResource("mat_45484d")
 shape = SubResource("shape_2p400_2p300_2p400")
 
 [node name="Block18" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -17.5, 12.1, 13.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -20.5, 12.1, 15.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -381,124 +387,124 @@ surface_material_override/0 = SubResource("mat_d9652f")
 shape = SubResource("shape_2p900_0p400_2p900")
 
 [node name="Block19" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.65, 7.8)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.65, 9.8)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block19"]
-mesh = SubResource("mesh_25p200_4p300_0p600")
+mesh = SubResource("mesh_31p200_4p300_0p600")
 surface_material_override/0 = SubResource("mat_6f7378")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block19"]
-shape = SubResource("shape_25p200_4p300_0p600")
+shape = SubResource("shape_31p200_4p300_0p600")
 
 [node name="Block20" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 12.3, 1.65, 0.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 15.3, 1.65, 0.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block20"]
-mesh = SubResource("mesh_0p600_4p300_15p000")
+mesh = SubResource("mesh_0p600_4p300_19p000")
 surface_material_override/0 = SubResource("mat_6f7378")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block20"]
-shape = SubResource("shape_0p600_4p300_15p000")
+shape = SubResource("shape_0p600_4p300_19p000")
 
 [node name="Block21" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.0, 10.1)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.0, 12.1)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block21"]
-mesh = SubResource("mesh_34p400_0p400_5p200")
+mesh = SubResource("mesh_40p400_0p400_5p200")
 surface_material_override/0 = SubResource("mat_45484d")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block21"]
-shape = SubResource("shape_34p400_0p400_5p200")
+shape = SubResource("shape_40p400_0p400_5p200")
 
 [node name="Block22" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 14.6, 4.0, 0.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 17.6, 4.0, 0.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block22"]
-mesh = SubResource("mesh_5p200_0p400_15p000")
+mesh = SubResource("mesh_5p200_0p400_19p000")
 surface_material_override/0 = SubResource("mat_45484d")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block22"]
-shape = SubResource("shape_5p200_0p400_15p000")
+shape = SubResource("shape_5p200_0p400_19p000")
 
 [node name="Block23" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.45, 7.7)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.45, 9.7)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block23"]
-mesh = SubResource("mesh_24p700_0p500_0p300")
+mesh = SubResource("mesh_30p700_0p500_0p300")
 surface_material_override/0 = SubResource("mat_d9652f")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block23"]
-shape = SubResource("shape_24p700_0p500_0p300")
+shape = SubResource("shape_30p700_0p500_0p300")
 
 [node name="Block24" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 12.2, 4.45, 0.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 15.2, 4.45, 0.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block24"]
-mesh = SubResource("mesh_0p300_0p500_15p100")
+mesh = SubResource("mesh_0p300_0p500_19p100")
 surface_material_override/0 = SubResource("mat_d9652f")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block24"]
-shape = SubResource("shape_0p300_0p500_15p100")
+shape = SubResource("shape_0p300_0p500_19p100")
 
 [node name="Block25" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 9.2, 7.7)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 9.2, 9.7)
 collision_layer = 4
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block25"]
-shape = SubResource("shape_24p700_10p000_0p300")
+shape = SubResource("shape_30p700_10p000_0p300")
 
 [node name="Block26" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 12.2, 9.2, 0.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 15.2, 9.2, 0.0)
 collision_layer = 4
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block26"]
-shape = SubResource("shape_0p300_10p000_15p100")
+shape = SubResource("shape_0p300_10p000_19p100")
 
 [node name="Block27" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.8, 13.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.8, 15.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block27"]
-mesh = SubResource("mesh_35p600_9p600_0p600")
+mesh = SubResource("mesh_41p600_9p600_0p600")
 surface_material_override/0 = SubResource("mat_6f7378")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block27"]
-shape = SubResource("shape_35p600_9p600_0p600")
+shape = SubResource("shape_41p600_9p600_0p600")
 
 [node name="Block28" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 17.5, 4.8, 0.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 20.5, 4.8, 0.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block28"]
-mesh = SubResource("mesh_0p600_9p600_25p400")
+mesh = SubResource("mesh_0p600_9p600_29p400")
 surface_material_override/0 = SubResource("mat_6f7378")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block28"]
-shape = SubResource("shape_0p600_9p600_25p400")
+shape = SubResource("shape_0p600_9p600_29p400")
 
 [node name="Block29" type="MeshInstance3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 9.4, 0.01, 0.0)
-mesh = SubResource("mesh_0p250_0p020_14p980")
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 12.2, 0.01, 0.0)
+mesh = SubResource("mesh_0p250_0p020_18p980")
 surface_material_override/0 = SubResource("mat_4aa3ff")
 
 [node name="Block30" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 15.7, 4.45, -12.35)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 18.7, 4.45, -14.35)
 collision_layer = 1
 collision_mask = 0
 
@@ -510,7 +516,7 @@ surface_material_override/0 = SubResource("mat_5a5e63")
 shape = SubResource("shape_2p400_0p500_0p600")
 
 [node name="Block31" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 17.5, 10.75, -13.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 20.5, 10.75, -15.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -522,7 +528,7 @@ surface_material_override/0 = SubResource("mat_45484d")
 shape = SubResource("shape_2p400_2p300_2p400")
 
 [node name="Block32" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 17.5, 12.1, -13.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 20.5, 12.1, -15.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -534,7 +540,7 @@ surface_material_override/0 = SubResource("mat_d9652f")
 shape = SubResource("shape_2p900_0p400_2p900")
 
 [node name="Block33" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 15.7, 4.45, 12.35)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 18.7, 4.45, 14.35)
 collision_layer = 1
 collision_mask = 0
 
@@ -546,7 +552,7 @@ surface_material_override/0 = SubResource("mat_5a5e63")
 shape = SubResource("shape_2p400_0p500_0p600")
 
 [node name="Block34" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 17.5, 10.75, 13.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 20.5, 10.75, 15.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -558,7 +564,7 @@ surface_material_override/0 = SubResource("mat_45484d")
 shape = SubResource("shape_2p400_2p300_2p400")
 
 [node name="Block35" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 17.5, 12.1, 13.0)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 20.5, 12.1, 15.0)
 collision_layer = 1
 collision_mask = 0
 
@@ -575,14 +581,14 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/CenterWall"]
-mesh = SubResource("mesh_1p000_2p500_4p600")
+mesh = SubResource("mesh_1p000_2p500_5p600")
 surface_material_override/0 = SubResource("mat_b9b3a4")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/CenterWall"]
-shape = SubResource("shape_1p000_2p500_4p600")
+shape = SubResource("shape_1p000_2p500_5p600")
 
 [node name="Block37" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -5.2, 0.6, -4.4)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -6.4, 0.6, -5.8)
 collision_layer = 1
 collision_mask = 0
 
@@ -594,7 +600,7 @@ surface_material_override/0 = SubResource("mat_a4683c")
 shape = SubResource("shape_1p500_1p200_1p500")
 
 [node name="Block38" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -4.6, 1.5, 3.6)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -5.6, 1.5, 4.4)
 collision_layer = 1
 collision_mask = 0
 
@@ -606,55 +612,79 @@ surface_material_override/0 = SubResource("mat_7d8186")
 shape = SubResource("shape_1p000_3p000_1p000")
 
 [node name="Block39" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -8.2, 0.55, 0.6)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -10.2, 0.55, 0.8)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block39"]
-mesh = SubResource("mesh_0p700_1p100_2p600")
+mesh = SubResource("mesh_0p700_1p100_2p800")
 surface_material_override/0 = SubResource("mat_b9b3a4")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block39"]
-shape = SubResource("shape_0p700_1p100_2p600")
+shape = SubResource("shape_0p700_1p100_2p800")
 
 [node name="Block40" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 5.2, 0.6, 4.4)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -0.9, 0.55, -7.0)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block40"]
-mesh = SubResource("mesh_1p500_1p200_1p500")
-surface_material_override/0 = SubResource("mat_a4683c")
+mesh = SubResource("mesh_2p600_1p100_0p700")
+surface_material_override/0 = SubResource("mat_b9b3a4")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block40"]
-shape = SubResource("shape_1p500_1p200_1p500")
+shape = SubResource("shape_2p600_1p100_0p700")
 
 [node name="Block41" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 4.6, 1.5, -3.6)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 6.4, 0.6, 5.8)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block41"]
-mesh = SubResource("mesh_1p000_3p000_1p000")
-surface_material_override/0 = SubResource("mat_7d8186")
+mesh = SubResource("mesh_1p500_1p200_1p500")
+surface_material_override/0 = SubResource("mat_a4683c")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block41"]
-shape = SubResource("shape_1p000_3p000_1p000")
+shape = SubResource("shape_1p500_1p200_1p500")
 
 [node name="Block42" type="StaticBody3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 8.2, 0.55, -0.6)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 5.6, 1.5, -4.4)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block42"]
-mesh = SubResource("mesh_0p700_1p100_2p600")
-surface_material_override/0 = SubResource("mat_b9b3a4")
+mesh = SubResource("mesh_1p000_3p000_1p000")
+surface_material_override/0 = SubResource("mat_7d8186")
 
 [node name="Shape" type="CollisionShape3D" parent="Pit3D/Block42"]
-shape = SubResource("shape_0p700_1p100_2p600")
+shape = SubResource("shape_1p000_3p000_1p000")
 
-[node name="Logo43" type="MeshInstance3D" parent="Pit3D"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 7.0, -12.67)
+[node name="Block43" type="StaticBody3D" parent="Pit3D"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 10.2, 0.55, -0.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block43"]
+mesh = SubResource("mesh_0p700_1p100_2p800")
+surface_material_override/0 = SubResource("mat_b9b3a4")
+
+[node name="Shape" type="CollisionShape3D" parent="Pit3D/Block43"]
+shape = SubResource("shape_0p700_1p100_2p800")
+
+[node name="Block44" type="StaticBody3D" parent="Pit3D"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.9, 0.55, 7.0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Pit3D/Block44"]
+mesh = SubResource("mesh_2p600_1p100_0p700")
+surface_material_override/0 = SubResource("mat_b9b3a4")
+
+[node name="Shape" type="CollisionShape3D" parent="Pit3D/Block44"]
+shape = SubResource("shape_2p600_1p100_0p700")
+
+[node name="Logo45" type="MeshInstance3D" parent="Pit3D"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 7.0, -14.67)
 cast_shadow = 0
 mesh = SubResource("quad_9p0_1p313")
 surface_material_override/0 = SubResource("logo_logo_wordmark")
@@ -662,52 +692,52 @@ surface_material_override/0 = SubResource("logo_logo_wordmark")
 [node name="Pit" type="Node3D" parent="."]
 
 [node name="West" type="Marker3D" parent="Pit"]
-transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -10.6, 0.05, 0.0)
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -13.4, 0.05, 0.0)
 
 [node name="East" type="Marker3D" parent="Pit"]
-transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 10.6, 0.05, 0.0)
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 13.4, 0.05, 0.0)
 
 [node name="Stands" type="Node3D" parent="."]
 
 [node name="Seat1" type="Marker3D" parent="Stands"]
-transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, -9.0, 4.25, -10.1)
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, -11.0, 4.25, -12.1)
 
 [node name="Seat2" type="Marker3D" parent="Stands"]
-transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, -4.5, 4.25, -10.1)
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, -5.5, 4.25, -12.1)
 
 [node name="Seat3" type="Marker3D" parent="Stands"]
-transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 4.25, -10.1)
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 4.25, -12.1)
 
 [node name="Seat4" type="Marker3D" parent="Stands"]
-transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 4.5, 4.25, -10.1)
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 5.5, 4.25, -12.1)
 
 [node name="Seat5" type="Marker3D" parent="Stands"]
-transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 9.0, 4.25, -10.1)
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 11.0, 4.25, -12.1)
 
 [node name="Seat6" type="Marker3D" parent="Stands"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -9.0, 4.25, 10.1)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -11.0, 4.25, 12.1)
 
 [node name="Seat7" type="Marker3D" parent="Stands"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -4.5, 4.25, 10.1)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -5.5, 4.25, 12.1)
 
 [node name="Seat8" type="Marker3D" parent="Stands"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.25, 10.1)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 4.25, 12.1)
 
 [node name="Seat9" type="Marker3D" parent="Stands"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 4.5, 4.25, 10.1)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 5.5, 4.25, 12.1)
 
 [node name="Seat10" type="Marker3D" parent="Stands"]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 9.0, 4.25, 10.1)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 11.0, 4.25, 12.1)
 
 [node name="Seat11" type="Marker3D" parent="Stands"]
-transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -14.6, 4.25, -3.0)
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -17.6, 4.25, -4.0)
 
 [node name="Seat12" type="Marker3D" parent="Stands"]
-transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -14.6, 4.25, 3.0)
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, -17.6, 4.25, 4.0)
 
 [node name="Seat13" type="Marker3D" parent="Stands"]
-transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 14.6, 4.25, -3.0)
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 17.6, 4.25, -4.0)
 
 [node name="Seat14" type="Marker3D" parent="Stands"]
-transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 14.6, 4.25, 3.0)
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 17.6, 4.25, 4.0)
 

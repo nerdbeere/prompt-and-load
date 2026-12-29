@@ -14,7 +14,7 @@ const START_RADIUS: float = 62.0
 const END_RADIUS: float = 8.0
 const TICK_TIME: float = 0.5
 ## Damage per tick when it starts and when it has closed.
-const DAMAGE: Vector2 = Vector2(4.0, 11.0)
+const DAMAGE: Vector2 = Vector2(6.0, 16.0)
 
 var arena: MatchArena
 

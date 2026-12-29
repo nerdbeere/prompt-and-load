@@ -111,6 +111,7 @@ func _request_weapon(prompt: String) -> void:
 	if weapon == null:
 		_reject_prompt.rpc_id(peer_id, "That prompt did not produce a weapon.")
 		return
+	weapon.maker = NetworkManager.get_player_name(peer_id)
 	# The same prompt twice still makes a new weapon.
 	_forged_count += 1
 	weapon.id = "p%d_%s_%d" % [peer_id, weapon.id, _forged_count]

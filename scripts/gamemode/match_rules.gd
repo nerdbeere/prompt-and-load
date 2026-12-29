@@ -18,25 +18,28 @@ const LIGHT_DAMAGE: float = 0.35
 ## What everybody starts a life with.
 var health: float = DEFAULT_HEALTH
 var friendly_fire: FriendlyFire = FriendlyFire.LIGHT
+## Whether walls and crates break; see Destruction.
+var is_destructible: bool = true
 
 
 ## Back to what this player last chose as a host.
 func reset() -> void:
-	_apply(Settings.match_health, Settings.friendly_fire)
+	_apply(Settings.match_health, Settings.friendly_fire, Settings.destructible)
 
 
 ## Server only.
-func change(new_health: float, new_friendly_fire: FriendlyFire) -> void:
+func change(new_health: float, new_friendly_fire: FriendlyFire, new_destructible: bool) -> void:
 	if not multiplayer.is_server() or WeaponMaster.phase != WeaponMaster.Phase.LOBBY:
 		return
-	_sync.rpc(new_health, new_friendly_fire)
+	_sync.rpc(new_health, new_friendly_fire, new_destructible)
 	Settings.match_health = health
 	Settings.friendly_fire = friendly_fire
+	Settings.destructible = is_destructible
 
 
 ## Server only.
 func send_to(peer_id: int) -> void:
-	_sync.rpc_id(peer_id, health, friendly_fire)
+	_sync.rpc_id(peer_id, health, friendly_fire, is_destructible)
 
 
 ## How much of an attack's damage arrives: nothing for spectators, less for teammates.
@@ -57,15 +60,18 @@ func describe() -> String:
 	var text: String = "%d health" % roundi(health)
 	if WeaponMaster.teams.is_active:
 		text += ", friendly fire: %s" % FRIENDLY_FIRE_NAMES[friendly_fire].to_lower()
+	if not is_destructible:
+		text += ", walls do not break"
 	return text
 
 
 @rpc("authority", "call_local", "reliable")
-func _sync(new_health: float, new_friendly_fire: int) -> void:
-	_apply(new_health, new_friendly_fire)
+func _sync(new_health: float, new_friendly_fire: int, new_destructible: bool) -> void:
+	_apply(new_health, new_friendly_fire, new_destructible)
 
 
-func _apply(new_health: float, new_friendly_fire: int) -> void:
+func _apply(new_health: float, new_friendly_fire: int, new_destructible: bool) -> void:
 	health = clampf(snappedf(new_health, HEALTH_STEP), MIN_HEALTH, MAX_HEALTH)
 	friendly_fire = clampi(new_friendly_fire, 0, FriendlyFire.FULL) as FriendlyFire
+	is_destructible = new_destructible
 	changed.emit()

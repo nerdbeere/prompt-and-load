@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/town/rock_red_3.scn" id="p_rock_red_3"]
 [ext_resource type="PackedScene" path="res://assets/models/town/rock_red_2.scn" id="p_rock_red_2"]
 [ext_resource type="PackedScene" path="res://assets/models/town/rock_red_1.scn" id="p_rock_red_1"]
+[ext_resource type="PackedScene" path="res://assets/models/town/wood_crate.scn" id="p_wood_crate"]
+[ext_resource type="PackedScene" path="res://assets/models/town/red_barrel.scn" id="p_red_barrel"]
+[ext_resource type="PackedScene" path="res://assets/models/town/wood_barrel.scn" id="p_wood_barrel"]
 
 [sub_resource type="StandardMaterial3D" id="mat_a65a42"]
 albedo_color = Color(0.651, 0.3529, 0.2588, 1)
@@ -203,10 +206,12 @@ size = Vector3(4, 2.3, 0.16)
 
 [node name="TownCover" type="Node3D"]
 
-[node name="Block1" type="StaticBody3D" parent="."]
+[node name="Block1" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -12.9, 1.25, -6.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block2")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block1"]
 mesh = SubResource("mesh_4p600_2p500_0p400")
@@ -220,10 +225,11 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -12.9, 2.56
 mesh = SubResource("mesh_4p760_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block3" type="StaticBody3D" parent="."]
+[node name="Block3" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -12.9, 1.55, 21.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block3"]
 mesh = SubResource("mesh_4p600_2p700_0p200")
@@ -244,10 +250,12 @@ surface_material_override/0 = SubResource("mat_3a3d40")
 [node name="Shape" type="CollisionShape3D" parent="Block4"]
 shape = SubResource("shape_4p900_0p240_0p600")
 
-[node name="Block5" type="StaticBody3D" parent="."]
+[node name="Block5" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -16.0, 1.25, 33.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block6")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block5"]
 mesh = SubResource("mesh_4p600_2p500_0p400")
@@ -261,10 +269,12 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -16.0, 2.56
 mesh = SubResource("mesh_4p760_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block7" type="StaticBody3D" parent="."]
+[node name="Block7" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 12.9, 1.25, -26.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block8")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block7"]
 mesh = SubResource("mesh_4p600_2p500_0p400")
@@ -278,10 +288,11 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 12.9, 2.56,
 mesh = SubResource("mesh_4p760_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block9" type="StaticBody3D" parent="."]
+[node name="Block9" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 12.9, 1.55, 5.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block9"]
 mesh = SubResource("mesh_4p600_2p700_0p200")
@@ -302,10 +313,12 @@ surface_material_override/0 = SubResource("mat_3a3d40")
 [node name="Shape" type="CollisionShape3D" parent="Block10"]
 shape = SubResource("shape_4p900_0p240_0p600")
 
-[node name="Block11" type="StaticBody3D" parent="."]
+[node name="Block11" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 12.9, 1.25, 35.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block12")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block11"]
 mesh = SubResource("mesh_4p600_2p500_0p400")
@@ -319,10 +332,11 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 12.9, 2.56,
 mesh = SubResource("mesh_4p760_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block13" type="StaticBody3D" parent="."]
+[node name="Block13" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -27.0, 1.55, -16.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block13"]
 mesh = SubResource("mesh_4p600_2p700_0p200")
@@ -343,10 +357,12 @@ surface_material_override/0 = SubResource("mat_3a3d40")
 [node name="Shape" type="CollisionShape3D" parent="Block14"]
 shape = SubResource("shape_4p900_0p240_0p600")
 
-[node name="Block15" type="StaticBody3D" parent="."]
+[node name="Block15" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 5.5, 1.25, -16.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block16")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block15"]
 mesh = SubResource("mesh_4p600_2p500_0p400")
@@ -360,10 +376,12 @@ transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 5.5, 2.56,
 mesh = SubResource("mesh_4p760_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block17" type="StaticBody3D" parent="."]
+[node name="Block17" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 33.0, 1.25, -16.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block18")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block17"]
 mesh = SubResource("mesh_4p400_2p500_0p400")
@@ -377,10 +395,11 @@ transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 33.0, 2.56
 mesh = SubResource("mesh_4p560_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block19" type="StaticBody3D" parent="."]
+[node name="Block19" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 27.0, 1.55, 16.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block19"]
 mesh = SubResource("mesh_4p600_2p700_0p200")
@@ -401,10 +420,12 @@ surface_material_override/0 = SubResource("mat_3a3d40")
 [node name="Shape" type="CollisionShape3D" parent="Block20"]
 shape = SubResource("shape_4p900_0p240_0p600")
 
-[node name="Block21" type="StaticBody3D" parent="."]
+[node name="Block21" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -7.6, 1.25, 16.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block22")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block21"]
 mesh = SubResource("mesh_4p600_2p500_0p400")
@@ -418,10 +439,12 @@ transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -7.6, 2.56
 mesh = SubResource("mesh_4p760_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block23" type="StaticBody3D" parent="."]
+[node name="Block23" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -33.0, 1.25, 16.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block24")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block23"]
 mesh = SubResource("mesh_4p400_2p500_0p400")
@@ -435,10 +458,12 @@ transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -33.0, 2.5
 mesh = SubResource("mesh_4p560_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block25" type="StaticBody3D" parent="."]
+[node name="Block25" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -23.5, 1.2, -31.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
+metadata/cap = NodePath("../Block26")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block25"]
 mesh = SubResource("mesh_6p000_2p400_0p800")
@@ -452,10 +477,12 @@ transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -23.5, 2.4
 mesh = SubResource("mesh_6p160_0p140_0p960")
 surface_material_override/0 = SubResource("mat_dfe6e8")
 
-[node name="Block27" type="StaticBody3D" parent="."]
+[node name="Block27" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -34.0, 1.2, -21.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
+metadata/cap = NodePath("../Block28")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block27"]
 mesh = SubResource("mesh_5p500_2p400_0p800")
@@ -469,10 +496,11 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -34.0, 2.46
 mesh = SubResource("mesh_5p660_0p140_0p960")
 surface_material_override/0 = SubResource("mat_dfe6e8")
 
-[node name="Block29" type="StaticBody3D" parent="."]
+[node name="Block29" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.4, 1.2, -23.4)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "plant"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block29"]
 mesh = SubResource("mesh_7p000_2p400_1p100")
@@ -481,10 +509,11 @@ surface_material_override/0 = SubResource("mat_4f7a35")
 [node name="Shape" type="CollisionShape3D" parent="Block29"]
 shape = SubResource("shape_7p000_2p400_1p100")
 
-[node name="Block30" type="StaticBody3D" parent="."]
+[node name="Block30" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 8.8, 1.2, -23.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "plant"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block30"]
 mesh = SubResource("mesh_5p000_2p400_1p100")
@@ -493,10 +522,11 @@ surface_material_override/0 = SubResource("mat_4f7a35")
 [node name="Shape" type="CollisionShape3D" parent="Block30"]
 shape = SubResource("shape_5p000_2p400_1p100")
 
-[node name="Block31" type="StaticBody3D" parent="."]
+[node name="Block31" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -9.2, 1.2, -25.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "plant"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block31"]
 mesh = SubResource("mesh_5p000_2p400_1p100")
@@ -505,10 +535,12 @@ surface_material_override/0 = SubResource("mat_4f7a35")
 [node name="Shape" type="CollisionShape3D" parent="Block31"]
 shape = SubResource("shape_5p000_2p400_1p100")
 
-[node name="Block32" type="StaticBody3D" parent="."]
+[node name="Block32" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 25.0, 1.25, -25.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block33")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block32"]
 mesh = SubResource("mesh_6p500_2p500_0p400")
@@ -522,10 +554,12 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 25.0, 2.56,
 mesh = SubResource("mesh_6p660_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block34" type="StaticBody3D" parent="."]
+[node name="Block34" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 31.8, 1.25, -22.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block35")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block34"]
 mesh = SubResource("mesh_5p000_2p500_0p400")
@@ -539,10 +573,11 @@ transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 31.8, 2.56
 mesh = SubResource("mesh_5p160_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block36" type="StaticBody3D" parent="."]
+[node name="Block36" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -37.0, 1.2, -1.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "plant"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block36"]
 mesh = SubResource("mesh_6p500_2p400_1p100")
@@ -551,10 +586,11 @@ surface_material_override/0 = SubResource("mat_4f7a35")
 [node name="Shape" type="CollisionShape3D" parent="Block36"]
 shape = SubResource("shape_6p500_2p400_1p100")
 
-[node name="Block37" type="StaticBody3D" parent="."]
+[node name="Block37" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -22.4, 1.2, -3.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "plant"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block37"]
 mesh = SubResource("mesh_5p500_2p400_1p100")
@@ -563,10 +599,11 @@ surface_material_override/0 = SubResource("mat_4f7a35")
 [node name="Shape" type="CollisionShape3D" parent="Block37"]
 shape = SubResource("shape_5p500_2p400_1p100")
 
-[node name="Block38" type="StaticBody3D" parent="."]
+[node name="Block38" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -28.0, 1.2, 8.2)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "plant"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block38"]
 mesh = SubResource("mesh_7p000_2p400_1p100")
@@ -575,10 +612,12 @@ surface_material_override/0 = SubResource("mat_4f7a35")
 [node name="Shape" type="CollisionShape3D" parent="Block38"]
 shape = SubResource("shape_7p000_2p400_1p100")
 
-[node name="Block39" type="StaticBody3D" parent="."]
+[node name="Block39" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 32.0, 1.25, 2.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "brick"
+metadata/cap = NodePath("../Block40")
 
 [node name="Mesh" type="MeshInstance3D" parent="Block39"]
 mesh = SubResource("mesh_5p500_2p500_0p400")
@@ -592,10 +631,11 @@ transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 32.0, 2.56
 mesh = SubResource("mesh_5p660_0p140_0p560")
 surface_material_override/0 = SubResource("mat_e2d5ba")
 
-[node name="Block41" type="StaticBody3D" parent="."]
+[node name="Block41" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 24.5, 1.15, 2.6)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block41"]
 mesh = SubResource("mesh_5p500_2p300_0p160")
@@ -604,10 +644,11 @@ surface_material_override/0 = SubResource("mat_8d6a45")
 [node name="Shape" type="CollisionShape3D" parent="Block41"]
 shape = SubResource("shape_5p500_2p300_0p160")
 
-[node name="Block42" type="StaticBody3D" parent="."]
+[node name="Block42" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 3.2, 1.15, 22.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "plant"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block42"]
 mesh = SubResource("mesh_4p600_2p300_1p700")
@@ -616,10 +657,11 @@ surface_material_override/0 = SubResource("mat_c9a24a")
 [node name="Shape" type="CollisionShape3D" parent="Block42"]
 shape = SubResource("shape_4p600_2p300_1p700")
 
-[node name="Block43" type="StaticBody3D" parent="."]
+[node name="Block43" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -4.4, 1.15, 34.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "plant"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block43"]
 mesh = SubResource("mesh_4p600_2p300_1p700")
@@ -628,10 +670,11 @@ surface_material_override/0 = SubResource("mat_c9a24a")
 [node name="Shape" type="CollisionShape3D" parent="Block43"]
 shape = SubResource("shape_4p600_2p300_1p700")
 
-[node name="Block44" type="StaticBody3D" parent="."]
+[node name="Block44" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, -9.6, 1.15, 23.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block44"]
 mesh = SubResource("mesh_4p200_2p300_0p160")
@@ -640,10 +683,11 @@ surface_material_override/0 = SubResource("mat_8d6a45")
 [node name="Shape" type="CollisionShape3D" parent="Block44"]
 shape = SubResource("shape_4p200_2p300_0p160")
 
-[node name="Block45" type="StaticBody3D" parent="."]
+[node name="Block45" type="StaticBody3D" parent="." groups=["breakable"]]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 29.0, 1.15, 33.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Block45"]
 mesh = SubResource("mesh_4p000_2p300_0p160")
@@ -688,3 +732,114 @@ transform = Transform3D(0.34202, 0.0, 0.93969, 0.0, 1.0, 0.0, -0.93969, 0.0, 0.3
 [node name="Cover11" parent="." instance=ExtResource("p_container_green")]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 35.6, 0.0, 20.6)
 
+[node name="WoodCrate1" parent="." groups=["breakable"] instance=ExtResource("p_wood_crate")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -11.1, 0, -5.8)
+metadata/material = "crate"
+metadata/debris = Color(0.55, 0.4, 0.25, 1)
+
+[node name="RedBarrel2" parent="." groups=["breakable"] instance=ExtResource("p_red_barrel")]
+transform = Transform3D(0.7986, 0, 0.6018, 0, 1, 0, -0.6018, 0, 0.7986, -14.7, 0, -7.2)
+metadata/material = "barrel"
+metadata/debris = Color(0.75, 0.2, 0.15, 1)
+metadata/explosive = true
+
+[node name="WoodCrate3" parent="." groups=["breakable"] instance=ExtResource("p_wood_crate")]
+transform = Transform3D(0.2756, 0, 0.9613, 0, 1, 0, -0.9613, 0, 0.2756, 11.1, 0, -25.3)
+metadata/material = "crate"
+metadata/debris = Color(0.55, 0.4, 0.25, 1)
+
+[node name="WoodCrate4" parent="." groups=["breakable"] instance=ExtResource("p_wood_crate")]
+transform = Transform3D(0.9336, 0, 0.3584, 0, 1, 0, -0.3584, 0, 0.9336, 12.05, 0, -25.3)
+metadata/material = "crate"
+metadata/debris = Color(0.55, 0.4, 0.25, 1)
+
+[node name="RedBarrel5" parent="." groups=["breakable"] instance=ExtResource("p_red_barrel")]
+transform = Transform3D(0.5299, 0, 0.848, 0, 1, 0, -0.848, 0, 0.5299, 14.7, 0, 34.3)
+metadata/material = "barrel"
+metadata/debris = Color(0.75, 0.2, 0.15, 1)
+metadata/explosive = true
+
+[node name="WoodCrate6" parent="." groups=["breakable"] instance=ExtResource("p_wood_crate")]
+transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, 13.75, 0, 34.3)
+metadata/material = "crate"
+metadata/debris = Color(0.55, 0.4, 0.25, 1)
+
+[node name="RedBarrel7" parent="." groups=["breakable"] instance=ExtResource("p_red_barrel")]
+transform = Transform3D(0.7431, 0, 0.6691, 0, 1, 0, -0.6691, 0, 0.7431, 33.7, 0, -17.7)
+metadata/material = "barrel"
+metadata/debris = Color(0.75, 0.2, 0.15, 1)
+metadata/explosive = true
+
+[node name="WoodCrate8" parent="." groups=["breakable"] instance=ExtResource("p_wood_crate")]
+transform = Transform3D(0.1908, 0, 0.9816, 0, 1, 0, -0.9816, 0, 0.1908, -8.3, 0, 17.8)
+metadata/material = "crate"
+metadata/debris = Color(0.55, 0.4, 0.25, 1)
+
+[node name="WoodBarrel9" parent="." groups=["breakable"] instance=ExtResource("p_wood_barrel")]
+transform = Transform3D(0.8988, 0, 0.4384, 0, 1, 0, -0.4384, 0, 0.8988, -8.3, 0, 16.85)
+metadata/material = "crate"
+metadata/debris = Color(0.5, 0.35, 0.22, 1)
+
+[node name="WoodCrate10" parent="." groups=["breakable"] instance=ExtResource("p_wood_crate")]
+transform = Transform3D(0.454, 0, 0.891, 0, 1, 0, -0.891, 0, 0.454, -32.3, 0, 14.3)
+metadata/material = "crate"
+metadata/debris = Color(0.55, 0.4, 0.25, 1)
+
+[node name="WoodCrate11" parent="." groups=["breakable"] instance=ExtResource("p_wood_crate")]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1, 0, -0.1736, 0, 0.9848, -31.75, 0, -20.6)
+metadata/material = "crate"
+metadata/debris = Color(0.55, 0.4, 0.25, 1)
+
+[node name="WoodCrate12" parent="." groups=["breakable"] instance=ExtResource("p_wood_crate")]
+transform = Transform3D(0.682, 0, 0.7314, 0, 1, 0, -0.7314, 0, 0.682, -32.7, 0, -20.6)
+metadata/material = "crate"
+metadata/debris = Color(0.55, 0.4, 0.25, 1)
+
+[node name="WoodCrate13" parent="." groups=["breakable"] instance=ExtResource("p_wood_crate")]
+transform = Transform3D(0.1045, 0, 0.9945, 0, 1, 0, -0.9945, 0, 0.1045, 22.25, 0, -24.3)
+metadata/material = "crate"
+metadata/debris = Color(0.55, 0.4, 0.25, 1)
+
+[node name="RedBarrel14" parent="." groups=["breakable"] instance=ExtResource("p_red_barrel")]
+transform = Transform3D(0.8572, 0, 0.515, 0, 1, 0, -0.515, 0, 0.8572, 23.2, 0, -24.3)
+metadata/material = "barrel"
+metadata/debris = Color(0.75, 0.2, 0.15, 1)
+metadata/explosive = true
+
+[node name="RedBarrel15" parent="." groups=["breakable"] instance=ExtResource("p_red_barrel")]
+transform = Transform3D(0.3746, 0, 0.9272, 0, 1, 0, -0.9272, 0, 0.3746, 32.7, 0, 0.25)
+metadata/material = "barrel"
+metadata/debris = Color(0.75, 0.2, 0.15, 1)
+metadata/explosive = true
+
+[node name="WoodBarrel16" parent="." groups=["breakable"] instance=ExtResource("p_wood_barrel")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, 32.7, 0, 1.2)
+metadata/material = "crate"
+metadata/debris = Color(0.5, 0.35, 0.22, 1)
+
+[node name="WoodBarrel17" parent="." groups=["breakable"] instance=ExtResource("p_wood_barrel")]
+transform = Transform3D(0.6157, 0, 0.788, 0, 1, 0, -0.788, 0, 0.6157, 5.0, 0, 20.65)
+metadata/material = "crate"
+metadata/debris = Color(0.5, 0.35, 0.22, 1)
+
+[node name="WoodBarrel18" parent="." groups=["breakable"] instance=ExtResource("p_wood_barrel")]
+transform = Transform3D(0.0175, 0, 0.9998, 0, 1, 0, -0.9998, 0, 0.0175, 4.05, 0, 20.65)
+metadata/material = "crate"
+metadata/debris = Color(0.5, 0.35, 0.22, 1)
+
+[node name="RedBarrel19" parent="." groups=["breakable"] instance=ExtResource("p_red_barrel")]
+transform = Transform3D(0.809, 0, 0.5878, 0, 1, 0, -0.5878, 0, 0.809, 29.58, 0, 35.0)
+metadata/material = "barrel"
+metadata/debris = Color(0.75, 0.2, 0.15, 1)
+metadata/explosive = true
+
+[node name="WoodCrate20" parent="." groups=["breakable"] instance=ExtResource("p_wood_crate")]
+transform = Transform3D(0.2924, 0, 0.9563, 0, 1, 0, -0.9563, 0, 0.2924, 29.58, 0, 34.05)
+metadata/material = "crate"
+metadata/debris = Color(0.55, 0.4, 0.25, 1)
+
+[node name="RedBarrel21" parent="." groups=["breakable"] instance=ExtResource("p_red_barrel")]
+transform = Transform3D(0.9397, 0, 0.342, 0, 1, 0, -0.342, 0, 0.9397, -24.4, 0, -33.5)
+metadata/material = "barrel"
+metadata/debris = Color(0.75, 0.2, 0.15, 1)
+metadata/explosive = true

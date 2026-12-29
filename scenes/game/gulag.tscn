@@ -662,10 +662,11 @@ surface_material_override/0 = SubResource("logo_logo_wordmark")
 
 [node name="Cover" type="Node3D" parent="."]
 
-[node name="Cover1" type="StaticBody3D" parent="Cover"]
+[node name="Cover1" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -3.5, 1.35, -1.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover1"]
 mesh = SubResource("c_m_0p4_2p7_3p4")
@@ -674,10 +675,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover1"]
 shape = SubResource("c_s_0p4_2p7_3p4")
 
-[node name="Cover2" type="StaticBody3D" parent="Cover"]
+[node name="Cover2" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 3.5, 1.35, 1.5)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover2"]
 mesh = SubResource("c_m_0p4_2p7_3p4")
@@ -686,10 +688,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover2"]
 shape = SubResource("c_s_0p4_2p7_3p4")
 
-[node name="Cover3" type="StaticBody3D" parent="Cover"]
+[node name="Cover3" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -3.5, 1.35, 2.4)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover3"]
 mesh = SubResource("c_m_0p4_2p7_1p6")
@@ -698,10 +701,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover3"]
 shape = SubResource("c_s_0p4_2p7_1p6")
 
-[node name="Cover4" type="StaticBody3D" parent="Cover"]
+[node name="Cover4" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 3.5, 1.35, -2.4)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover4"]
 mesh = SubResource("c_m_0p4_2p7_1p6")
@@ -710,10 +714,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover4"]
 shape = SubResource("c_s_0p4_2p7_1p6")
 
-[node name="Cover5" type="StaticBody3D" parent="Cover"]
+[node name="Cover5" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -2.2, 1.35, -3.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover5"]
 mesh = SubResource("c_m_3p0_2p7_0p4")
@@ -722,10 +727,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover5"]
 shape = SubResource("c_s_3p0_2p7_0p4")
 
-[node name="Cover6" type="StaticBody3D" parent="Cover"]
+[node name="Cover6" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 2.2, 1.35, 3.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover6"]
 mesh = SubResource("c_m_3p0_2p7_0p4")
@@ -734,10 +740,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover6"]
 shape = SubResource("c_s_3p0_2p7_0p4")
 
-[node name="Cover7" type="StaticBody3D" parent="Cover"]
+[node name="Cover7" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0.45, 0.525, -3.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover7"]
 mesh = SubResource("c_m_2p3_1p05_0p4")
@@ -746,10 +753,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover7"]
 shape = SubResource("c_s_2p3_1p05_0p4")
 
-[node name="Cover8" type="StaticBody3D" parent="Cover"]
+[node name="Cover8" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -0.45, 0.525, 3.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover8"]
 mesh = SubResource("c_m_2p3_1p05_0p4")
@@ -758,10 +766,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover8"]
 shape = SubResource("c_s_2p3_1p05_0p4")
 
-[node name="Cover9" type="StaticBody3D" parent="Cover"]
+[node name="Cover9" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 2.65, 1.35, -3.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover9"]
 mesh = SubResource("c_m_2p1_2p7_0p4")
@@ -770,10 +779,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover9"]
 shape = SubResource("c_s_2p1_2p7_0p4")
 
-[node name="Cover10" type="StaticBody3D" parent="Cover"]
+[node name="Cover10" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -2.65, 1.35, 3.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover10"]
 mesh = SubResource("c_m_2p1_2p7_0p4")
@@ -782,10 +792,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover10"]
 shape = SubResource("c_s_2p1_2p7_0p4")
 
-[node name="Cover11" type="StaticBody3D" parent="Cover"]
+[node name="Cover11" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0, 0.55, 0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover11"]
 mesh = SubResource("c_m_1p3_1p1_1p3")
@@ -794,10 +805,11 @@ surface_material_override/0 = SubResource("mat_a4683c")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover11"]
 shape = SubResource("c_s_1p3_1p1_1p3")
 
-[node name="Cover12" type="StaticBody3D" parent="Cover"]
+[node name="Cover12" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 0.0, 1.35, 0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover12"]
 mesh = SubResource("c_m_0p6_0p5001_0p6")
@@ -854,10 +866,11 @@ surface_material_override/0 = SubResource("mat_5a5e63")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover16"]
 shape = SubResource("c_s_3p418_0p2_2p3")
 
-[node name="Cover17" type="StaticBody3D" parent="Cover"]
+[node name="Cover17" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 1.4, 1.625, -7.3)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover17"]
 mesh = SubResource("c_m_2p6_0p85_0p22")
@@ -866,10 +879,11 @@ surface_material_override/0 = SubResource("mat_d9652f")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover17"]
 shape = SubResource("c_s_2p6_0p85_0p22")
 
-[node name="Cover18" type="StaticBody3D" parent="Cover"]
+[node name="Cover18" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -1.4, 1.625, 7.3)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover18"]
 mesh = SubResource("c_m_2p6_0p85_0p22")
@@ -878,10 +892,11 @@ surface_material_override/0 = SubResource("mat_d9652f")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover18"]
 shape = SubResource("c_s_2p6_0p85_0p22")
 
-[node name="Cover19" type="StaticBody3D" parent="Cover"]
+[node name="Cover19" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 5.6, 1.625, -7.3)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover19"]
 mesh = SubResource("c_m_2p6_0p85_0p22")
@@ -890,10 +905,11 @@ surface_material_override/0 = SubResource("mat_d9652f")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover19"]
 shape = SubResource("c_s_2p6_0p85_0p22")
 
-[node name="Cover20" type="StaticBody3D" parent="Cover"]
+[node name="Cover20" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -5.6, 1.625, 7.3)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover20"]
 mesh = SubResource("c_m_2p6_0p85_0p22")
@@ -902,10 +918,11 @@ surface_material_override/0 = SubResource("mat_d9652f")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover20"]
 shape = SubResource("c_s_2p6_0p85_0p22")
 
-[node name="Cover21" type="StaticBody3D" parent="Cover"]
+[node name="Cover21" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 3.6, 1.7, -8.9)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover21"]
 mesh = SubResource("c_m_1p0_1p0_1p0")
@@ -914,10 +931,11 @@ surface_material_override/0 = SubResource("mat_a4683c")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover21"]
 shape = SubResource("c_s_1p0_1p0_1p0")
 
-[node name="Cover22" type="StaticBody3D" parent="Cover"]
+[node name="Cover22" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -3.6, 1.7, 8.9)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover22"]
 mesh = SubResource("c_m_1p0_1p0_1p0")
@@ -926,10 +944,11 @@ surface_material_override/0 = SubResource("mat_a4683c")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover22"]
 shape = SubResource("c_s_1p0_1p0_1p0")
 
-[node name="Cover23" type="StaticBody3D" parent="Cover"]
+[node name="Cover23" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -10.6, 1.3, -1.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover23"]
 mesh = SubResource("c_m_0p5_2p6_4p6")
@@ -938,10 +957,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover23"]
 shape = SubResource("c_s_0p5_2p6_4p6")
 
-[node name="Cover24" type="StaticBody3D" parent="Cover"]
+[node name="Cover24" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 10.6, 1.3, 1.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover24"]
 mesh = SubResource("c_m_0p5_2p6_4p6")
@@ -950,10 +970,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover24"]
 shape = SubResource("c_s_0p5_2p6_4p6")
 
-[node name="Cover25" type="StaticBody3D" parent="Cover"]
+[node name="Cover25" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -9.75, 1.3, 1.05)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover25"]
 mesh = SubResource("c_m_1p7_2p6_0p5")
@@ -962,10 +983,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover25"]
 shape = SubResource("c_s_1p7_2p6_0p5")
 
-[node name="Cover26" type="StaticBody3D" parent="Cover"]
+[node name="Cover26" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 9.75, 1.3, -1.05)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover26"]
 mesh = SubResource("c_m_1p7_2p6_0p5")
@@ -974,10 +996,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover26"]
 shape = SubResource("c_s_1p7_2p6_0p5")
 
-[node name="Cover27" type="StaticBody3D" parent="Cover"]
+[node name="Cover27" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -7.0, 1.2, -5.2)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover27"]
 mesh = SubResource("c_m_0p5_2p4_3p4")
@@ -986,10 +1009,11 @@ surface_material_override/0 = SubResource("mat_6f7378")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover27"]
 shape = SubResource("c_s_0p5_2p4_3p4")
 
-[node name="Cover28" type="StaticBody3D" parent="Cover"]
+[node name="Cover28" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 7.0, 1.2, 5.2)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover28"]
 mesh = SubResource("c_m_0p5_2p4_3p4")
@@ -998,10 +1022,11 @@ surface_material_override/0 = SubResource("mat_6f7378")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover28"]
 shape = SubResource("c_s_0p5_2p4_3p4")
 
-[node name="Cover29" type="StaticBody3D" parent="Cover"]
+[node name="Cover29" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -6.0, 1.2, -6.65)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover29"]
 mesh = SubResource("c_m_1p5_2p4_0p5")
@@ -1010,10 +1035,11 @@ surface_material_override/0 = SubResource("mat_6f7378")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover29"]
 shape = SubResource("c_s_1p5_2p4_0p5")
 
-[node name="Cover30" type="StaticBody3D" parent="Cover"]
+[node name="Cover30" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 6.0, 1.2, 6.65)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover30"]
 mesh = SubResource("c_m_1p5_2p4_0p5")
@@ -1046,10 +1072,11 @@ surface_material_override/0 = SubResource("mat_7d8186")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover32"]
 shape = SubResource("c_s_1p1_3p0_1p1")
 
-[node name="Cover33" type="StaticBody3D" parent="Cover"]
+[node name="Cover33" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -9.0, 0.55, 7.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover33"]
 mesh = SubResource("c_m_2p8_1p1_0p6")
@@ -1058,10 +1085,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover33"]
 shape = SubResource("c_s_2p8_1p1_0p6")
 
-[node name="Cover34" type="StaticBody3D" parent="Cover"]
+[node name="Cover34" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 9.0, 0.55, -7.0)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "concrete"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover34"]
 mesh = SubResource("c_m_2p8_1p1_0p6")
@@ -1070,10 +1098,11 @@ surface_material_override/0 = SubResource("mat_b9b3a4")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover34"]
 shape = SubResource("c_s_2p8_1p1_0p6")
 
-[node name="Cover35" type="StaticBody3D" parent="Cover"]
+[node name="Cover35" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -11.9, 0.6, -6.6)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover35"]
 mesh = SubResource("c_m_1p5_1p2_1p5")
@@ -1082,10 +1111,11 @@ surface_material_override/0 = SubResource("mat_a4683c")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover35"]
 shape = SubResource("c_s_1p5_1p2_1p5")
 
-[node name="Cover36" type="StaticBody3D" parent="Cover"]
+[node name="Cover36" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 11.9, 0.6, 6.6)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover36"]
 mesh = SubResource("c_m_1p5_1p2_1p5")
@@ -1094,10 +1124,11 @@ surface_material_override/0 = SubResource("mat_a4683c")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover36"]
 shape = SubResource("c_s_1p5_1p2_1p5")
 
-[node name="Cover37" type="StaticBody3D" parent="Cover"]
+[node name="Cover37" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, -12.9, 0.55, -5.2)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover37"]
 mesh = SubResource("c_m_1p1_1p1_1p1")
@@ -1106,10 +1137,11 @@ surface_material_override/0 = SubResource("mat_a4683c")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover37"]
 shape = SubResource("c_s_1p1_1p1_1p1")
 
-[node name="Cover38" type="StaticBody3D" parent="Cover"]
+[node name="Cover38" type="StaticBody3D" parent="Cover" groups=["breakable"]]
 transform = Transform3D(1.0, -0.0, 0, 0.0, 1.0, 0, 0, 0, 1, 12.9, 0.55, 5.2)
 collision_layer = 1
 collision_mask = 0
+metadata/material = "wood"
 
 [node name="Mesh" type="MeshInstance3D" parent="Cover/Cover38"]
 mesh = SubResource("c_m_1p1_1p1_1p1")
@@ -1118,17 +1150,25 @@ surface_material_override/0 = SubResource("mat_a4683c")
 [node name="Shape" type="CollisionShape3D" parent="Cover/Cover38"]
 shape = SubResource("c_s_1p1_1p1_1p1")
 
-[node name="Barrel39" parent="Cover" instance=ExtResource("p_barrel")]
+[node name="Barrel39" parent="Cover" groups=["breakable"] instance=ExtResource("p_barrel")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -5.4, 0, 1.2)
+metadata/material = "barrel"
+metadata/debris = Color(0.2, 0.35, 0.5, 1)
 
-[node name="Barrel40" parent="Cover" instance=ExtResource("p_barrel")]
+[node name="Barrel40" parent="Cover" groups=["breakable"] instance=ExtResource("p_barrel")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 5.4, 0, -1.2)
+metadata/material = "barrel"
+metadata/debris = Color(0.2, 0.35, 0.5, 1)
 
-[node name="Barrel41" parent="Cover" instance=ExtResource("p_barrel")]
+[node name="Barrel41" parent="Cover" groups=["breakable"] instance=ExtResource("p_barrel")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -5.6, 0, 2.0)
+metadata/material = "barrel"
+metadata/debris = Color(0.2, 0.35, 0.5, 1)
 
-[node name="Barrel42" parent="Cover" instance=ExtResource("p_barrel")]
+[node name="Barrel42" parent="Cover" groups=["breakable"] instance=ExtResource("p_barrel")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 5.6, 0, -2.0)
+metadata/material = "barrel"
+metadata/debris = Color(0.2, 0.35, 0.5, 1)
 
 [node name="Sandbags43" parent="Cover" instance=ExtResource("p_sandbags")]
 transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -11.6, 0, 4.4)
@@ -1136,11 +1176,17 @@ transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -11.6, 0, 4.4)
 [node name="Sandbags44" parent="Cover" instance=ExtResource("p_sandbags")]
 transform = Transform3D(-0.0, 0, -1.0, 0, 1, 0, 1.0, 0, -0.0, 11.6, 0, -4.4)
 
-[node name="RedBarrel45" parent="Cover" instance=ExtResource("p_red_barrel")]
+[node name="RedBarrel45" parent="Cover" groups=["breakable"] instance=ExtResource("p_red_barrel")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -13.9, 0, 8.4)
+metadata/material = "barrel"
+metadata/debris = Color(0.75, 0.2, 0.15, 1)
+metadata/explosive = true
 
-[node name="RedBarrel46" parent="Cover" instance=ExtResource("p_red_barrel")]
+[node name="RedBarrel46" parent="Cover" groups=["breakable"] instance=ExtResource("p_red_barrel")]
 transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 13.9, 0, -8.4)
+metadata/material = "barrel"
+metadata/debris = Color(0.75, 0.2, 0.15, 1)
+metadata/explosive = true
 
 [node name="Pit" type="Node3D" parent="."]
 

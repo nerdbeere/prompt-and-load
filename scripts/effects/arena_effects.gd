@@ -27,7 +27,7 @@ func _ready() -> void:
 	chunk_material.vertex_color_is_srgb = true
 	chunk_material.emission_enabled = true
 	chunk_material.emission = Color(0.12, 0.11, 0.1)
-	_chunks.setup(BoxMesh.new(), chunk_material, 520, false)
+	_chunks.setup(BoxMesh.new(), chunk_material, 900, false)
 	add_child(_chunks)
 
 	var puff_mesh: SphereMesh = SphereMesh.new()
@@ -153,6 +153,22 @@ func explosion(point: Vector3, radius: float, tint: Color) -> void:
 	tween.tween_property(light, "light_energy", 0.0, 0.3)
 	tween.tween_property(light, "visible", false, 0.0)
 	Sfx.play_at(&"explosion", point, 4.0)
+
+
+## One brick of a wall falls apart, away from `source`.
+func crumble(center: Vector3, size: Vector3, color: Color, source: Vector3) -> void:
+	var away: Vector3 = source.direction_to(center)
+	_puff(center, away * 0.8, Color(DUST.lerp(color, 0.5), 0.6), size.length() * 0.32, randf_range(0.4, 0.8), 1.8)
+	for index: int in 6:
+		var offset: Vector3 = Vector3(randf_range(-0.5, 0.5), randf_range(-0.5, 0.5), randf_range(-0.5, 0.5)) * size
+		_chunk(center + offset, away * randf_range(0.5, 4.0) + _random_direction() * 1.6 + Vector3.UP * randf_range(0.0, 2.0), color.darkened(randf() * 0.3), randf_range(0.05, 0.14), randf_range(0.7, 1.3))
+
+
+## The wall behind them is gone.
+func clear_bullet_holes(center: Vector3, radius: float) -> void:
+	for index: int in _holes.multimesh.visible_instance_count:
+		if _holes.multimesh.get_instance_transform(index).origin.distance_squared_to(center) < radius * radius:
+			_holes.multimesh.set_instance_transform(index, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3.DOWN * 50.0))
 
 
 func projectile_trail(point: Vector3, color: Color, size: float) -> void:

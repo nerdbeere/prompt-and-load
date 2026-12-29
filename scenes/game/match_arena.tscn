@@ -14,6 +14,7 @@
 
 [ext_resource type="Script" path="res://scripts/gamemode/death_circle.gd" id="23"]
 [ext_resource type="Shader" path="res://resources/shaders/death_circle.gdshader" id="24"]
+[ext_resource type="Script" path="res://scripts/gamemode/destruction.gd" id="destruction"]
 
 [sub_resource type="ShaderMaterial" id="circle_material"]
 shader = ExtResource("24")
@@ -100,6 +101,10 @@ script = ExtResource("23")
 physics_interpolation_mode = 2
 cast_shadow = 0
 mesh = SubResource("circle_mesh")
+
+[node name="Destruction" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("destruction")
 
 [node name="Hits" type="Node3D" parent="."]
 unique_name_in_owner = true

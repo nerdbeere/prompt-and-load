@@ -836,6 +836,7 @@ func _land_swing() -> void:
 	var direction: Vector3 = Basis.from_euler(Vector3(net_pitch, net_yaw, 0.0)) * Vector3.FORWARD
 	var victims: Array[Player] = _find_melee_victims(direction, blade.reach)
 	if victims.is_empty():
+		_swing_at_wall(shot, direction, blade.reach)
 		return
 	var point: Vector3 = victims[0].get_chest()
 	for peer: int in WeaponMaster.ready_peers:
@@ -843,6 +844,15 @@ func _land_swing() -> void:
 	for victim: Player in victims:
 		arena.hits.hit_player(victim, shot, shot.damage, victim.get_chest(), direction, false)
 	arena.hits.resolve_impact(shot, point, -direction, victims[0])
+
+
+func _swing_at_wall(shot: Shot, direction: Vector3, reach: float) -> void:
+	var wall: Dictionary = arena.shots.cast(_get_server_eyes(), _get_server_eyes() + direction * reach)
+	if wall.is_empty():
+		return
+	arena.destruction.hit(wall, shot, shot.damage)
+	for peer: int in WeaponMaster.ready_peers:
+		_show_wall_hit.rpc_id(peer, wall["position"], wall["normal"])
 
 
 ## Nearest first.
@@ -1077,6 +1087,13 @@ func _show_reload() -> void:
 func _show_swing() -> void:
 	if not _is_local:
 		_weapon_mount.swing()
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_wall_hit(point: Vector3, normal: Vector3) -> void:
+	arena.effects.impact_world(point, normal, WeaponData.ELEMENT_COLORS[weapon.element])
+	if _is_local:
+		_weapon_mount.jolt()
 
 
 @rpc("authority", "call_local", "reliable")

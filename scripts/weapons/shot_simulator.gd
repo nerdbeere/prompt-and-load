@@ -155,6 +155,8 @@ func _fire_hitscan(shooter: Player, shot: Shot, origin: Vector3, directions: Pac
 	var normals: PackedVector3Array = []
 	var surfaces: PackedByteArray = []
 	var hits: Array[Dictionary] = []
+	## What it did to the world: [physics hit, damage].
+	var dents: Array[Array] = []
 	for pellet_direction: Vector3 in directions:
 		var path: PackedVector3Array = [origin]
 		var direction: Vector3 = pellet_direction
@@ -175,9 +177,12 @@ func _fire_hitscan(shooter: Player, shot: Shot, origin: Vector3, directions: Pac
 			travelled += from.distance_to(hit["position"])
 			if victim == null and bounces > 0:
 				bounces -= 1
+				dents.append([hit, shot.damage * Destruction.BOUNCE_FACTOR])
 				direction = _bounce(direction, hit["normal"], hit["position"], shot.shooter_id)
 				path[-1] += hit["normal"] * 0.02
 				continue
+			if victim == null:
+				dents.append([hit, shot.damage * shot.weapon.get_falloff(travelled)])
 			var is_headshot: bool = victim != null and _crosses_head(from, direction, victim)
 			normals.append(hit["normal"])
 			surfaces.append((Surface.HEAD if is_headshot else Surface.BODY) if victim != null else Surface.WORLD)
@@ -187,6 +192,8 @@ func _fire_hitscan(shooter: Player, shot: Shot, origin: Vector3, directions: Pac
 	for peer: int in WeaponMaster.ready_peers:
 		_show_hitscan.rpc_id(peer, shot.shooter_id, shot.element, shot.size, shot.weapon.fire_mode == "beam", paths, normals, surfaces)
 	_deal_hitscan_damage(shot, hits)
+	for dent: Array in dents:
+		arena.destruction.hit(dent[0], shot, dent[1])
 
 
 ## Pellets that hit the same player count as one hit. Only the first pellet triggers the impact.
@@ -352,6 +359,8 @@ func _collide(projectile: Projectile, target: Vector3) -> bool:
 	var normal: Vector3 = world["normal"]
 	if projectile.flight == "ricochet" and projectile.bounces_left > 0:
 		projectile.bounces_left -= 1
+		if multiplayer.is_server():
+			arena.destruction.hit(world, projectile.shot, projectile.shot.damage * Destruction.BOUNCE_FACTOR)
 		projectile.position = point + normal * 0.05
 		projectile.velocity = _bounce(projectile.velocity.normalized(), normal, projectile.position, projectile.shot.shooter_id) * projectile.velocity.length()
 		projectile.muzzle_offset = Vector3.ZERO
@@ -370,6 +379,7 @@ func _collide(projectile: Projectile, target: Vector3) -> bool:
 	if projectile.shot.impact == "sticky":
 		_stick(projectile, point + normal * 0.05, null)
 	else:
+		arena.destruction.hit(world, projectile.shot, projectile.shot.damage * _get_growth(projectile) * _get_falloff(projectile))
 		_end(projectile, point, normal, Surface.WORLD, null)
 	return true
 
@@ -566,6 +576,11 @@ func _show_surface_hit(surface: Surface, point: Vector3, normal: Vector3, color:
 			arena.effects.impact_head(point)
 
 #endregion
+
+## What a straight line through the world hits first, or nothing.
+func cast(from: Vector3, to: Vector3) -> Dictionary:
+	return _raycast(from, to, WORLD_LAYER, [])
+
 
 func has_clear_path(from: Vector3, to: Vector3) -> bool:
 	return _raycast(from, to, WORLD_LAYER, []).is_empty()

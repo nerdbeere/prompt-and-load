@@ -15,6 +15,7 @@ var _fire_buttons: Array[Button] = []
 @onready var _health_hint: Label = %HealthHint
 @onready var _fire_hint: Label = %FireHint
 @onready var _shuffle: CheckButton = %Shuffle
+@onready var _destructible: CheckButton = %Destructible
 @onready var _default_button: Button = %DefaultButton
 
 
@@ -35,8 +36,9 @@ func _ready() -> void:
 		%FireOptions.add_child(button)
 		_fire_buttons.append(button)
 	_health.value_changed.connect(func(_value: float) -> void: _change())
+	_destructible.toggled.connect(func(_is_on: bool) -> void: _change())
 	_shuffle.toggled.connect(WeaponMaster.teams.set_shuffle_after_match)
-	_default_button.pressed.connect(func() -> void: WeaponMaster.rules.change(MatchRules.DEFAULT_HEALTH, MatchRules.FriendlyFire.LIGHT))
+	_default_button.pressed.connect(func() -> void: WeaponMaster.rules.change(MatchRules.DEFAULT_HEALTH, MatchRules.FriendlyFire.LIGHT, true))
 	(%DoneButton as Button).pressed.connect(_close)
 	WeaponMaster.rules.changed.connect(_refresh)
 	WeaponMaster.teams.changed.connect(_refresh)
@@ -55,7 +57,7 @@ func _close() -> void:
 
 
 func _change() -> void:
-	WeaponMaster.rules.change(_health.value, _fire_buttons.find_custom(func(button: Button) -> bool: return button.button_pressed) as MatchRules.FriendlyFire)
+	WeaponMaster.rules.change(_health.value, _fire_buttons.find_custom(func(button: Button) -> bool: return button.button_pressed) as MatchRules.FriendlyFire, _destructible.button_pressed)
 
 
 func _refresh() -> void:
@@ -73,6 +75,8 @@ func _refresh() -> void:
 	_fire_hint.text = FIRE_HINTS[rules.friendly_fire] + " Only matters in Team Deathmatch."
 	_shuffle.set_pressed_no_signal(WeaponMaster.teams.shuffle_after_match)
 	_shuffle.disabled = not is_host
+	_destructible.set_pressed_no_signal(rules.is_destructible)
+	_destructible.disabled = not is_host
 	_default_button.visible = is_host
 
 

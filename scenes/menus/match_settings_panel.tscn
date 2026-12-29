@@ -103,6 +103,11 @@ custom_minimum_size = Vector2(0, 42)
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
 
+[node name="Destructible" type="CheckButton" parent="Center/Panel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Walls and crates can be destroyed"
+
 [node name="Shuffle" type="CheckButton" parent="Center/Panel/Column"]
 unique_name_in_owner = true
 layout_mode = 2

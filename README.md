@@ -21,7 +21,8 @@ Before a match, every player types an idea: *"sniper that shoots angry geese whi
 
 - **Weapons from words.** Homing, bouncing, boomerang or splitting shots. Fire, ice, shock, acid or slag. Black holes, chain lightning, guns that talk, guns that fire sharks. The **Ideas** list in the lobby shows everything you can ask for.
 - **Power has a price.** Strong weapons are heavier, kick harder and reload slower, and every weapon has a range.
-- **Your rules.** The host sets health and friendly fire (off, light or full) in the lobby.
+- **Walls break.** Shoot out single bricks, blow a hole to crawl through, or set off the red barrels. Everything is repaired for the next round.
+- **Your rules.** The host sets health, friendly fire (off, light or full) and whether walls break in the lobby.
 - **Pure LAN.** Host, join, play. No accounts, no servers, no internet needed.
 
 ![The list of ideas](docs/screenshots/ideas.jpg)

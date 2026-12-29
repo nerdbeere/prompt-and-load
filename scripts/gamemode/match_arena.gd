@@ -25,6 +25,7 @@ const SETTLE_TIMEOUT: float = 12.0
 @onready var crowd: CrowdThrows = %Crowd
 @onready var circle: DeathCircle = %DeathCircle
 @onready var hits: HitResolver = %Hits
+@onready var destruction: Destruction = %Destruction
 @onready var effects: ArenaEffects = %Effects
 @onready var _hud: Hud = %Hud
 @onready var _players: Node3D = %Players
@@ -46,6 +47,8 @@ func _ready() -> void:
 	circle.arena = self
 	_hud.bind_circle(circle)
 	hits.arena = self
+	destruction.arena = self
+	destruction.setup(_map)
 	_spectator.arena = self
 	_hud.bind_spectator(_spectator)
 	_spawner.spawn_function = _create_player
@@ -160,6 +163,7 @@ func _on_peer_arena_ready(peer_id: int) -> void:
 	# Making a synchronizer visible is what sends the spawn to that peer.
 	for player: Player in get_players():
 		player.show_to_peer(peer_id)
+	destruction.send_state(peer_id)
 	_spawn_player(peer_id)
 
 

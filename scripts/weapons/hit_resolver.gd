@@ -83,6 +83,8 @@ func explode(shot: Shot, center: Vector3, direct_victim: Player) -> void:
 			continue
 		player.push(away * BLAST_PUSH * closeness * WeaponMaster.rules.get_damage_share(shot.shooter_id, player.peer_id))
 		hit_player(player, _without_impact(shot), shot.damage * lerpf(SPLASH_AT_EDGE, SPLASH_AT_CENTER, closeness), chest, center.direction_to(chest), false)
+	# Last, so that a wall still protects whoever stood behind it from the blast that breaks it.
+	arena.destruction.blast(center, shot.blast_radius, shot)
 
 
 func _physics_process(_delta: float) -> void:

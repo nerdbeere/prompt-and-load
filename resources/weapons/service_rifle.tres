@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "service_rifle"
+display_name = "Service Rifle"
+prompt_text = "plain old dependable rifle"
+fire_mode = "auto"
+damage = 22.0
+fire_rate = 8.0
+magazine_size = 30
+reload_time = 1.8
+spread = 0.9
+recoil_kick = 0.9
+pellets = 1
+projectile_speed = 0.0
+sound = "rifle"
+model = "assault_rifle_3"
+color_primary = Color(0.5412, 0.4157, 0.2902, 1)
+scale_modifier = Vector3(1, 1, 1)

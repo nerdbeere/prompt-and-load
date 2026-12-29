@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Prompt &amp; Load Favicon">
+  <polygon points="11,3 53,3 61,11 61,53 53,61 11,61 3,53 3,11"
+           fill="#1b1c1d" stroke="#d9652f" stroke-width="4"/>
+  <!-- Bold '>' -->
+  <polygon points="13,17 22,17 38,32 22,47 13,47 28,32" fill="#f4ead5"/>
+  <!-- Bold '_' cartridge cursor -->
+  <polygon points="35,40 49,40 53,44 49,48 35,48" fill="#d9652f"/>
+  <!-- Target pip -->
+  <polygon points="44,20 48,24 44,28 40,24" fill="#d9652f"/>
+</svg>

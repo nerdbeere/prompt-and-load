@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompt &amp; Load — LAN Weapon Master FPS</title>
+  <meta name="description" content="Prompt your own weapons and climb the shared 10-tier Weapon Master ladder. Pure LAN FPS with single-file Windows download.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#">
+        <img src="assets/logo-mark.svg" alt="Prompt &amp; Load emblem" width="36" height="36">
+        <span>PROMPT <span class="brand-amp">&amp;</span> LOAD</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#lan-setup">LAN Setup</a>
+        <a href="#controls">Controls</a>
+      </nav>
+      <div class="source-pill" id="source-pill" title="Current download source">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="source-pill-text">GitHub Releases</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Pure LAN · Gun Game · Godot 4</span>
+          <h1>Prompt the guns.<br>Climb the ladder.</h1>
+          <p class="hero-lead">
+            <strong>Prompt &amp; Load</strong> is a LAN-first Weapon Master FPS. Before each round,
+            every player prompts custom weapons into a shared 10-tier progression ladder. No accounts,
+            no cloud servers—just one <code>.exe</code> and a local network.
+          </p>
+
+          <div class="download-card" id="download">
+            <div class="download-actions">
+              <a class="btn btn-primary" id="download-btn" href="#download" download>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true">
+                  <path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/>
+                </svg>
+                Download for Windows (.exe)
+              </a>
+              <a class="btn btn-secondary" id="releases-btn" href="#" hidden target="_blank" rel="noopener">
+                All Releases
+              </a>
+            </div>
+
+            <div class="download-meta">
+              <span>Build: <strong id="meta-version">latest</strong></span>
+              <span>Size: <strong id="meta-size">Windows x64</strong></span>
+              <span>Updated: <strong id="meta-date">—</strong></span>
+            </div>
+
+            <div class="sha-row" id="sha-row" hidden>
+              <span>SHA-256:</span>
+              <code id="sha-value"></code>
+              <button class="copy-btn" id="copy-sha-btn" type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="forge-card" aria-label="Weapon Forge Preview">
+          <div class="forge-header">
+            <span>&gt;_ Prompt Armory Preview</span>
+            <span>Balanced Budget</span>
+          </div>
+          <div class="forge-body">
+            <form class="prompt-form" id="prompt-form">
+              <input
+                class="prompt-input"
+                id="prompt-input"
+                type="text"
+                maxlength="80"
+                value="rapid neon plasma smg"
+                placeholder="Describe a weapon..."
+                aria-label="Weapon prompt"
+              >
+              <button class="btn btn-primary btn-small" type="submit">Forge</button>
+            </form>
+
+            <div class="preset-chips" role="group" aria-label="Sample prompts">
+              <button class="chip active" type="button" data-prompt="rapid neon plasma smg">plasma smg</button>
+              <button class="chip" type="button" data-prompt="heavy sawed off boomstick">heavy boomstick</button>
+              <button class="chip" type="button" data-prompt="silent railgun sniper">railgun sniper</button>
+              <button class="chip" type="button" data-prompt="pocket explosive launcher">pocket launcher</button>
+            </div>
+
+            <div class="weapon-preview">
+              <div class="weapon-top">
+                <h2 class="weapon-name" id="weapon-name">Rapid Neon Plasma Smg</h2>
+                <span class="weapon-badge" id="weapon-badge">SMG · AUTO</span>
+              </div>
+              <div class="stat-list">
+                <div class="stat-row">
+                  <span class="stat-label">Damage</span>
+                  <div class="stat-bar"><div class="stat-fill accent" id="bar-dmg" style="width: 24%"></div></div>
+                  <span class="stat-val" id="val-dmg">24</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">Fire Rate</span>
+                  <div class="stat-bar"><div class="stat-fill" id="bar-rate" style="width: 75%"></div></div>
+                  <span class="stat-val" id="val-rate">11.0/s</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">Magazine</span>
+                  <div class="stat-bar"><div class="stat-fill" id="bar-mag" style="width: 66%"></div></div>
+                  <span class="stat-val" id="val-mag">40</span>
+                </div>
+                <div class="stat-row">
+                  <span class="stat-label">Recoil</span>
+                  <div class="stat-bar"><div class="stat-fill" id="bar-recoil" style="width: 20%"></div></div>
+                  <span class="stat-val" id="val-recoil">1.2°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <h2>How a Match Plays Out</h2>
+          <p>Every round mixes your lobby's wildest prompts into a fair, server-authoritative Gun Game ladder.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="card">
+            <div class="step-num">01 // PROMPT</div>
+            <h3>Forge Up to 3 Weapons</h3>
+            <p>
+              In the pre-round lobby, type whatever absurd firearm you want. The host forges it into
+              a balanced weapon—with an instant offline fallback if your LAN has no internet at all.
+            </p>
+          </article>
+          <article class="card">
+            <div class="step-num">02 // LADDER</div>
+            <h3>Shared 10-Tier Progression</h3>
+            <p>
+              Player-created weapons fill the shared 10-weapon ladder alongside starter backups,
+              automatically ordered from heavy hitters down to tricky finishers.
+            </p>
+          </article>
+          <article class="card">
+            <div class="step-num">03 // ADVANCE</div>
+            <h3>One Kill, Next Gun</h3>
+            <p>
+              Every confirmed frag advances you one tier immediately. Master every player's creation
+              and clear the final tier first to take the match.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="lan-setup">
+      <div class="container two-col">
+        <article class="card">
+          <div class="step-num">LAN QUICK START</div>
+          <h3>Zero-Config Local Multiplayer</h3>
+          <ol class="checklist">
+            <li>Download <strong>prompt_and_load.exe</strong> (single file, no installer needed).</li>
+            <li>One player clicks <strong>Host Match</strong> to start the listen server.</li>
+            <li>Everyone else opens <strong>Join LAN</strong>—active games appear automatically via UDP discovery.</li>
+          </ol>
+          <div class="note-box">
+            <strong>Windows SmartScreen &amp; Firewall:</strong> Unsigned indie builds may show SmartScreen—click
+            <em>More info &rarr; Run anyway</em>, and allow private-network access on UDP ports
+            <code>7777</code> (game) and <code>7778</code> (LAN discovery).
+          </div>
+        </article>
+
+        <article class="card" id="controls">
+          <div class="step-num">DEFAULT BINDINGS</div>
+          <h3>Controls</h3>
+          <div class="controls-grid">
+            <div class="control-item"><span>Move</span><kbd>W A S D</kbd></div>
+            <div class="control-item"><span>Sprint</span><kbd>Shift</kbd></div>
+            <div class="control-item"><span>Jump</span><kbd>Space</kbd></div>
+            <div class="control-item"><span>Fire</span><kbd>LMB</kbd></div>
+            <div class="control-item"><span>Aim / Scope</span><kbd>RMB</kbd></div>
+            <div class="control-item"><span>Reload</span><kbd>R</kbd></div>
+            <div class="control-item"><span>Melee</span><kbd>V</kbd></div>
+            <div class="control-item"><span>Menu / Cursor</span><kbd>Esc</kbd></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Prompt &amp; Load</strong> · Built with Godot 4 · Low-poly models by Quaternius (CC0)
+      </div>
+      <div class="footer-links">
+        <a id="footer-repo" href="#download" target="_blank" rel="noopener">GitHub Repo</a>
+        <a href="assets/logo-full.svg" target="_blank" rel="noopener">Brand Logo (SVG)</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

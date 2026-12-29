@@ -1,0 +1,15 @@
+Everything here is CC0 1.0 Universal (public domain).
+
+models/weapons, models/characters
+  Quaternius (https://quaternius.com): Ultimate Guns Pack, Ultimate Modular Men Pack
+
+audio
+  Gunshots, pump and bolt: The Free Firearm Sound Library, Ben Jaszczak et al.
+    https://opengameart.org/content/the-free-firearm-sound-library
+  Footsteps: Fantozzi's Footsteps
+    https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+  Energy weapons, explosions, interface: Kenney (https://kenney.nl): Sci-fi Sounds, Interface Sounds
+  Magazine and dry fire: 100 CC0 SFX, 100 CC0 metal and wood SFX
+    https://opengameart.org/content/100-cc0-sfx
+    https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+  Everything else was synthesized for this game.

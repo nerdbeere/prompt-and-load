@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/lan_browser.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/menus/menu_backdrop.tscn" id="2"]
+
+[node name="LanBrowser" type="Control"]
+script = ExtResource("1")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Backdrop" parent="." instance=ExtResource("2")]
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 96.0
+offset_right = 656.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Margin/Column"]
+layout_mode = 2
+text = "LAN games"
+theme_override_font_sizes/font_size = 40
+
+[node name="Panel" type="PanelContainer" parent="Margin/Column"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 260)
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Column/Panel"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ServerList" type="VBoxContainer" parent="Margin/Column/Panel/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EmptyLabel" type="Label" parent="Margin/Column/Panel/Scroll/ServerList"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Looking for games on this network…"
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+
+[node name="ManualJoin" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Address" type="LineEdit" parent="Margin/Column/ManualJoin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Host IP address"
+
+[node name="Port" type="SpinBox" parent="Margin/Column/ManualJoin"]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1024.0
+max_value = 65535.0
+value = 7777.0
+
+[node name="ConnectButton" type="Button" parent="Margin/Column/ManualJoin"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Join by IP"
+theme_type_variation = &"PrimaryButton"
+
+[node name="Status" type="Label" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+custom_minimum_size = Vector2(0, 28)
+theme_override_colors/font_color = Color(0.9098, 0.4549, 0.2314, 1)
+
+[node name="BackButton" type="Button" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Back"

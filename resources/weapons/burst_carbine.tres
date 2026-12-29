@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://e8x54tmotuko"]
+
+[ext_resource type="Script" uid="uid://dhugssbykslkr" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "burst_carbine"
+display_name = "Burst Carbine"
+prompt_text = "three quick opinions at a time"
+fire_mode = "burst"
+damage = 24.0
+fire_rate = 9.0
+magazine_size = 24
+reload_time = 1.7
+spread = 0.6
+recoil_kick = 0.8
+sound = "rifle"
+model = "assault_rifle_5"
+color_primary = Color(0.298, 0.3529, 0.3882, 1)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "longshot"
+display_name = "Longshot"
+prompt_text = "quiet green sniper for people who camp"
+fire_mode = "semi"
+damage = 95.0
+fire_rate = 0.85
+magazine_size = 5
+reload_time = 2.3
+spread = 0.05
+recoil_kick = 4.2
+pellets = 1
+projectile_speed = 0.0
+sound = "sniper"
+model = "sniper_rifle_1"
+color_primary = Color(0.4157, 0.4902, 0.3333, 1)
+scale_modifier = Vector3(1, 1, 1)

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "sun_beam"
+display_name = "Sun Beam"
+prompt_text = "yellow laser, zero recoil, all sunshine"
+fire_mode = "auto"
+damage = 13.0
+fire_rate = 11.0
+magazine_size = 40
+reload_time = 1.8
+spread = 0.2
+recoil_kick = 0.3
+pellets = 1
+projectile_speed = 0.0
+sound = "laser"
+model = "bullpup_3"
+color_primary = Color(0.8392, 0.698, 0.2353, 1)
+scale_modifier = Vector3(1, 1, 1)

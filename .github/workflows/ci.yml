@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Guard against leaked secrets & Godot import bloat
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "::error::.env must never be committed to the repository."
+            exit 1
+          fi
+          if ! grep -q '\.env' export_presets.cfg; then
+            echo "::error::export_presets.cfg must exclude .env files."
+            exit 1
+          fi
+          if [[ ! -f web/.gdignore ]]; then
+            echo "::error::web/.gdignore is missing (Godot will import web assets)."
+            exit 1
+          fi
+
+      - name: Validate SVG logos & icons
+        run: |
+          python3 -c '
+          import glob, xml.etree.ElementTree as ET
+          files = sorted(glob.glob("web/assets/*.svg"))
+          assert files, "No SVG files found"
+          for f in files:
+              ET.parse(f)
+              print("OK:", f)
+          '
+
+      - name: Validate website JavaScript & local scripts
+        run: |
+          node --check web/config.js
+          node --check web/app.js
+          bash -n web/scripts/build_windows.sh
+          bash -n web/scripts/release.sh
+          python3 -m py_compile web/scripts/serve_lan.py

@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/prompt_armory.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/menus/weapon_preview.tscn" id="2"]
+
+[node name="PromptArmory" type="PanelContainer"]
+script = ExtResource("1")
+custom_minimum_size = Vector2(840, 0)
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Column" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Columns/Column"]
+layout_mode = 2
+text = "Armory"
+theme_override_font_sizes/font_size = 26
+
+[node name="PromptRow" type="HBoxContainer" parent="Columns/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Prompt" type="LineEdit" parent="Columns/Column/PromptRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "tiny cursed purple shotgun"
+
+[node name="ForgeButton" type="Button" parent="Columns/Column/PromptRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Forge"
+theme_type_variation = &"PrimaryButton"
+
+[node name="Status" type="Label" parent="Columns/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.7216, 0.702, 0.651, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="Columns/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 300)
+horizontal_scroll_mode = 0
+
+[node name="WeaponList" type="VBoxContainer" parent="Columns/Column/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Preview" parent="Columns" instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "pea_shooter"
+display_name = "Pea Shooter"
+prompt_text = "a sad little office pistol"
+fire_mode = "semi"
+damage = 24.0
+fire_rate = 5.0
+magazine_size = 10
+reload_time = 1.0
+spread = 0.9
+recoil_kick = 1.0
+pellets = 1
+projectile_speed = 0.0
+sound = "pistol"
+model = "pistol_1"
+color_primary = Color(0.4824, 0.4157, 0.3529, 1)
+scale_modifier = Vector3(1, 1, 1)

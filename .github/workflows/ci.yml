@@ -39,6 +39,7 @@ jobs:
           assert files, "No SVG files found"
           for f in files:
               ET.parse(f)
+              assert "<text" not in open(f).read(), f"Live <text> tag found in {f}"
               print("OK:", f)
           '
 

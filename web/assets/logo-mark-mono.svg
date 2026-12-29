@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Prompt &amp; Load Monochrome Mark">
+  <!-- Single-colour white (#ffffff) stencil on transparent background.
+       Tint freely with Godot modulate / albedo_color for arena decals, posters, and HUD icons. -->
+  <g fill="#ffffff">
+    <!-- Chamfered octagonal frame (hollow ring via evenodd) -->
+    <path fill-rule="evenodd" d="M44,12 L212,12 L244,44 L244,212 L212,244 L44,244 L12,212 L12,44 Z M52,26 L26,52 L26,204 L52,230 L204,230 L230,204 L230,52 L204,26 Z"/>
+
+    <!-- Cardinal crosshair ticks -->
+    <rect x="123" y="26" width="10" height="20"/>
+    <rect x="123" y="210" width="10" height="20"/>
+    <rect x="26" y="123" width="20" height="10"/>
+    <rect x="210" y="123" width="20" height="10"/>
+
+    <!-- Terminal prompt chevron '>' -->
+    <polygon points="56,74 86,74 150,128 86,182 56,182 118,128"/>
+
+    <!-- Cartridge cursor '_' with primer gap -->
+    <rect x="146" y="156" width="12" height="26"/>
+    <polygon points="164,156 202,156 214,169 202,182 164,182"/>
+
+    <!-- Sight diamond pip -->
+    <polygon points="178,84 192,98 178,112 164,98"/>
+  </g>
+</svg>

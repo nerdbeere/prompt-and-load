@@ -13,8 +13,11 @@ web/
 ├── config.js                 # Optional custom-domain repo override
 ├── assets/
 │   ├── logo-mark.svg         # Square emblem (256x256)
-│   ├── logo-full.svg         # Horizontal lockup with wordmark
-│   └── favicon.svg           # Compact browser tab icon
+│   ├── logo-mark-mono.svg    # One-colour white (#ffffff) stencil mark
+│   ├── logo-full.svg         # Horizontal lockup (all text outlined, Godot-safe)
+│   ├── logo-wordmark.svg     # Outlined wordmark only (for main menu title)
+│   ├── favicon.svg           # Compact browser tab icon
+│   └── fonts/                # Chakra Petch (Regular, SemiBold, Bold) + OFL.txt
 └── scripts/
     ├── build_windows.sh      # Fast local Godot headless Windows .exe export
     ├── release.sh            # Build + publish .exe to GitHub Releases via gh

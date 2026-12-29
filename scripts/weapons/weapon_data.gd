@@ -34,6 +34,29 @@ const LIMITS: Dictionary[String, Vector2] = {
 	"reach": Vector2(1.8, 4.5),
 }
 const MAX_PELLETS: int = 14
+## Metres until a weapon starts to lose its punch, by sound because that tells the kind of weapon.
+const RANGES: Dictionary[String, float] = {
+	"pistol": 32.0, "revolver": 45.0, "smg": 26.0, "rifle": 55.0, "shotgun": 13.0, "sniper": 200.0,
+	"laser": 45.0, "plasma": 42.0, "launcher": 55.0, "melee": 4.0,
+}
+const MAX_PELLET_RANGE: float = 15.0
+## Shots that find their own way have to be fired from closer.
+const HOMING_RANGE_FACTOR: float = 0.6
+## Damage left at twice the range and beyond.
+const FAR_DAMAGE: float = 0.12
+## What a behaviour is worth, for weighing one weapon against another.
+const POWER_FACTORS: Dictionary[String, float] = {
+	"homing": 1.5, "ricochet": 1.15, "boomerang": 1.15, "splitting": 1.25, "growing": 1.1,
+	"explode": 1.35, "sticky": 1.25, "chain": 1.3, "black_hole": 1.5, "knockback": 1.1,
+	"fire": 1.2, "ice": 1.35, "shock": 1.15, "acid": 1.3, "slag": 1.3,
+	"life_steal": 1.25, "hits_refund_ammo": 1.1, "big_last_shot": 1.1, "random_element": 1.2,
+}
+## The power of a plain, good rifle. Anything above pays for it.
+const FAIR_POWER: float = 215.0
+const FAIR_MELEE_POWER: float = 190.0
+## Beyond this many times the fair power, damage itself is squeezed as well.
+const SQUEEZE_FROM: float = 2.0
+const SLOWEST: float = 0.68
 ## Slower than this and a weapon is a chore, however funny.
 const MIN_DPS: float = 45.0
 const MIN_MELEE_DAMAGE: float = 34.0
@@ -75,6 +98,13 @@ const MAX_QUIPS: int = 4
 @export var headshot_multiplier: float = 1.8
 ## Metres a melee weapon reaches.
 @export var reach: float = 2.4
+
+## Metres; damage fades and shots drop beyond it.
+@export var effective_range: float = 0.0
+## Factor on the running speed while it is in the hands.
+@export var move_speed: float = 1.0
+## Set once the drawbacks below have been applied, so they are never applied twice.
+@export var is_balanced: bool = false
 
 @export_group("Behaviour")
 ## Metres per second; 0 means hitscan.
@@ -134,6 +164,34 @@ func get_spread(aiming: bool) -> float:
 	if is_scoped():
 		return spread if aiming else spread + UNSCOPED_SPREAD
 	return spread * AIMED_SPREAD if aiming else spread
+
+
+## Damage factor for a shot that travelled this far.
+func get_falloff(distance: float) -> float:
+	return clampf(remap(distance, effective_range, effective_range * 2.0, 1.0, FAR_DAMAGE), FAR_DAMAGE, 1.0)
+
+
+## The numbers, for the weapon card.
+func get_summary() -> String:
+	var hit: String = "%d×%d" % [pellets, roundi(damage)] if pellets > 1 else str(roundi(damage))
+	if is_melee():
+		return "%s damage · %.1f swings a second" % [hit, fire_rate]
+	var reach_text: String = "any range" if effective_range > 100.0 else "%d m range" % roundi(effective_range)
+	return "%s damage · %.1f a second · %d rounds · %s" % [hit, fire_rate, magazine_size, reach_text]
+
+
+## What the wearer pays for its power.
+func get_drawbacks() -> Array[String]:
+	var lines: Array[String] = []
+	if move_speed <= 0.92:
+		lines.append("Heavy: you run %d%% slower" % roundi((1.0 - move_speed) * 100.0))
+	if recoil_kick >= 5.0:
+		lines.append("Kicks like a mule")
+	if reload_time >= 2.6 and not is_melee():
+		lines.append("Slow to reload: %.1f s" % reload_time)
+	if not is_melee() and effective_range <= MAX_PELLET_RANGE:
+		lines.append("Only good up close")
+	return lines
 
 
 ## The sound of working the action between shots, or none for self-loading weapons.
@@ -205,6 +263,7 @@ func sanitize() -> void:
 
 	if is_melee():
 		_sanitize_melee(library)
+		_balance()
 		return
 	if not library.guns.has(model):
 		model = "pistol_1"
@@ -229,6 +288,49 @@ func sanitize() -> void:
 	blast_radius = _clamp_stat("blast_radius", blast_radius) if impact in ["explode", "sticky"] else 0.0
 	fire_rate = maxf(fire_rate, MIN_DPS / (damage * pellets))
 	fire_rate = clampf(fire_rate, LIMITS["fire_rate"].x, minf(LIMITS["fire_rate"].y, MAX_PROJECTILES_PER_SECOND / pellets))
+	_balance()
+
+
+## Strong weapons stay strong, but they get heavy, kick harder, take longer to reload and spread
+## more. Only the absurd ones lose damage too.
+func _balance() -> void:
+	if is_balanced:
+		return
+	is_balanced = true
+	effective_range = RANGES[sound]
+	if pellets > 1:
+		effective_range = minf(effective_range, MAX_PELLET_RANGE)
+	if flight == "homing":
+		effective_range *= HOMING_RANGE_FACTOR
+	move_speed = 1.06 if is_melee() else 0.86 if fire_mode == "spinup" else 0.92 if sound in ["sniper", "launcher"] else 1.0
+	var excess: float = get_power() / (FAIR_MELEE_POWER if is_melee() else FAIR_POWER)
+	if excess <= 1.0:
+		return
+	if excess > SQUEEZE_FROM:
+		damage = _clamp_stat("damage", damage * pow(SQUEEZE_FROM / excess, 0.6))
+	var price: float = minf(log(excess) / log(2.0), 2.0)
+	move_speed = maxf(move_speed * (1.0 - 0.13 * price), SLOWEST)
+	if is_melee():
+		fire_rate = maxf(fire_rate * (1.0 - 0.12 * price), 0.6)
+		return
+	reload_time = _clamp_stat("reload_time", reload_time * (1.0 + 0.4 * price))
+	recoil_kick = _clamp_stat("recoil_kick", recoil_kick * (1.0 + 0.4 * price) + 0.5 * price)
+	spread = _clamp_stat("spread", spread + 0.4 * price)
+
+
+## Roughly the damage per second in practice.
+func get_power() -> float:
+	var hit: float = damage * pellets
+	var power: float = hit * fire_rate
+	if fire_mode == "burst":
+		# Half of the time is the pause between two bursts.
+		power *= 0.6
+	if hit >= 100.0 and not is_melee():
+		# One hit, one kill.
+		power *= 1.5
+	for pick: String in [flight, impact, element, quirk]:
+		power *= POWER_FACTORS.get(pick, 1.0)
+	return power if is_melee() else power * clampf(effective_range / 45.0, 0.6, 1.1)
 
 
 func _sanitize_melee(library: WeaponLibrary) -> void:

@@ -286,6 +286,7 @@ static func load_starters(melee: bool) -> Array[WeaponData]:
 	for file: String in ResourceLoader.list_directory(STARTER_FOLDER):
 		var weapon: WeaponData = load(STARTER_FOLDER + file) as WeaponData
 		if weapon != null and weapon.is_melee() == melee:
+			weapon.sanitize()
 			starters.append(weapon)
 	starters.shuffle()
 	return starters

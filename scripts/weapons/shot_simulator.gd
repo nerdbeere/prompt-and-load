@@ -39,6 +39,10 @@ const SPLINTERS: int = 5
 const SPLINTER_DAMAGE: float = 0.4
 const SPLINTER_SPREAD: float = 7.0
 const FUSE_TIME: float = 1.1
+## Beyond their range hitscan shots end here, as a multiple of it, and projectiles fall to the ground.
+const HITSCAN_REACH: float = 2.5
+const SPENT_GRAVITY: float = 26.0
+const SPENT_DRAG: float = 1.8
 const THROWN_GUN_SPEED: float = 24.0
 
 
@@ -51,6 +55,7 @@ class Projectile:
 	var velocity: Vector3
 	var muzzle_offset: Vector3
 	var age: float = 0.0
+	var travelled: float = 0.0
 	var bounces_left: int = PROJECTILE_BOUNCES
 	var next_trail_at: float = 0.0
 	var returning: bool = false
@@ -116,6 +121,9 @@ func fire(shooter: Player, weapon: WeaponData, weapon_tier: int, origin: Vector3
 		if shot.impact == "none":
 			shot.impact = "explode"
 			shot.blast_radius = 3.0
+	# First of all, because a kill puts the next weapon into the hands and this one would stay silent.
+	for peer: int in WeaponMaster.ready_peers:
+		_show_shot.rpc_id(peer, shooter.peer_id)
 	var directions: PackedVector3Array = []
 	for pellet: int in weapon.pellets:
 		directions.append(_spread_direction(direction, spread))
@@ -123,8 +131,6 @@ func fire(shooter: Player, weapon: WeaponData, weapon_tier: int, origin: Vector3
 		_fire_hitscan(shooter, shot, origin, directions)
 	else:
 		_launch(shot, origin, directions, weapon.projectile_speed, weapon.flight, false, shooter.get_muzzle_position() - origin)
-	for peer: int in WeaponMaster.ready_peers:
-		_show_shot.rpc_id(peer, shooter.peer_id)
 
 
 ## Tediore style: the fuller the magazine, the bigger the bang.
@@ -147,16 +153,19 @@ func _fire_hitscan(shooter: Player, shot: Shot, origin: Vector3, directions: Pac
 		var direction: Vector3 = pellet_direction
 		var bounces: int = HITSCAN_BOUNCES if shot.weapon.flight == "ricochet" else 0
 		var excluded: Array[RID] = [shooter.get_rid()]
+		var travelled: float = 0.0
+		var reach: float = minf(MAX_RANGE, shot.weapon.effective_range * HITSCAN_REACH)
 		while true:
 			var from: Vector3 = path[-1]
-			var hit: Dictionary = _raycast(from, from + direction * MAX_RANGE, WORLD_LAYER | PLAYER_LAYER, excluded)
+			var hit: Dictionary = _raycast(from, from + direction * maxf(reach - travelled, 0.1), WORLD_LAYER | PLAYER_LAYER, excluded)
 			if hit.is_empty():
-				path.append(from + direction * MAX_RANGE)
+				path.append(from + direction * maxf(reach - travelled, 0.1))
 				normals.append(Vector3.UP)
 				surfaces.append(Surface.NONE)
 				break
 			var victim: Player = hit["collider"] as Player
 			path.append(hit["position"])
+			travelled += from.distance_to(hit["position"])
 			if victim == null and bounces > 0:
 				bounces -= 1
 				direction = _bounce(direction, hit["normal"], hit["position"], shot.shooter_id)
@@ -166,7 +175,7 @@ func _fire_hitscan(shooter: Player, shot: Shot, origin: Vector3, directions: Pac
 			var is_headshot: bool = victim != null and _crosses_head(from, direction, victim)
 			normals.append(hit["normal"])
 			surfaces.append((Surface.HEAD if is_headshot else Surface.BODY) if victim != null else Surface.WORLD)
-			hits.append({"victim": victim, "point": hit["position"], "normal": hit["normal"], "direction": direction, "head": is_headshot})
+			hits.append({"victim": victim, "point": hit["position"], "normal": hit["normal"], "direction": direction, "head": is_headshot, "falloff": shot.weapon.get_falloff(travelled)})
 			break
 		paths.append(path)
 	for peer: int in WeaponMaster.ready_peers:
@@ -182,14 +191,14 @@ func _deal_hitscan_damage(shot: Shot, hits: Array[Dictionary]) -> void:
 		var victim: Player = hit["victim"]
 		if victim == null:
 			continue
-		totals[victim] = totals.get(victim, 0.0) + shot.damage * (shot.weapon.headshot_multiplier if hit["head"] else 1.0)
+		totals[victim] = totals.get(victim, 0.0) + shot.damage * hit["falloff"] * (shot.weapon.headshot_multiplier if hit["head"] else 1.0)
 		if not best.has(victim) or hit["head"]:
 			best[victim] = hit
 	for victim: Player in totals:
 		var hit: Dictionary = best[victim]
-		arena.hits.hit_player(victim, shot, totals[victim], hit["point"], hit["direction"], hit["head"])
+		arena.hits.hit_player(victim, shot.fade(hit["falloff"]), totals[victim], hit["point"], hit["direction"], hit["head"])
 	if shot.impact != "none" and not hits.is_empty():
-		arena.hits.resolve_impact(shot, hits[0]["point"], hits[0]["normal"], hits[0]["victim"])
+		arena.hits.resolve_impact(shot.fade(hits[0]["falloff"]), hits[0]["point"], hits[0]["normal"], hits[0]["victim"])
 
 
 func _launch(shot: Shot, origin: Vector3, directions: PackedVector3Array, speed: float, flight: String, is_thrown_gun: bool, muzzle_offset: Vector3) -> void:
@@ -288,11 +297,17 @@ func _step_projectile(projectile: Projectile, delta: float) -> void:
 
 
 func _steer(projectile: Projectile, delta: float) -> void:
+	projectile.travelled += projectile.velocity.length() * delta
+	# Boomerangs turn back on their own and lobbed shots fall anyway.
+	if projectile.travelled > projectile.shot.range_left and projectile.flight not in ["boomerang", "lobbed"]:
+		projectile.velocity *= exp(-SPENT_DRAG * delta)
+		projectile.velocity.y -= SPENT_GRAVITY * delta
+		return
 	match projectile.flight:
 		"lobbed":
 			projectile.velocity.y -= LOB_GRAVITY * delta
 		"homing":
-			var target: Player = arena.find_nearest_enemy(projectile.position, projectile.shot.shooter_id, HOMING_RANGE, [], projectile.velocity.normalized())
+			var target: Player = arena.find_nearest_enemy(projectile.position, projectile.shot.shooter_id, minf(HOMING_RANGE, projectile.shot.range_left), [], projectile.velocity.normalized())
 			if target != null:
 				var wanted: Vector3 = projectile.position.direction_to(target.global_position + Vector3.UP * 1.15)
 				var speed: float = projectile.velocity.length()
@@ -369,8 +384,9 @@ func _hit_player(projectile: Projectile, victim: Player, point: Vector3) -> bool
 		arena.hits.hit_player(victim, HitResolver._without_impact(projectile.shot), 5.0, point, direction, false)
 		_stick(projectile, point, victim)
 		return true
+	var falloff: float = _get_falloff(projectile)
 	projectile.already_hit.append(victim)
-	arena.hits.hit_player(victim, projectile.shot, amount, point, direction, is_headshot)
+	arena.hits.hit_player(victim, projectile.shot.fade(falloff), amount * falloff, point, direction, is_headshot)
 	if pierces:
 		return false
 	_end(projectile, point, -direction, Surface.HEAD if is_headshot else Surface.BODY, victim)
@@ -430,6 +446,7 @@ func _split(projectile: Projectile) -> void:
 		directions.append(_spread_direction(direction, SPLINTER_SPREAD))
 	var splinter: Shot = projectile.shot.weaken(SPLINTER_DAMAGE)
 	splinter.size *= 0.6
+	splinter.range_left = maxf(splinter.range_left - projectile.travelled, 1.0)
 	_launch(splinter, projectile.position, directions, projectile.velocity.length(), "straight", false, Vector3.ZERO)
 	for peer: int in WeaponMaster.ready_peers:
 		_show_end.rpc_id(peer, projectile.id, projectile.position, direction, Surface.NONE)
@@ -445,7 +462,8 @@ func _end(projectile: Projectile, point: Vector3, normal: Vector3, surface: Surf
 	for peer: int in WeaponMaster.ready_peers:
 		_show_end.rpc_id(peer, projectile.id, point, normal, surface)
 	if surface != Surface.NONE or projectile.fuse >= 0.0:
-		var shot: Shot = projectile.shot.weaken(_get_growth(projectile))
+		var falloff: float = _get_falloff(projectile)
+		var shot: Shot = projectile.shot.weaken(_get_growth(projectile) * falloff).fade(falloff)
 		arena.hits.resolve_impact(shot, point, normal, victim)
 
 
@@ -557,6 +575,14 @@ static func _crosses_head(from: Vector3, direction: Vector3, victim: Player) -> 
 	var head: Vector3 = victim.global_position + HEAD_CENTER
 	var along: float = (head - from).dot(direction)
 	return along > 0.0 and (from + direction * along).distance_to(head) <= HEAD_RADIUS
+
+
+## Lobbed shots keep their punch: hitting anything far away with one is hard enough.
+static func _get_falloff(projectile: Projectile) -> float:
+	if projectile.flight in ["boomerang", "lobbed"]:
+		return 1.0
+	var range_: float = projectile.shot.range_left
+	return clampf(remap(projectile.travelled, range_, range_ * 2.0, 1.0, WeaponData.FAR_DAMAGE), WeaponData.FAR_DAMAGE, 1.0)
 
 
 static func _get_growth(projectile: Projectile) -> float:

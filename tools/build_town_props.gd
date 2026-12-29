@@ -9,8 +9,6 @@ const CONFIG: String = "res://tools/town_props.json"
 const SOURCE: String = "res://art_source/"
 const TARGET: String = "res://assets/models/town/"
 const MATERIAL: String = TARGET + "painted.tres"
-## Collision of detailed models uses a detail level with at most this many triangles.
-const MAX_COLLISION_TRIANGLES: int = 1200
 const TRUNK_RADIUS: float = 0.26
 
 
@@ -160,16 +158,14 @@ static func _create_shape(solid: String, importer: ImporterMesh, bounds: AABB) -
 			return trunk
 		"hull":
 			return importer.get_mesh().create_convex_shape(true, true)
+	# Every triangle: the detail levels are made for the eye and leave holes in walls.
 	var faces: PackedVector3Array = []
 	for surface: int in importer.get_surface_count():
 		var points: PackedVector3Array = importer.get_surface_arrays(surface)[Mesh.ARRAY_VERTEX]
 		var indices: PackedInt32Array = importer.get_surface_arrays(surface)[Mesh.ARRAY_INDEX]
-		for level: int in importer.get_surface_lod_count(surface):
-			if indices.size() <= MAX_COLLISION_TRIANGLES * 3:
-				break
-			indices = importer.get_surface_lod_indices(surface, level)
 		for index: int in indices:
 			faces.append(points[index])
 	var shape: ConcavePolygonShape3D = ConcavePolygonShape3D.new()
+	shape.backface_collision = true
 	shape.set_faces(faces)
 	return shape

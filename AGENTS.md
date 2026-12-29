@@ -39,7 +39,7 @@
 - **Pre-load on spawn:** Instantiate/pool all ladder weapons under the player's `WeaponMount` node (hidden) on spawn. Swap by toggling visibility and updating stats—never instantiate `.tscn`/`.glb` mid-firefight.
 - **Procedural animations first:** Use code/Tweens for equip pop-up, recoil kick, mouse sway, and walk bob. Do not assume weapons have baked animation tracks.
 - **Standardized orientation:** Weapon meshes face `-Z` forward, origin at grip/hand, and expose a `MuzzlePoint` (`Marker3D`) child node.
-- **Behaviours are picks:** a weapon is one entry from each list in `WeaponData` (`FIRE_MODES`, `FLIGHTS`, `IMPACTS`, `ELEMENTS`, `QUIRKS`, `FINISHES`) plus parts and props from `WeaponLibrary`. Any combination must work. Fun beats balance: there is no damage budget, `LIMITS` only keep a match playable.
+- **Behaviours are picks:** a weapon is one entry from each list in `WeaponData` (`FIRE_MODES`, `FLIGHTS`, `IMPACTS`, `ELEMENTS`, `QUIRKS`, `FINISHES`) plus parts and props from `WeaponLibrary`. Any combination must work. Fun beats balance, but power has a price: `WeaponData._balance()` rates every weapon once and makes strong ones heavier, slower to reload and wilder. A new behaviour needs an entry in `POWER_FACTORS`. Every weapon has an `effective_range`; beyond it damage fades and projectiles drop.
 - **Everything untrusted goes through `WeaponData.sanitize()`:** generators, RPC dictionaries.
 - **Options by name:** `WeaponCatalog` lists every phrase a prompt can use. The lobby's Ideas panel shows it and both generators obey it, so a new option belongs there too.
 - **One design per player:** `WeaponMaster.armory` holds a single weapon per peer; forging again replaces it.
@@ -53,8 +53,11 @@
 ### Art Style
 - Stick with Quaternius low-poly: flat-shaded, matte, muted colors, no textures. Sources: [Ultimate Guns Pack](https://quaternius.com/packs/ultimategun.html) and [Ultimate Modular Men Pack](https://quaternius.com/packs/ultimatemodularcharacters.html), both CC0.
 - Characters live in `res://assets/models/characters/` and are listed in `CharacterCatalog`; players pick one in the lobby.
-- The arenas are `scenes/game/town.tscn` (with `town_hall.tscn` in the middle) and `scenes/game/gulag.tscn` for the tournament. The town is built from the props in `res://assets/models/town/`. Props are baked at real-world size with collision by `tools/build_town_props.gd` from `art_source/` and `tools/town_props.json`; place them unscaled. Spawn points are the markers under `SpawnPoints`; Team Deathmatch uses the two groups under `TeamSpawns`. Keep the streets open and props sparse: the town has to work for both modes.
+- The arenas are `scenes/game/town.tscn` (with `town_hall.tscn` in the middle) and `scenes/game/gulag.tscn` for the tournament. The town is built from the props in `res://assets/models/town/`. Props are baked at real-world size with collision by `tools/build_town_props.gd` from `art_source/` and `tools/town_props.json`; place them unscaled. Buildings collide with every triangle, from both sides; keep spawn markers out from under roofs. Spawn points are the markers under `SpawnPoints`; Team Deathmatch uses the two groups under `TeamSpawns`. Keep the streets open and props sparse: the town has to work for both modes.
 - `art_source/` and `tools/` are not exported.
+
+- **Order matters on the host:** RPCs to yourself run at once, so a kill can swap the weapon in the middle of firing. Show and play a shot before telling the server about it.
+- **Sudden death:** `DeathCircle` closes in on the middle of the map in Team Deathmatch. Every peer runs it from its own round clock; only the server deals its damage.
 
 ### Brand
 - Logos and font come from `web/assets/`. The game uses copies in `res://assets/brand/`: change both together. Chakra Petch is the theme font (`resources/ui_theme.tres`), OFL licence included.

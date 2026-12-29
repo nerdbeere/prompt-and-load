@@ -12,6 +12,7 @@ const HEALTHY_COLOR: Color = Color("f4ead5")
 const HURT_COLOR: Color = Color("e5383b")
 ## By WeaponMaster.Mode.
 const DEATH_TEXTS: Array[String] = ["Respawning", "Back next round", "Join the crowd and grab a tomato"]
+const OUTSIDE_TEXT: String = "OUTSIDE THE CIRCLE"
 const CARD_TIME: float = 4.5
 const QUIP_PAUSE: Vector2 = Vector2(9.0, 18.0)
 ## Worst first: only one is shown.
@@ -25,6 +26,7 @@ const STATUS_COLORS: Dictionary[int, Color] = {
 }
 
 var _player: Player
+var _circle: DeathCircle
 var _damage_flash: float = 0.0
 var _banner_tween: Tween
 var _popup_tween: Tween
@@ -63,6 +65,8 @@ var _next_round_refresh: float = 0.0
 @onready var _card: Control = %Card
 @onready var _card_rarity: Label = %CardRarity
 @onready var _card_name: Label = %CardName
+@onready var _card_stats: Label = %CardStats
+@onready var _card_drawbacks: Label = %CardDrawbacks
 @onready var _card_abilities: Label = %CardAbilities
 @onready var _card_flavor: Label = %CardFlavor
 @onready var _watching: Label = %Watching
@@ -114,6 +118,22 @@ func bind_spectator(spectator: SpectatorCamera) -> void:
 		_watching.text = "Watching %s. Click for the next player." % player_name)
 
 
+func bind_circle(circle: DeathCircle) -> void:
+	_circle = circle
+	circle.warned.connect(_announce.bind("The circle is coming", "Get to the middle of the map"))
+	circle.started.connect(_announce.bind("Sudden death", "Stay inside the circle"))
+
+
+func _announce(text: String, sub_text: String) -> void:
+	# Whoever is out has other things to read.
+	if _player == null or not _player.alive:
+		return
+	_show_banner(text, sub_text)
+	Sfx.play_interface(&"countdown_go")
+	_banner_tween.tween_interval(2.2)
+	_banner_tween.tween_callback(func() -> void: _show_banner("", ""))
+
+
 func bind_player(player: Player) -> void:
 	_player = player
 	_reticle.player = player
@@ -138,10 +158,13 @@ func bind_player(player: Player) -> void:
 func _process(delta: float) -> void:
 	if WeaponMaster.mode != WeaponMaster.Mode.WEAPON_MASTER:
 		_update_round(delta)
-	if _player == null:
+	# The player leaves a moment before the arena does.
+	if not is_instance_valid(_player) or not _player.is_inside_tree():
 		return
 	_stamina.value = _player.stamina
 	_stamina.modulate.a = move_toward(_stamina.modulate.a, 0.0 if _player.stamina >= 1.0 else 1.0, delta * 4.0)
+	if _status_color.a == 0.0 or _status.text == OUTSIDE_TEXT:
+		_show_status(_player.status_flags)
 	_scope.visible = _player.alive and _player.weapon.is_scoped() and _player.is_aiming()
 	_damage_flash = move_toward(_damage_flash, 0.0, delta * 1.6)
 	var low_health: float = clampf(1.0 - _player.health / LOW_HEALTH, 0.0, 1.0) * (0.45 + 0.12 * sin(Time.get_ticks_msec() * 0.006))
@@ -200,13 +223,16 @@ func _show_weapon(weapon: WeaponData) -> void:
 	_next_quip_in = 0.6
 
 
-## Introduces a weapon: what it is, what it does and what it thinks of itself.
-func _show_card(weapon: WeaponData) -> void:
+## Introduces a weapon: what it is, what it does, what it costs and what it thinks of itself.
+func _show_card(weapon: WeaponData, duration: float = CARD_TIME) -> void:
 	var color: Color = WeaponData.RARITY_COLORS[weapon.get_rarity()]
 	_card_rarity.text = WeaponData.RARITIES[weapon.get_rarity()]
 	_card_rarity.add_theme_color_override("font_color", color)
 	_card_name.text = weapon.display_name
 	_card_name.add_theme_color_override("font_color", color)
+	_card_stats.text = weapon.get_summary()
+	_card_drawbacks.text = "\n".join(weapon.get_drawbacks())
+	_card_drawbacks.visible = not _card_drawbacks.text.is_empty()
 	_card_abilities.text = "\n".join(weapon.describe())
 	_card_abilities.visible = not _card_abilities.text.is_empty()
 	_card_flavor.text = weapon.flavor_text
@@ -216,7 +242,7 @@ func _show_card(weapon: WeaponData) -> void:
 	_card.modulate.a = 0.0
 	_card_tween = create_tween()
 	_card_tween.tween_property(_card, "modulate:a", 1.0, 0.15)
-	_card_tween.tween_interval(CARD_TIME)
+	_card_tween.tween_interval(duration)
 	_card_tween.tween_property(_card, "modulate:a", 0.0, 0.4)
 
 
@@ -229,6 +255,10 @@ func _show_status(flags: int) -> void:
 			_status_color = STATUS_COLORS[flag]
 			_status.add_theme_color_override("font_color", _status_color)
 			return
+	if _player != null and _player.alive and _circle.is_outside(_player.global_position):
+		_status.text = OUTSIDE_TEXT
+		_status_color = STATUS_COLORS[StatusEffects.Flag.BURNING]
+		_status.add_theme_color_override("font_color", _status_color)
 
 
 func _say_quip() -> void:
@@ -285,6 +315,9 @@ func _on_phase_changed() -> void:
 
 
 func _on_countdown_started(seconds: float) -> void:
+	# The weapon summary stays up through the countdown and a little into the round.
+	if _player != null and not _player.is_spectating():
+		_show_card(_player.weapon, seconds + 3.0)
 	var goal: String = "Win with a kill from the last weapon"
 	if WeaponMaster.teams.is_active:
 		goal = "Round %d. You have one life." % (WeaponMaster.teams.round_index + 1)

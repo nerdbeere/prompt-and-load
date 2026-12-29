@@ -435,6 +435,8 @@ func _move(delta: float) -> void:
 	elif stamina >= STAMINA_TO_RESUME or not Input.is_action_pressed("sprint"):
 		_is_winded = false
 	var speed: float = lerpf(SPRINT_SPEED if _is_sprinting() else WALK_SPEED, AIM_SPEED, aim_amount)
+	if not is_spectating():
+		speed *= weapon.move_speed
 	if has_status(StatusEffects.Flag.SLOWED):
 		speed *= StatusEffects.SLOW_FACTOR
 	var direction: Vector3 = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, _look_yaw)
@@ -528,16 +530,19 @@ func _fire() -> void:
 	_burst_left = maxi(_burst_left - 1, 0)
 	# Sent before the shot, so the server aims from where this client stands.
 	_send_pose()
-	_request_fire.rpc_id(1, _tier, slot, _aim_direction(), is_aiming(), _charge)
+	var direction: Vector3 = _aim_direction()
+	var charge: float = _charge
 	_set_charge(0.0)
 	if weapon.is_melee():
 		_weapon_mount.swing()
-		return
-	_show_shot()
-	var climb: float = deg_to_rad(weapon.recoil_kick) * lerpf(1.0, 0.7, aim_amount)
-	_recoil_target += Vector2(climb, climb * randf_range(-0.35, 0.35))
-	add_shake(0.03 if weapon.fire_mode == "beam" else 0.12 + weapon.recoil_kick * 0.05)
-	_emit_ammo()
+	else:
+		_show_shot()
+		var climb: float = deg_to_rad(weapon.recoil_kick) * lerpf(1.0, 0.7, aim_amount)
+		_recoil_target += Vector2(climb, climb * randf_range(-0.35, 0.35))
+		add_shake(0.03 if weapon.fire_mode == "beam" else 0.12 + weapon.recoil_kick * 0.05)
+		_emit_ammo()
+	# Last: on the host a kill swaps the weapon before this returns, and the shot has to be heard first.
+	_request_fire.rpc_id(1, _tier, slot, direction, is_aiming(), charge)
 
 
 func _select_slot(wanted: Slot) -> void:

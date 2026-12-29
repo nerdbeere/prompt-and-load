@@ -18,6 +18,7 @@ const STANDS_HEIGHT: float = 3.0
 
 @onready var shots: ShotSimulator = %Shots
 @onready var crowd: CrowdThrows = %Crowd
+@onready var circle: DeathCircle = %DeathCircle
 @onready var hits: HitResolver = %Hits
 @onready var effects: ArenaEffects = %Effects
 @onready var _hud: Hud = %Hud
@@ -35,6 +36,8 @@ func _ready() -> void:
 	add_child(_map)
 	shots.arena = self
 	crowd.arena = self
+	circle.arena = self
+	_hud.bind_circle(circle)
 	hits.arena = self
 	_spectator.arena = self
 	_hud.bind_spectator(_spectator)

@@ -12,6 +12,8 @@ var element: String = "none"
 ## A thrown gun or a last-bullet special overrides what the weapon normally does on impact.
 var impact: String = "none"
 var blast_radius: float = 0.0
+## Metres before it fades and drops.
+var range_left: float = 0.0
 
 
 static func create(from_weapon: WeaponData, tier: int, shooter: int) -> Shot:
@@ -22,6 +24,7 @@ static func create(from_weapon: WeaponData, tier: int, shooter: int) -> Shot:
 	shot.damage = from_weapon.damage
 	shot.size = from_weapon.projectile_size
 	shot.element = from_weapon.element
+	shot.range_left = from_weapon.effective_range
 	if from_weapon.quirk == "random_element":
 		shot.element = WeaponData.ELEMENTS[randi_range(1, WeaponData.ELEMENTS.size() - 1)]
 	shot.impact = from_weapon.impact
@@ -40,4 +43,15 @@ func weaken(factor: float) -> Shot:
 	weaker.element = element
 	weaker.impact = impact
 	weaker.blast_radius = blast_radius
+	weaker.range_left = range_left
 	return weaker
+
+
+## A spent shot still hurts a little, but its tricks no longer work.
+func fade(falloff: float) -> Shot:
+	if falloff > 0.5:
+		return self
+	var spent: Shot = weaken(1.0)
+	spent.element = "none"
+	spent.impact = "none"
+	return spent

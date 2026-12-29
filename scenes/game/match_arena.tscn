@@ -12,6 +12,22 @@
 [ext_resource type="Script" path="res://scripts/player/spectator_camera.gd" id="20"]
 [ext_resource type="Script" path="res://scripts/weapons/hit_resolver.gd" id="19"]
 
+[ext_resource type="Script" path="res://scripts/gamemode/death_circle.gd" id="23"]
+[ext_resource type="Shader" path="res://resources/shaders/death_circle.gdshader" id="24"]
+
+[sub_resource type="ShaderMaterial" id="circle_material"]
+shader = ExtResource("24")
+
+[sub_resource type="CylinderMesh" id="circle_mesh"]
+material = SubResource("circle_material")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 36.0
+radial_segments = 96
+rings = 1
+cap_top = false
+cap_bottom = false
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.3725, 0.5412, 0.6392, 1)
 sky_horizon_color = Color(0.8863, 0.8392, 0.7412, 1)
@@ -76,6 +92,14 @@ far = 400.0
 [node name="Crowd" type="Node3D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("22")
+
+[node name="DeathCircle" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.9, 0)
+script = ExtResource("23")
+physics_interpolation_mode = 2
+cast_shadow = 0
+mesh = SubResource("circle_mesh")
 
 [node name="Hits" type="Node3D" parent="."]
 unique_name_in_owner = true

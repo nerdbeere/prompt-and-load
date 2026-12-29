@@ -1,7 +1,7 @@
 # AGENTS.md — Prompt & Load
 
 ## Project Overview
-**Prompt & Load** is a LAN-focused first-person shooter built in **Godot 4 (GDScript)** centered on the **Weapon Master (Gun Game)** mode, with round-based **Team Deathmatch** and a **1v1 Tournament** as further modes. The core twist: players prompt their own weapons before or between rounds, and those generated weapons populate the shared progression ladder.
+**Prompt & Load** is a LAN-focused first-person shooter built in **Godot 4 (GDScript)** centered on the **Weapon Master (Gun Game)** mode, with round-based **Team Deathmatch**, a **1v1 Tournament** and a **1v1 Duel** over several rounds as further modes. The core twist: players prompt their own weapons before or between rounds, and those generated weapons populate the shared progression ladder.
 
 - **Development Environment:** macOS (Apple Silicon)
 - **Primary Play Target:** Windows Desktop (`.exe` exported directly from macOS with **Embed PCK** enabled)
@@ -29,11 +29,11 @@
 ### 2. Networking & Authority
 - **Server-authoritative by default:** All kills, weapon tier increments/demotions, match wins, and round transitions are validated and executed on the server (`multiplayer.is_server()`).
 - **Double-kill protection:** On a confirmed kill, immediately advance the killer's tier and lock firing/swapping briefly so a second kill cannot register with the previous weapon.
-- **Three modes, one match shell:** `WeaponMaster` runs `mode`, armory and phases. The rules of the other modes are in its children: `TeamMatch` (teams, score, weapon orders) and `Tournament` (bracket, fighters, podium). `MatchArena` loads the map of the mode and decides when a round or duel is over. Check `WeaponMaster.mode` before assuming tiers mean progress, and `WeaponMaster.can_hurt` before hurting, pushing or targeting anybody.
+- **Four modes, one match shell:** `WeaponMaster` runs `mode`, armory and phases. The rules of the other modes are in its children: `TeamMatch` (teams, score, weapon orders) and `Tournament` (bracket, fighters, podium). 1v1 Duel is a `Tournament` with `is_single`: one duel to `MatchRules.duel_wins`, and the winner stays for the next match. `MatchArena` loads the map of the mode and decides when a round or duel is over. Check `WeaponMaster.mode` before assuming tiers mean progress, and `WeaponMaster.can_hurt` before hurting, pushing or targeting anybody.
 - **Bracket:** `Tournament` draws all duels before the first one; a duel has a `stage` and a `row`, and its winner goes on to the next stage, row / 2. `BracketView` draws exactly that tree. It appears before the first duel, between duels, at the end and while Tab is held.
-- **Spectators:** in a tournament everybody but the two fighters is an invulnerable player in the stands (`is_spectating`) who throws food through `CrowdThrows`. Physics layer 3 is a barrier for bodies only, so food passes it.
+- **Spectators:** in a tournament or duel everybody but the two fighters is an invulnerable player in the stands (`is_spectating`) who throws food through `CrowdThrows`. Physics layer 3 is a barrier for bodies only, so food passes it.
 - **Keep RPCs strict:** Explicitly use `@rpc("authority", "reliable")` or `@rpc("any_peer", "reliable")`—avoid untyped `@rpc` annotations.
-- **Sharing the game:** `GameShare` serves the .exe over HTTP from port 8080 up, in its own thread. Keep it to the two fixed paths and private addresses, never build a file path from a request, and keep the speed limit during a match.
+- **Sharing the game:** `GameShare` serves the .exe over HTTP from port 8080 up, in its own thread. It is off until the player switches it on in the main menu, and that is never saved. Keep it to the two fixed paths and private addresses, never build a file path from a request, and keep the speed limit during a match.
 - **Broadcast hygiene:** Keep UDP discovery packets tiny (plain JSON under ~512 bytes) containing only `server_name`, `port`, `player_count`, `max_players`, and `mode`.
 
 ### 3. Weapon System & Prompt Pipeline
@@ -55,8 +55,8 @@
 ### Art Style
 - Stick with Quaternius low-poly: flat-shaded, matte, muted colors, no textures. Sources: [Ultimate Guns Pack](https://quaternius.com/packs/ultimategun.html) and [Ultimate Modular Men Pack](https://quaternius.com/packs/ultimatemodularcharacters.html), both CC0.
 - Characters live in `res://assets/models/characters/` and are listed in `CharacterCatalog`; players pick one in the lobby.
-- The arenas are `scenes/game/town.tscn` (with `town_hall.tscn` in the middle) and `scenes/game/gulag.tscn` for the tournament. The town is built from the props in `res://assets/models/town/`. Props are baked at real-world size with collision by `tools/build_town_props.gd` from `art_source/` and `tools/town_props.json`; place them unscaled. Buildings collide with every triangle, from both sides; keep spawn markers out from under roofs. Spawn points are the markers under `SpawnPoints`; Team Deathmatch uses the two groups under `TeamSpawns`. Keep the streets open and props sparse: the town has to work for both modes.
-- The pit is `scenes/game/gulag.tscn`. Its `Cover` is point-symmetric so that both sides are equal; neither spawn may see the other.
+- The arenas are `scenes/game/town.tscn` (with `town_hall.tscn` in the middle) and `scenes/game/gulag.tscn` for tournament and duel. The town is built from the props in `res://assets/models/town/`. Props are baked at real-world size with collision by `tools/build_town_props.gd` from `art_source/` and `tools/town_props.json`; place them unscaled. Buildings collide with every triangle, from both sides; keep spawn markers out from under roofs. Spawn points are the markers under `SpawnPoints`; Team Deathmatch uses the two groups under `TeamSpawns`. Keep the streets open and props sparse: the town has to work for both modes.
+- `scenes/game/gulag.tscn` is written by `tools/build_gulag.py`; change the script, not the scene. It is point-symmetric so that both sides are equal, and neither holding cell may see the other. It brings its own `WorldEnvironment` and `Sun`, which replace the ones of `MatchArena`.
 - `art_source/` and `tools/` are not exported.
 
 - **Order matters on the host:** RPCs to yourself run at once, so a kill can swap the weapon in the middle of firing. Show and play a shot before telling the server about it.
@@ -65,7 +65,7 @@
 - **Round start:** peers report `notify_settled` once they run smoothly; then the server announces a start time on the shared `MatchClock`, and every peer enters `PLAYING` by itself at that moment. Never start a round from the arrival of an RPC or a local timer.
 - **How tall is a player:** crouching changes hitbox, eyes and head. Use `get_chest()`, `get_head()` and `get_drop()`, not fixed heights.
 - **Stats:** `MatchStats` counts on the server and feeds the Tab table.
-- **Destruction:** everything in the group `breakable`, with metadata `material` (one of `Destruction.MATERIALS`), breaks. Walls are plain `BoxMesh` bodies that are split into bricks at load time. The server decides, blocks and bricks are named by index, so the order in the scene must be the same for everybody. Containers, trucks and houses stay whole to keep long views blocked. New weapon hits on the world have to call `Destruction.hit` or `blast`.
+- **Destruction:** everything in the group `breakable`, with metadata `material` (one of `Destruction.MATERIALS`), breaks. Walls are plain `BoxMesh` bodies that are split into bricks at load time and show their joints from the start. The server decides, blocks and bricks are named by index, so the order in the scene must be the same for everybody. Containers, trucks and houses stay whole to keep long views blocked. New weapon hits on the world have to call `Destruction.hit` or `blast`.
 - **Match rules:** what the host can set (health, friendly fire) lives in `MatchRules` (`WeaponMaster.rules`), is synced to clients and shown in the lobby's match settings. Never hard-code a player's health. `can_hurt` asks whether damage may arrive, `is_enemy` whom homing shots, ricochets and lightning go for.
 - **Effects are visible:** `StatusEffects.NAMES`, `COLORS` and `DESCRIPTIONS` feed the owner's `EffectList`, the shooter's floating text and the label above a player. A new element needs an entry in each.
 - **Walls stop everything:** all shots go through `ShotSimulator._raycast` (it also notices a start inside a shape), and proximity hits need `has_clear_path`.

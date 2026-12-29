@@ -5,7 +5,7 @@ const FOLDER: String = "res://assets/audio/"
 ## Cue -> number of variants. One variant is `cue.wav`, several are `cue_1.wav`, `cue_2.wav`...
 const CUES: Dictionary[StringName, int] = {
 	&"fire_pistol": 3, &"fire_revolver": 3, &"fire_smg": 3, &"fire_rifle": 3, &"fire_shotgun": 3,
-	&"fire_sniper": 3, &"fire_laser": 3, &"fire_plasma": 3, &"fire_launcher": 3, &"explosion": 3, &"crumble": 3,
+	&"fire_sniper": 3, &"fire_laser": 3, &"fire_plasma": 3, &"fire_launcher": 3, &"explosion": 3, &"crumble": 3, &"gate": 1,
 	&"cycle_pump": 1, &"cycle_bolt": 1, &"reload_out": 1, &"reload_in": 1, &"reload_rack": 1,
 	&"charge": 1, &"stick": 1, &"splat": 3, &"ricochet": 3, &"boing": 3, &"zap": 2, &"black_hole": 1,
 	&"heavy_hit": 2, &"head_pop": 1, &"headshot": 1, &"talk": 4,

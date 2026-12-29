@@ -7,6 +7,8 @@ set -euo pipefail
 #   ./web/scripts/release.sh                 # Fast LAN iteration: updates rolling 'latest' release
 #   ./web/scripts/release.sh v0.2.0          # Creates/updates a tagged release v0.2.0
 #   ./web/scripts/release.sh --skip-build    # Uploads existing build/prompt_and_load.exe
+#
+# The uploaded file carries the tag in its name: prompt_and_load_v0.2.0.exe
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
@@ -29,7 +31,7 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     -h|--help)
-      sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -64,25 +66,31 @@ BUILT_AT="$(date -u +"%Y-%m-%d %H:%M UTC")"
 GIT_SHA="$(git rev-parse --short HEAD 2>/dev/null || echo "local")"
 SHA256="$(awk '{print $1}' "${SHA_FILE}" 2>/dev/null || shasum -a 256 "${OUTPUT_EXE}" | awk '{print $1}')"
 
+ASSET="prompt_and_load_${TAG}.exe"
+STAGE_DIR="$(mktemp -d)"
+trap 'rm -rf "${STAGE_DIR}"' EXIT
+cp "${OUTPUT_EXE}" "${STAGE_DIR}/${ASSET}"
+printf "%s  %s\n" "${SHA256}" "${ASSET}" > "${STAGE_DIR}/${ASSET}.sha256"
+
 if [[ -z "${NOTES}" ]]; then
   NOTES="Windows Desktop build (\`${GIT_SHA}\`, ${BUILT_AT})
 
-- **File:** \`prompt_and_load.exe\` (single-file Windows x86_64 executable, embedded PCK)
+- **File:** \`${ASSET}\` (single-file Windows x86_64 executable, embedded PCK)
 - **SHA-256:** \`${SHA256}\`
 
 ### Quick Start
-1. Download \`prompt_and_load.exe\`
+1. Download \`${ASSET}\`
 2. Double-click to launch (click **More info -> Run anyway** if Windows SmartScreen prompts)
 3. Host a LAN match or join via automatic LAN discovery (UDP 7777/7778)"
 fi
 
 if gh release view "${TAG}" >/dev/null 2>&1; then
   echo "==> Updating existing GitHub Release '${TAG}'..."
-  gh release upload "${TAG}" "${OUTPUT_EXE}" "${SHA_FILE}" --clobber
+  gh release upload "${TAG}" "${STAGE_DIR}/${ASSET}" "${STAGE_DIR}/${ASSET}.sha256" --clobber
   gh release edit "${TAG}" --notes "${NOTES}" --latest
 else
   echo "==> Creating GitHub Release '${TAG}'..."
-  gh release create "${TAG}" "${OUTPUT_EXE}" "${SHA_FILE}" \
+  gh release create "${TAG}" "${STAGE_DIR}/${ASSET}" "${STAGE_DIR}/${ASSET}.sha256" \
     --title "Prompt & Load (${TAG})" \
     --notes "${NOTES}" \
     --latest
@@ -90,4 +98,4 @@ fi
 
 echo "==> Published! Direct download URL:"
 REPO_URL="$(gh repo view --json url -q .url)"
-echo "    ${REPO_URL}/releases/latest/download/prompt_and_load.exe"
+echo "    ${REPO_URL}/releases/download/${TAG}/${ASSET}"

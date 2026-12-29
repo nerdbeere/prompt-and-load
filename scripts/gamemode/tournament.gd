@@ -3,6 +3,8 @@ extends Node
 ## Knockout tournament of 1v1 duels while everybody else watches and throws food.
 ## The whole bracket is drawn at random before the first duel. Where the numbers do not add up, some
 ## skip the first stage. The two losers of the semifinals play for third place.
+## In the mode 1v1 Duel there is just one duel, over several rounds; whoever wins it stays for the
+## next match, against the one who has waited longest.
 ## Child of WeaponMaster, which runs the phases. The server decides, clients hold a mirror.
 
 signal changed
@@ -10,12 +12,15 @@ signal changed
 signal duel_ended(winner_id: int, is_decided: bool)
 signal finished
 
+const DUEL: String = "Duel"
 const FINAL: String = "Final"
 const SEMIFINAL: String = "Semifinal"
 const THIRD_PLACE: String = "Third place"
 const DUEL_TIME: float = 75.0
 ## Long enough for the result and a look at the bracket.
 const PAUSE_TIME: float = 5.5
+## Between two rounds of the same duel.
+const SHORT_PAUSE_TIME: float = 3.0
 ## Seconds to look at the bracket before the first duel.
 const DRAW_TIME: float = 4.5
 const RESULTS_TIME: float = 10.0
@@ -61,7 +66,11 @@ class Duel:
 
 var is_active: bool:
 	get:
-		return WeaponMaster.mode == WeaponMaster.Mode.TOURNAMENT
+		return WeaponMaster.mode in [WeaponMaster.Mode.TOURNAMENT, WeaponMaster.Mode.DUEL]
+## One long duel instead of a bracket.
+var is_single: bool:
+	get:
+		return WeaponMaster.mode == WeaponMaster.Mode.DUEL
 ## The whole bracket, in the order it is played.
 var duels: Array[Duel] = []
 ## The two in the pit. Empty before the first and after the last duel.
@@ -76,6 +85,11 @@ var round_index: int = 0
 
 ## Server only. The duel being fought.
 var _current: Duel = null
+## Server only, kept between matches of 1v1 Duel: who won the last one, and peer_id -> the number
+## of the last match that player fought in.
+var _champion: int = NOBODY
+var _last_fought: Dictionary[int, int] = {}
+var _match_count: int = 0
 
 
 func is_fighter(peer_id: int) -> bool:
@@ -91,7 +105,19 @@ func is_over() -> bool:
 
 
 func get_wins_needed() -> int:
+	if is_single:
+		return WeaponMaster.rules.duel_wins
 	return FINAL_WINS if not duels.is_empty() and get_title() == FINAL else 1
+
+
+## How many practice opponents a host who plays alone gets.
+func get_target_count() -> int:
+	return 1 if is_single else SOLO_TARGETS
+
+
+## Whether this side wins the duel with the next round.
+func has_match_point(side: int) -> bool:
+	return wins[side] == get_wins_needed() - 1
 
 
 ## The duel in the pit, or between two duels the next one. Null once all are decided.
@@ -139,9 +165,35 @@ func begin(entrants: Array[int]) -> void:
 	for peer_id: int in entrants:
 		names[peer_id] = NetworkManager.get_player_name(peer_id)
 	entrants.shuffle()
+	if is_single:
+		entrants = _pick_duelists(entrants)
 	_draw_bracket(entrants)
+	if is_single:
+		duels[0].title = DUEL
 	_go_on()
 	_send()
+
+
+## Everybody is new again.
+func forget_turns() -> void:
+	_champion = NOBODY
+	_last_fought.clear()
+	_match_count = 0
+
+
+## The last winner, and whoever has not fought for the longest time.
+func _pick_duelists(entrants: Array[int]) -> Array[int]:
+	var queue: Array[int] = entrants.duplicate()
+	queue.sort_custom(func(a: int, b: int) -> bool: return _last_fought.get(a, 0) < _last_fought.get(b, 0))
+	if _champion in queue:
+		queue.erase(_champion)
+		queue.push_front(_champion)
+	var picked: Array[int] = queue.slice(0, 2)
+	_match_count += 1
+	for peer_id: int in picked:
+		_last_fought[peer_id] = _match_count
+	picked.shuffle()
+	return picked
 
 
 ## `winner_id` is NOBODY for a draw.
@@ -190,6 +242,9 @@ func _decide(winner_id: int, score: Array[int]) -> void:
 	_current.score = score
 	var loser: int = _current.get_loser()
 	match _current.title:
+		DUEL:
+			podium = [winner_id, loser]
+			_champion = winner_id
 		FINAL:
 			podium = [winner_id, loser]
 			for duel: Duel in duels:

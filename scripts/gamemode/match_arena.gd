@@ -41,6 +41,10 @@ var _settling_for: float = 0.0
 
 func _ready() -> void:
 	_map = maps[WeaponMaster.mode].instantiate()
+	# A map with its own light does without the open sky.
+	if _map.has_node("WorldEnvironment"):
+		$WorldEnvironment.free()
+		$Sun.free()
 	add_child(_map)
 	shots.arena = self
 	crowd.arena = self
@@ -68,7 +72,7 @@ func _ready() -> void:
 		for peer_id: int in WeaponMaster.ready_peers:
 			_on_peer_arena_ready(peer_id)
 		if NetworkManager.players.size() == 1:
-			for index: int in Tournament.SOLO_TARGETS if WeaponMaster.tournament.is_active else SOLO_TARGET_COUNT:
+			for index: int in WeaponMaster.tournament.get_target_count() if WeaponMaster.tournament.is_active else SOLO_TARGET_COUNT:
 				_spawn_player(-1 - index)
 	WeaponMaster.notify_arena_ready()
 
@@ -120,7 +124,7 @@ func pick_spawn_point(peer_id: int) -> Transform3D:
 	match WeaponMaster.mode:
 		WeaponMaster.Mode.TEAM_DEATHMATCH:
 			return _get_team_spawn(peer_id)
-		WeaponMaster.Mode.TOURNAMENT:
+		WeaponMaster.Mode.TOURNAMENT, WeaponMaster.Mode.DUEL:
 			return _get_tournament_spawn(peer_id)
 	return _pick_safe_spawn(_map.get_node("SpawnPoints"))
 

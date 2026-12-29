@@ -2,12 +2,11 @@ extends Node
 ## Autoload "GameShare": a tiny web server for the local network, so nobody has to pass the game
 ## around on a USB stick. It serves a download page and the game's own .exe, and nothing else: no
 ## request ever turns into a file path, and only private addresses get an answer.
+## Off until the player switches it on in the main menu, every time the game starts.
 ## It runs in a thread of its own, so a download never costs the game a frame.
 
-## The address to share has changed. Empty while nothing is shared.
-signal changed
-
-const FILE_NAME: String = "prompt_and_load.exe"
+## What the download is called, with the version.
+const FILE_NAME: String = "prompt_and_load_v%s.exe"
 ## When running from the editor there is no .exe, so the last build is shared instead.
 const EDITOR_FILE: String = "res://build/prompt_and_load.exe"
 const FIRST_PORT: int = 8080
@@ -51,6 +50,7 @@ class Client:
 
 var _port: int = 0
 var _file_path: String = ""
+var _file_name: String = ""
 var _page: PackedByteArray = []
 var _server: TCPServer = null
 var _thread: Thread = null
@@ -60,9 +60,7 @@ var _is_match_running: bool = false
 
 
 func _ready() -> void:
-	Settings.changed.connect(_apply_setting)
 	WeaponMaster.phase_changed.connect(func() -> void: _is_match_running = WeaponMaster.phase != WeaponMaster.Phase.LOBBY)
-	_apply_setting()
 
 
 func _exit_tree() -> void:
@@ -89,12 +87,17 @@ static func is_private(address: String) -> bool:
 	return first == 10 or first == 127 or (first == 192 and second == 168) or (first == 172 and second >= 16 and second <= 31) or (first == 169 and second == 254)
 
 
-func _apply_setting() -> void:
-	if Settings.share_game and _server == null:
+func is_running() -> bool:
+	return _server != null
+
+
+## Returns whether it worked. Fails without a file to share or a free port.
+func set_running(should_run: bool) -> bool:
+	if should_run and _server == null:
 		_start()
-	elif not Settings.share_game and _server != null:
+	elif not should_run and _server != null:
 		_stop()
-		changed.emit()
+	return is_running() == should_run
 
 
 func _start() -> void:
@@ -103,7 +106,8 @@ func _start() -> void:
 	if file == null:
 		return
 	var version: String = "Last build" if OS.has_feature("editor") else "Version %s" % ProjectSettings.get_setting("application/config/version")
-	_page = (PAGE % [FILE_NAME, version, file.get_length() / 1048576.0]).to_utf8_buffer()
+	_file_name = EDITOR_FILE.get_file() if OS.has_feature("editor") else FILE_NAME % ProjectSettings.get_setting("application/config/version")
+	_page = (PAGE % [_file_name, version, file.get_length() / 1048576.0]).to_utf8_buffer()
 	var server: TCPServer = TCPServer.new()
 	for offset: int in PORT_COUNT:
 		if server.listen(FIRST_PORT + offset, "0.0.0.0") == OK:
@@ -112,7 +116,6 @@ func _start() -> void:
 			_is_stopping = false
 			_thread = Thread.new()
 			_thread.start(_serve)
-			changed.emit()
 			return
 	push_warning("Could not share the game: ports %d to %d are taken." % [FIRST_PORT, FIRST_PORT + PORT_COUNT - 1])
 
@@ -220,12 +223,12 @@ func _answer(client: Client, request: PackedStringArray) -> void:
 		client.outgoing = _create_header("200 OK", "text/html; charset=utf-8", _page.size())
 		if method == "GET":
 			client.outgoing.append_array(_page)
-	elif path == "/" + FILE_NAME:
+	elif path == "/" + _file_name:
 		var file: FileAccess = FileAccess.open(_file_path, FileAccess.READ)
 		if file == null:
 			client.outgoing = _create_header("503 Service Unavailable", "text/plain", 0)
 			return
-		client.outgoing = _create_header("200 OK", "application/octet-stream", file.get_length(), "Content-Disposition: attachment; filename=\"%s\"\r\n" % FILE_NAME)
+		client.outgoing = _create_header("200 OK", "application/octet-stream", file.get_length(), "Content-Disposition: attachment; filename=\"%s\"\r\n" % _file_name)
 		if method == "GET":
 			client.file = file
 	else:

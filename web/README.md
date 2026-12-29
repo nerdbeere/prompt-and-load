@@ -30,7 +30,7 @@ web/
 ## Fast Iteration Workflows
 
 ### 1. Distribute via GitHub Releases (Public Repo + GitHub Pages)
-Build locally on your Mac in seconds and upload straight to the `latest` GitHub Release (never committing `.exe` binaries into git history):
+Build locally on your Mac in seconds and upload straight to the `latest` GitHub Release (never committing `.exe` binaries into git history). The uploaded file is named after the tag, e.g. `prompt_and_load_v0.2.0.exe`:
 
 ```bash
 # Rolling 'latest' release (fastest for rapid LAN iteration)
@@ -64,6 +64,6 @@ Share the printed `http://<your-lan-ip>:8080/` URL with your friends. The page a
    ```
 2. In your GitHub repo, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 3. Push any change in `web/` (or run the **Deploy GitHub Pages** workflow manually). Your site will be live at `https://<your-username>.github.io/<repo>/`.
-4. Run `./web/scripts/release.sh` to publish your first `prompt_and_load.exe`.
+4. Run `./web/scripts/release.sh` to publish your first `prompt_and_load_<tag>.exe`.
 
 > **Optional:** To use the new logo as the Godot project icon as well, copy `web/assets/logo-mark.svg` over `icon.svg`.

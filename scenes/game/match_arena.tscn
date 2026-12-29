@@ -63,7 +63,7 @@ fog_sky_affect = 0.0
 [node name="MatchArena" type="Node3D"]
 script = ExtResource("13")
 player_scene = ExtResource("12")
-maps = Array[PackedScene]([ExtResource("18"), ExtResource("18"), ExtResource("21")])
+maps = Array[PackedScene]([ExtResource("18"), ExtResource("18"), ExtResource("21"), ExtResource("21")])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_3")

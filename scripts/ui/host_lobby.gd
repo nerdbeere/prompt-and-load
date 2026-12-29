@@ -4,7 +4,8 @@ extends Control
 const MODE_HINTS: Array[String] = [
 	"Every kill gives you the next weapon. A kill with the last one wins.",
 	"One life per round, best of five. Everybody plays the same five weapons in a different order.",
-	"Knockout duels in the pit with random pairings. Everybody else watches and throws food.",
+	"Knockout duels in the gulag with random pairings. Everybody else watches and throws food.",
+	"Two fighters, a new weapon each round. The winner stays, the others take turns and watch until then.",
 ]
 
 const NAME_COLOR: Color = Color("f4ead5")

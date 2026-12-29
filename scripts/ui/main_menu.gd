@@ -11,6 +11,8 @@ const REVEAL_DELAY: float = 0.06
 @onready var _server_name: LineEdit = %ServerName
 @onready var _port: SpinBox = %Port
 @onready var _status: Label = %Status
+@onready var _share_button: CheckButton = %ShareButton
+@onready var _share_address: Label = %ShareAddress
 @onready var _welcome: Control = %Welcome
 @onready var _first_name: LineEdit = %FirstName
 @onready var _continue_button: Button = %ContinueButton
@@ -24,8 +26,9 @@ func _ready() -> void:
 	_port.value = NetworkManager.port
 	_status.text = NetworkManager.notice
 	NetworkManager.notice = ""
-	GameShare.changed.connect(_show_version)
-	_show_version()
+	(%Version as Label).text = "Version %s. Everybody needs the same one." % ProjectSettings.get_setting("application/config/version")
+	_share_button.toggled.connect(_on_share_toggled)
+	_show_sharing()
 	_host_button.pressed.connect(_on_host_pressed)
 	(%OpenLobbyButton as Button).pressed.connect(_open_lobby)
 	_server_name.text_submitted.connect(func(_text: String) -> void: _open_lobby())
@@ -43,12 +46,16 @@ func _ready() -> void:
 	_reveal(_home)
 
 
-func _show_version() -> void:
-	var text: String = "Version %s. Everybody needs the same one." % ProjectSettings.get_setting("application/config/version")
+func _on_share_toggled(is_on: bool) -> void:
+	_status.text = "" if GameShare.set_running(is_on) else "The game could not be shared. Is something else using the ports from %d on?" % GameShare.FIRST_PORT
+	_show_sharing()
+
+
+func _show_sharing() -> void:
+	_share_button.set_pressed_no_signal(GameShare.is_running())
+	_share_address.visible = GameShare.is_running()
 	var urls: Array[String] = GameShare.get_urls()
-	if not urls.is_empty():
-		text += "\nOthers on this network can download it at %s" % " or ".join(urls)
-	(%Version as Label).text = text
+	_share_address.text = "Others open this in a browser:\n%s" % "\n".join(urls) if not urls.is_empty() else "This computer is in no network."
 
 
 func _unhandled_input(event: InputEvent) -> void:

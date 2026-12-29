@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Prompt & Load"
-config/version="0.8.0"
+config/version="0.9.0"
 run/main_scene="res://scenes/menus/main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/bg_color=Color(0.1059, 0.1098, 0.1137, 1)
@@ -34,6 +34,7 @@ GameShare="*res://scripts/networking/game_share.gd"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

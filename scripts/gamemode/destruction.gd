@@ -2,19 +2,20 @@ class_name Destruction
 extends Node3D
 ## Walls and objects that break. Everything in the group "breakable" of the current map takes part;
 ## the node's metadata "material" picks one of MATERIALS.
-## Walls are split into bricks while the arena loads, but stay one piece until the first brick is
-## gone, so an untouched wall costs nothing. The server decides what breaks, every peer shows it.
+## Walls are split into bricks while the arena loads, but collide as one piece until the first brick
+## is gone. All bricks are one MultiMesh, so showing them costs next to nothing. The server decides what breaks, every peer shows it.
 
 const GROUP: StringName = &"breakable"
 ## health: of one brick. bullets: share of a bullet's damage that counts, blasts always count in
 ## full. brick: target size as (length, height, depth); zero keeps the object in one piece.
+## joints: whether the bricks show before anything is broken.
 const MATERIALS: Dictionary[String, Dictionary] = {
-	"brick": {"health": 110.0, "bullets": 0.5, "brick": Vector3(0.66, 0.36, 0.9), "pitch": 1.0},
-	"concrete": {"health": 115.0, "bullets": 0.5, "brick": Vector3(0.62, 0.45, 0.9), "pitch": 0.9},
-	"wood": {"health": 60.0, "bullets": 1.0, "brick": Vector3(0.5, 0.75, 0.9), "pitch": 1.5},
-	"plant": {"health": 45.0, "bullets": 1.0, "brick": Vector3(0.8, 0.6, 0.9), "pitch": 1.8},
-	"crate": {"health": 60.0, "bullets": 1.0, "brick": Vector3.ZERO, "pitch": 1.5},
-	"barrel": {"health": 40.0, "bullets": 1.0, "brick": Vector3.ZERO, "pitch": 1.2},
+	"brick": {"health": 110.0, "bullets": 0.5, "brick": Vector3(0.66, 0.36, 0.9), "joints": true, "pitch": 1.0},
+	"concrete": {"health": 115.0, "bullets": 0.5, "brick": Vector3(0.62, 0.45, 0.9), "joints": true, "pitch": 0.9},
+	"wood": {"health": 60.0, "bullets": 1.0, "brick": Vector3(0.5, 0.75, 0.9), "joints": true, "pitch": 1.5},
+	"plant": {"health": 45.0, "bullets": 1.0, "brick": Vector3(0.8, 0.6, 0.9), "joints": false, "pitch": 1.8},
+	"crate": {"health": 60.0, "bullets": 1.0, "brick": Vector3.ZERO, "joints": false, "pitch": 1.5},
+	"barrel": {"health": 40.0, "bullets": 1.0, "brick": Vector3.ZERO, "joints": false, "pitch": 1.2},
 }
 ## A blast reaches this share of its radius into walls, and hits them harder than people.
 const BLAST_REACH: float = 0.6
@@ -25,6 +26,9 @@ const CRACKED_AT: float = 0.5
 const CRACKED_SHADE: float = 0.28
 const SHADE_VARIATION: float = 0.07
 const JOINT: float = 0.012
+## The mortar behind the joints of an undamaged wall: how far back and how much darker.
+const MORTAR_DEPTH: float = 0.015
+const MORTAR_SHADE: float = 0.3
 ## Metres that still count as touching.
 const TOUCH: float = 0.03
 ## Only in Weapon Master, which has no rounds: seconds after the last hit, with nobody this close.
@@ -350,7 +354,7 @@ func _close(block: Block) -> void:
 	var body: RID = block.body.get_rid()
 	PhysicsServer3D.body_set_shape_disabled(body, 0, false)
 	for brick: Brick in block.bricks:
-		_bricks.multimesh.set_instance_transform(brick.instance, _nowhere())
+		_show_undamaged(block, brick)
 		if brick.shape >= 0:
 			PhysicsServer3D.body_set_shape_disabled(body, brick.shape, true)
 
@@ -364,6 +368,13 @@ func _remove_brick(block: Block, brick: Brick) -> void:
 	_bricks.multimesh.set_instance_transform(brick.instance, _nowhere())
 	if brick.shape >= 0:
 		PhysicsServer3D.body_set_shape_disabled(block.body.get_rid(), brick.shape, true)
+
+
+func _show_undamaged(block: Block, brick: Brick) -> void:
+	if block.material["joints"]:
+		_draw_brick(block, brick)
+	else:
+		_bricks.multimesh.set_instance_transform(brick.instance, _nowhere())
 
 
 func _draw_brick(block: Block, brick: Brick) -> void:
@@ -392,8 +403,20 @@ func _add_block(body: StaticBody3D) -> void:
 		if body.has_meta("cap"):
 			_split_cap(block, body.get_node(body.get_meta("cap") as NodePath) as MeshInstance3D)
 		_find_neighbors(block)
+		if block.material["joints"]:
+			for piece: MeshInstance3D in block.meshes:
+				_turn_into_mortar(piece)
 	_block_of[body] = _blocks.size()
 	_blocks.append(block)
+
+
+## What used to be the whole wall now fills the joints between the bricks in front of it.
+static func _turn_into_mortar(piece: MeshInstance3D) -> void:
+	var size: Vector3 = (piece.mesh as BoxMesh).size
+	var mortar: BaseMaterial3D = piece.get_active_material(0).duplicate()
+	mortar.albedo_color = mortar.albedo_color.darkened(MORTAR_SHADE)
+	piece.material_override = mortar
+	piece.scale = (size - Vector3.ONE * MORTAR_DEPTH * 2.0) / size
 
 
 ## Rows of bricks, every second one shifted by half a brick.
@@ -486,8 +509,9 @@ func _setup_bricks() -> void:
 	_bricks.material_override = material
 	_bricks.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_bricks.custom_aabb = AABB(Vector3.ONE * -100.0, Vector3.ONE * 200.0)
-	for index: int in _brick_count:
-		_bricks.multimesh.set_instance_transform(index, _nowhere())
+	for block: Block in _blocks:
+		for brick: Brick in block.bricks:
+			_show_undamaged(block, brick)
 	add_child(_bricks)
 
 

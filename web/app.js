@@ -1,6 +1,5 @@
 (() => {
   const cfg = window.PROMPT_AND_LOAD_CONFIG || {};
-  const ASSET_NAME = cfg.assetName || "prompt_and_load.exe";
   const $ = (id) => document.getElementById(id);
 
   function formatBytes(bytes) {
@@ -63,7 +62,7 @@
         if (res.ok) {
           const info = await res.json();
           updateUI({
-            url: `/downloads/${info.file || ASSET_NAME}`,
+            url: `/downloads/${info.file}`,
             version: info.version || "LAN build",
             size: formatBytes(info.size_bytes) || "Ready",
             date: formatDate(info.built_at) || "Local",
@@ -85,10 +84,11 @@
 
     const repoUrl = `https://github.com/${repo}`;
     const releasesUrl = `${repoUrl}/releases`;
-    const directUrl = `${repoUrl}/releases/latest/download/${ASSET_NAME}`;
+    // The file is named after its version, so without the metadata below only the page is known.
+    const latestUrl = `${repoUrl}/releases/latest`;
 
     updateUI({
-      url: directUrl,
+      url: latestUrl,
       releasesUrl,
       repoUrl,
       version: "latest",
@@ -102,7 +102,7 @@
       if (bakedRes.ok) {
         const baked = await bakedRes.json();
         updateUI({
-          url: baked.download_url || directUrl,
+          url: baked.download_url || latestUrl,
           releasesUrl: baked.releases_url || releasesUrl,
           repoUrl,
           version: baked.tag || "latest",
@@ -123,11 +123,11 @@
       });
       if (!apiRes.ok) return;
       const release = await apiRes.json();
-      const exeAsset = (release.assets || []).find((a) => a.name === ASSET_NAME);
+      const exeAsset = (release.assets || []).find((a) => a.name.endsWith(".exe"));
       const shaMatch = (release.body || "").match(/\b([a-f0-9]{64})\b/i);
 
       updateUI({
-        url: exeAsset ? exeAsset.browser_download_url : directUrl,
+        url: exeAsset ? exeAsset.browser_download_url : latestUrl,
         releasesUrl: release.html_url || releasesUrl,
         repoUrl,
         version: release.tag_name || "latest",

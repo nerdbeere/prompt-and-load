@@ -110,6 +110,19 @@ layout_mode = 2
 size_flags_horizontal = 3
 max_length = 20
 
+[node name="ShareButton" type="CheckButton" parent="Margin/Column/Home"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Let others download the game from here"
+tooltip_text = "Starts a small web server for your local network. It shares the game and nothing else, until you switch it off or quit."
+
+[node name="ShareAddress" type="Label" parent="Margin/Column/Home"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+text = ""
+theme_override_colors/font_color = Color(1, 0.698, 0.478, 1)
+
 [node name="HostPage" type="PanelContainer" parent="Margin/Column"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -213,7 +226,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 72.0
-offset_top = -66.0
+offset_top = -44.0
 offset_right = 672.0
 offset_bottom = -20.0
 text = ""

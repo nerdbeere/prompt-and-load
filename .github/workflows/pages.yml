@@ -64,7 +64,7 @@ jobs:
               raise
 
           assets = rel.get("assets") or []
-          exe = next((a for a in assets if a.get("name") == "prompt_and_load.exe"), None)
+          exe = next((a for a in assets if a.get("name", "").endswith(".exe")), None)
           sha_match = re.search(r"\b([a-fA-F0-9]{64})\b", rel.get("body") or "")
 
           info = {
@@ -73,7 +73,7 @@ jobs:
               "published_at": rel.get("published_at") or "",
               "releases_url": rel.get("html_url") or f"https://github.com/{repo}/releases",
               "download_url": (exe or {}).get("browser_download_url")
-              or f"https://github.com/{repo}/releases/latest/download/prompt_and_load.exe",
+              or f"https://github.com/{repo}/releases/latest",
               "size_bytes": (exe or {}).get("size") or 0,
               "sha256": sha_match.group(1) if sha_match else "",
           }

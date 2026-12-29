@@ -25,14 +25,14 @@ signal peer_arena_ready(peer_id: int)
 ## Server only: players must leave the tree now, before clients unload the arena.
 signal arena_closing
 
-enum Mode { WEAPON_MASTER, TEAM_DEATHMATCH, TOURNAMENT }
+enum Mode { WEAPON_MASTER, TEAM_DEATHMATCH, TOURNAMENT, DUEL }
 ## ROUND_OVER is the pause between two rounds or duels.
 enum Phase { LOBBY, COUNTDOWN, PLAYING, ROUND_OVER, ENDED }
 
 ## Guns, and then one melee weapon that wins the match.
 const LADDER_SIZE: int = 10
 const MELEE_RACK_SIZE: int = 10
-const MODE_NAMES: Array[String] = ["Weapon Master", "Team Deathmatch", "1v1 Tournament"]
+const MODE_NAMES: Array[String] = ["Weapon Master", "Team Deathmatch", "1v1 Tournament", "1v1 Duel"]
 const RESULTS_TIME: float = 7.0
 const COUNTDOWN_TIME: float = 3.0
 ## Seconds before the first countdown to look at all weapons: some for each, and some for the lot.
@@ -216,7 +216,7 @@ func _get_round_weapon(peer_id: int) -> int:
 	match mode:
 		Mode.TEAM_DEATHMATCH:
 			return teams.get_weapon_index(peer_id)
-		Mode.TOURNAMENT:
+		Mode.TOURNAMENT, Mode.DUEL:
 			# The same for both, so only skill decides.
 			return tournament.round_index % weapon_ladder.size() if not weapon_ladder.is_empty() else 0
 	return 0
@@ -230,10 +230,10 @@ func start_match() -> void:
 	match mode:
 		Mode.TEAM_DEATHMATCH:
 			teams.begin()
-		Mode.TOURNAMENT:
+		Mode.TOURNAMENT, Mode.DUEL:
 			var entrants: Array[int] = NetworkManager.players.keys()
 			if entrants.size() == 1:
-				for index: int in Tournament.SOLO_TARGETS:
+				for index: int in tournament.get_target_count():
 					entrants.append(-1 - index)
 			tournament.begin(entrants)
 	for peer_id: int in NetworkManager.players:
@@ -383,9 +383,11 @@ func _start_countdown_if_ready() -> void:
 		_show_waiting.rpc_id(peer_id, missing)
 
 
-## The duels of a tournament introduce their weapons one by one; before the first one there is the bracket.
+## Duels introduce their weapons one by one; before a tournament there is the bracket.
 func _get_first_intro_time() -> float:
-	return Tournament.DRAW_TIME + ROUND_INTRO_TIME if tournament.is_active else LINEUP_TIME + LINEUP_TIME_EACH * weapon_ladder.size()
+	if tournament.is_active:
+		return ROUND_INTRO_TIME if tournament.is_single else Tournament.DRAW_TIME + ROUND_INTRO_TIME
+	return LINEUP_TIME + LINEUP_TIME_EACH * weapon_ladder.size()
 
 
 func _start_countdown(intro_time: float) -> void:
@@ -427,8 +429,9 @@ func finish_duel(winner_id: int) -> void:
 		return
 	var duel: Tournament.Duel = tournament.get_current_duel()
 	tournament.record_round(winner_id)
-	_end_duel.rpc(winner_id, duel.winner != Tournament.NOBODY)
-	_phase_timer.start(Tournament.PAUSE_TIME)
+	var is_decided: bool = duel.winner != Tournament.NOBODY
+	_end_duel.rpc(winner_id, is_decided)
+	_phase_timer.start(Tournament.PAUSE_TIME if is_decided and not tournament.is_single else Tournament.SHORT_PAUSE_TIME)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -600,6 +603,7 @@ func _reset() -> void:
 	_pending_prompts.clear()
 	teams.reset()
 	tournament.reset()
+	tournament.forget_turns()
 	rules.reset()
 	clock.reset()
 	stats.reset()

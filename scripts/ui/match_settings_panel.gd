@@ -8,6 +8,7 @@ const FIRE_HINTS: Array[String] = [
 ]
 
 var _fire_buttons: Array[Button] = []
+var _wins_buttons: Array[Button] = []
 
 @onready var _note: Label = %Note
 @onready var _health: HSlider = %Health
@@ -24,21 +25,12 @@ func _ready() -> void:
 	_health.min_value = MatchRules.MIN_HEALTH
 	_health.max_value = MatchRules.MAX_HEALTH
 	_health.step = MatchRules.HEALTH_STEP
-	var group: ButtonGroup = ButtonGroup.new()
-	for option_name: String in MatchRules.FRIENDLY_FIRE_NAMES:
-		var button: Button = Button.new()
-		button.text = option_name
-		button.toggle_mode = true
-		button.button_group = group
-		button.theme_type_variation = &"SegmentButton"
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_change)
-		%FireOptions.add_child(button)
-		_fire_buttons.append(button)
+	_fire_buttons = _add_options(%FireOptions, MatchRules.FRIENDLY_FIRE_NAMES)
+	_wins_buttons = _add_options(%WinsOptions, MatchRules.DUEL_WINS.map(func(wins: int) -> String: return "First to %d" % wins))
 	_health.value_changed.connect(func(_value: float) -> void: _change())
 	_destructible.toggled.connect(func(_is_on: bool) -> void: _change())
 	_shuffle.toggled.connect(WeaponMaster.teams.set_shuffle_after_match)
-	_default_button.pressed.connect(func() -> void: WeaponMaster.rules.change(MatchRules.DEFAULT_HEALTH, MatchRules.FriendlyFire.LIGHT, true))
+	_default_button.pressed.connect(func() -> void: WeaponMaster.rules.change(MatchRules.DEFAULT_HEALTH, MatchRules.FriendlyFire.LIGHT, true, MatchRules.DEFAULT_DUEL_WINS))
 	(%DoneButton as Button).pressed.connect(_close)
 	WeaponMaster.rules.changed.connect(_refresh)
 	WeaponMaster.teams.changed.connect(_refresh)
@@ -57,7 +49,34 @@ func _close() -> void:
 
 
 func _change() -> void:
-	WeaponMaster.rules.change(_health.value, _fire_buttons.find_custom(func(button: Button) -> bool: return button.button_pressed) as MatchRules.FriendlyFire, _destructible.button_pressed)
+	WeaponMaster.rules.change(_health.value, _get_choice(_fire_buttons) as MatchRules.FriendlyFire, _destructible.button_pressed, MatchRules.DUEL_WINS[_get_choice(_wins_buttons)])
+
+
+func _add_options(parent: Control, names: Array) -> Array[Button]:
+	var buttons: Array[Button] = []
+	var group: ButtonGroup = ButtonGroup.new()
+	for option_name: String in names:
+		var button: Button = Button.new()
+		button.text = option_name
+		button.toggle_mode = true
+		button.button_group = group
+		button.theme_type_variation = &"SegmentButton"
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_change)
+		parent.add_child(button)
+		buttons.append(button)
+	return buttons
+
+
+static func _get_choice(buttons: Array[Button]) -> int:
+	return buttons.find_custom(func(button: Button) -> bool: return button.button_pressed)
+
+
+static func _show_choice(buttons: Array[Button], choice: int, is_host: bool) -> void:
+	for index: int in buttons.size():
+		buttons[index].set_pressed_no_signal(index == choice)
+		buttons[index].disabled = not is_host and index != choice
+		buttons[index].mouse_filter = Control.MOUSE_FILTER_STOP if is_host else Control.MOUSE_FILTER_IGNORE
 
 
 func _refresh() -> void:
@@ -68,10 +87,8 @@ func _refresh() -> void:
 	_health.editable = is_host
 	_health_value.text = str(roundi(rules.health))
 	_health_hint.text = _describe_health(rules.health)
-	for index: int in _fire_buttons.size():
-		_fire_buttons[index].set_pressed_no_signal(index == rules.friendly_fire)
-		_fire_buttons[index].disabled = not is_host and index != rules.friendly_fire
-		_fire_buttons[index].mouse_filter = Control.MOUSE_FILTER_STOP if is_host else Control.MOUSE_FILTER_IGNORE
+	_show_choice(_fire_buttons, rules.friendly_fire, is_host)
+	_show_choice(_wins_buttons, MatchRules.DUEL_WINS.find(rules.duel_wins), is_host)
 	_fire_hint.text = FIRE_HINTS[rules.friendly_fire] + " Only matters in Team Deathmatch."
 	_shuffle.set_pressed_no_signal(WeaponMaster.teams.shuffle_after_match)
 	_shuffle.disabled = not is_host

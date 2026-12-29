@@ -3,5 +3,4 @@
 // Set `repo` explicitly (e.g. "yourname/prompt-and-load") if you use a custom domain.
 window.PROMPT_AND_LOAD_CONFIG = {
   repo: "",
-  assetName: "prompt_and_load.exe",
 };

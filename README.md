@@ -33,21 +33,22 @@ Before a match, every player types an idea: *"sniper that shoots angry geese whi
 | --- | --- |
 | **Weapon Master** | Every kill gives you the next of ten weapons. The last one is always a melee weapon, and one kill with it wins. Beat somebody in melee and they drop a weapon. |
 | **Team Deathmatch** | One life per round, first to three wins. Everybody plays the same five weapons in a different order. If a round drags on, a burning circle closes in. |
-| **1v1 Tournament** | Random duels in a pit until there is a first, second and third place. The bracket shows every match from the start. Everybody else watches from the stands and throws food. |
+| **1v1 Tournament** | Random duels in the gulag until there is a first, second and third place. The bracket shows every match from the start. Everybody else watches from the stands and throws food. |
+| **1v1 Duel** | Two fighters, first to 3, 5, 7 or 10 rounds. Every round brings a new weapon and swaps the sides. The winner stays, the others take turns. |
 
 | | |
 | --- | --- |
-| ![The town](docs/screenshots/overview.jpg) | ![A duel in the pit](docs/screenshots/tournament.jpg) |
+| ![The town](docs/screenshots/overview.jpg) | ![The gulag](docs/screenshots/tournament.jpg) |
 | ![The lobby](docs/screenshots/lobby.jpg) | ![The main menu](docs/screenshots/menu.jpg) |
 
 ## Play
 
-1. Download `prompt_and_load.exe` (Windows, 64-bit). Nothing to install.
+1. Download `prompt_and_load_v….exe` (Windows, 64-bit). Nothing to install.
 2. If Windows SmartScreen warns about it, choose **More info → Run anyway**. The file is not signed.
 3. Allow access on **private networks** when Windows asks.
 4. One player picks **Host a game**. The others pick **Find a game** or enter the host's IP.
 
-Only one of you has to download it from here: while the game runs, others on the network can get it from the address shown in the main menu, such as `http://192.168.0.10:8080`. You can turn that off in the settings.
+Only one of you has to download it from here: switch on **Let others download the game from here** in the main menu, and the others can get it from the address shown there, such as `http://192.168.0.10:8080`.
 
 Everybody needs the same version. The game uses UDP port 7777 to play and 7778 to find games, and TCP port 8080 to share itself. Alone, you get practice targets.
 

@@ -14,7 +14,7 @@ const BLOOD: Color = Color(0.72, 0.09, 0.09)
 const HEALTHY_COLOR: Color = Color("f4ead5")
 const HURT_COLOR: Color = Color("e5383b")
 ## By WeaponMaster.Mode.
-const DEATH_TEXTS: Array[String] = ["Respawning", "Back next round", "Join the crowd and grab a tomato"]
+const DEATH_TEXTS: Array[String] = ["Respawning", "Back next round", "Join the crowd and grab a tomato", "Back next round"]
 const OUTSIDE_TEXT: String = "OUTSIDE THE CIRCLE"
 const CARD_TIME: float = 4.5
 ## The bracket shares the screen with the banner, or with the stats.
@@ -198,7 +198,7 @@ func _process(delta: float) -> void:
 
 ## Stats and bracket: on demand, and by themselves when there is time to read them.
 func _update_overview(delta: float) -> void:
-	var is_tournament: bool = WeaponMaster.tournament.is_active
+	var is_tournament: bool = WeaponMaster.tournament.is_active and not WeaponMaster.tournament.is_single
 	var is_ended: bool = WeaponMaster.phase == WeaponMaster.Phase.ENDED
 	var is_asked_for: bool = Input.is_action_pressed("show_stats")
 	if _bracket_in > 0.0:
@@ -525,6 +525,8 @@ func _refresh_tournament() -> void:
 	var next: Tournament.Duel = tournament.get_next_duel()
 	if next == null:
 		_next_weapon.text = ""
+	elif tournament.is_single:
+		_next_weapon.text = "Round %d. First to %d." % [tournament.round_index + 1, tournament.get_wins_needed()]
 	elif tournament.fighters == [next.first, next.second]:
 		_next_weapon.text = "%s. First to %d." % [next.title, tournament.get_wins_needed()]
 	else:
@@ -532,7 +534,7 @@ func _refresh_tournament() -> void:
 	_scoreboard.text = _describe_upcoming()
 	if _player != null:
 		_weapon_box.visible = not _player.is_spectating() or not tournament.is_over()
-		_watching.text = "You are watching. Click to throw food, hold Tab for the bracket." if _player.is_spectating() and not tournament.is_over() else ""
+		_watching.text = "You are watching. Click to throw food, hold Tab for the %s." % ("stats" if tournament.is_single else "bracket") if _player.is_spectating() and not tournament.is_over() else ""
 
 
 ## The duels after the one in the pit, as far as both players are known, and when it is your turn.
@@ -558,13 +560,30 @@ func _describe_upcoming() -> String:
 
 
 func _describe_duel() -> String:
-	var fighters: Array[int] = WeaponMaster.tournament.fighters
+	var tournament: Tournament = WeaponMaster.tournament
+	var fighters: Array[int] = tournament.fighters
 	if fighters.size() < 2:
 		return ""
+	var title: String = tournament.get_title()
+	if tournament.is_single:
+		title = "Round %d" % (tournament.round_index + 1)
 	var own_id: int = multiplayer.get_unique_id()
+	var text: String = "%s: %s against %s" % [title, tournament.get_player_name(fighters[0]), tournament.get_player_name(fighters[1])]
 	if own_id in fighters:
-		return "%s: you against %s" % [WeaponMaster.tournament.get_title(), WeaponMaster.tournament.get_player_name(fighters[1 - fighters.find(own_id)])]
-	return "%s: %s against %s" % [WeaponMaster.tournament.get_title(), WeaponMaster.tournament.get_player_name(fighters[0]), WeaponMaster.tournament.get_player_name(fighters[1])]
+		text = "%s: you against %s" % [title, tournament.get_player_name(fighters[1 - fighters.find(own_id)])]
+	return text + _describe_match_point()
+
+
+func _describe_match_point() -> String:
+	var tournament: Tournament = WeaponMaster.tournament
+	if tournament.get_wins_needed() == 1:
+		return ""
+	if tournament.has_match_point(0) and tournament.has_match_point(1):
+		return ". This one decides it"
+	for side: int in 2:
+		if tournament.has_match_point(side):
+			return ". Match point for %s" % tournament.get_player_name(tournament.fighters[side])
+	return ""
 
 
 func _on_duel_ended(winner_id: int, is_decided: bool) -> void:
@@ -578,13 +597,16 @@ func _on_duel_ended(winner_id: int, is_decided: bool) -> void:
 	else:
 		var loser_id: int = tournament.fighters[1 - tournament.fighters.find(winner_id)]
 		var text: String = "%s beats %s" if is_decided else "%s takes a round from %s"
-		_show_banner(text % [WeaponMaster.tournament.get_player_name(winner_id), WeaponMaster.tournament.get_player_name(loser_id)], "")
+		_show_banner(text % [tournament.get_player_name(winner_id), tournament.get_player_name(loser_id)], "%d : %d" % tournament.wins if tournament.wins.max() > 1 or not is_decided else "")
 	if multiplayer.get_unique_id() in tournament.fighters:
 		Sfx.play_interface(&"tier_up" if winner_id == multiplayer.get_unique_id() else &"tier_down")
 
 
 func _on_tournament_finished() -> void:
 	const PLACES: Array[String] = ["2nd  %s", "3rd  %s"]
+	if WeaponMaster.tournament.is_single:
+		_show_banner("%s wins the duel" % WeaponMaster.tournament.get_player_name(WeaponMaster.tournament.podium[0]), "%d : %d. The winner stays for the next one" % WeaponMaster.tournament.wins)
+		return
 	var podium: Array[int] = WeaponMaster.tournament.podium
 	var others: Array[String] = []
 	for index: int in range(1, podium.size()):
